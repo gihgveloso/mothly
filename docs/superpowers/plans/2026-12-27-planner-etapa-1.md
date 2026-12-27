@@ -167,9 +167,9 @@ Regras: Shift mexe só em tarefas flexíveis, não feitas e com hora. Nova hora 
 
 **Interfaces:** Produces `encodeWav(samples:Float32Array, sampleRate:number):Blob` (16 kHz, mono, 16 bits); `startRecording():Promise<{stop():Promise<Blob>}>`.
 
-- [ ] Testes: `header says RIFF/WAVE 16000 mono`; `resamples 48000 to 16000`; `permission denied shows the text field with a message`; `stops at 60 s`
-- [ ] Ver falhar; implementar com `getUserMedia` + `MediaRecorder`, decodificando com Web Audio antes de gerar o WAV. Soltar o microfone ao parar. O botão precisa iniciar pelo toque (regra do Safari)
-- [ ] Testes passam; commit
+- [x] Testes: `header says RIFF/WAVE 16000 mono`; `resamples 48000 to 16000`; `permission denied shows the text field with a message`; `stops at 60 s`
+- [x] Ver falhar; implementar com `getUserMedia` + `MediaRecorder`, decodificando com Web Audio antes de gerar o WAV. Soltar o microfone ao parar. O botão precisa iniciar pelo toque (regra do Safari)
+- [x] Testes passam; commit
 
 ### Task 10: Publicar e testar no iPhone
 

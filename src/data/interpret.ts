@@ -48,10 +48,11 @@ export async function interpret(input: { text?: string; audio?: Blob }, state: D
   return (await response.json()) as InterpretResult
 }
 
-export function interpretProblem(reason: InterpretProblem): string {
+export function interpretProblem(reason: InterpretProblem, spoken = false): string {
+  const kept = spoken ? 'Your recording is still here' : 'Your sentence is still here'
   switch (reason) {
     case 'offline':
-      return 'You’re offline. Your sentence is still here, send it when you’re connected.'
+      return `You’re offline. ${kept}, send it when you’re connected.`
     case 'signed_out':
       return 'Your session ended. Sign out in Me and sign in again.'
     case 'not_allowed':
@@ -59,6 +60,6 @@ export function interpretProblem(reason: InterpretProblem): string {
     case 'too_large':
       return 'That was too long. Try saying it in two parts.'
     case 'ai_unavailable':
-      return 'The AI isn’t answering right now. Your sentence is saved, and you can still do everything by hand.'
+      return `The AI isn’t answering right now. ${spoken ? kept : 'Your sentence is saved'}, and you can still do everything by hand.`
   }
 }

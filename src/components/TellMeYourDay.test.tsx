@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { beforeEach, expect, test, vi } from 'vitest'
@@ -10,6 +10,9 @@ const data = vi.hoisted(() => ({ interpret: vi.fn(), loadInbox: vi.fn(), addToIn
 vi.mock('../data/interpret', async (original) => ({ ...(await original<object>()), interpret: data.interpret }))
 vi.mock('../data/inbox', () => data)
 vi.mock('../data/supabase', () => ({ supabase: {} }))
+const voice = vi.hoisted(() => ({ startRecording: vi.fn(), stop: vi.fn(), cancel: vi.fn() }))
+vi.mock('../voice/record', async (original) => ({ ...(await original<object>()), startRecording: voice.startRecording }))
+import { RecordingError } from '../voice/record'
 import { InterpretError } from '../data/interpret'
 import { TellMeYourDay } from './TellMeYourDay'
 
@@ -20,6 +23,7 @@ const actions = [
   { type: 'move_task', taskId: 'gym', date: DAY, time: '18:00' },
 ]
 let latest: DayState
+const wav = new Blob(['wav'], { type: 'audio/wav' })
 
 function Host() {
   const [state, setState] = useState(start)
@@ -40,6 +44,9 @@ beforeEach(() => {
   data.interpret.mockReset().mockResolvedValue({ heard: 'x', actions, question: null })
   data.loadInbox.mockReset().mockResolvedValue([])
   data.addToInbox.mockReset().mockImplementation(async (text: string) => ({ id: 'i1', text }))
+  voice.stop.mockReset().mockResolvedValue(wav)
+  voice.cancel.mockReset()
+  voice.startRecording.mockReset().mockResolvedValue({ stop: voice.stop, cancel: voice.cancel })
   data.removeFromInbox.mockReset().mockResolvedValue(undefined)
 })
 
@@ -131,4 +138,71 @@ test('an example fills the box', async () => {
   expect(examples).toHaveLength(3)
   await user.click(examples[0])
   expect(box()).toHaveValue(examples[0].textContent)
+})
+
+async function speak() {
+  const user = userEvent.setup()
+  const view = render(<Host />)
+  await user.click(screen.getByRole('button', { name: 'Speak' }))
+  return { user, ...view }
+}
+
+test('speaking shows what was heard and where it went', async () => {
+  data.interpret.mockResolvedValue({ heard: 'tomei meus remédios', actions: actions.slice(0, 1), question: null })
+  const { user } = await speak()
+  await user.click(await screen.findByRole('button', { name: 'Stop and send' }))
+  expect(await screen.findByText('“tomei meus remédios”')).toBeInTheDocument()
+  expect(data.interpret).toHaveBeenCalledWith({ audio: wav }, start)
+  expect(screen.getByRole('button', { name: 'Speak' })).toBeInTheDocument()
+})
+
+test('permission denied shows the text field with a message', async () => {
+  voice.startRecording.mockRejectedValue(new RecordingError('denied'))
+  await speak()
+  expect(await screen.findByRole('alert')).toHaveTextContent('The microphone is blocked. Type here instead')
+  expect(box()).toHaveFocus()
+})
+
+test('AI failure keeps the recording to try again', async () => {
+  data.interpret.mockRejectedValueOnce(new InterpretError('ai_unavailable'))
+  const { user } = await speak()
+  await user.click(await screen.findByRole('button', { name: 'Stop and send' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Your recording is still here')
+  expect(data.addToInbox).not.toHaveBeenCalled()
+  await user.click(screen.getByRole('button', { name: 'Try again' }))
+  await screen.findByRole('list', { name: 'Where it went' })
+  expect(data.interpret.mock.calls[1][0]).toEqual({ audio: wav })
+  expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
+})
+
+test('a spoken answer goes with the question', async () => {
+  data.interpret.mockResolvedValueOnce({ heard: 'muda pra 7', actions: [], question: 'Which one?' })
+  const { user } = await speak()
+  await user.click(await screen.findByRole('button', { name: 'Stop and send' }))
+  await screen.findByText('Which one?')
+  await user.click(screen.getByRole('button', { name: 'Speak' }))
+  await user.click(await screen.findByRole('button', { name: 'Stop and send' }))
+  await screen.findByRole('list', { name: 'Where it went' })
+  const [input] = data.interpret.mock.calls[1]
+  expect(input.audio).toBe(wav)
+  expect(input.text).toMatch(/muda pra 7[^]*Which one\?/)
+})
+
+test('the minute limit sends what was said', async () => {
+  await speak()
+  await screen.findByRole('button', { name: 'Stop and send' })
+  act(() => voice.startRecording.mock.calls[0][0]())
+  await screen.findByRole('list', { name: 'Where it went' })
+  expect(data.interpret).toHaveBeenCalledOnce()
+})
+
+test('cancelling, or leaving the screen, turns the microphone off and sends nothing', async () => {
+  const { user, unmount } = await speak()
+  await user.click(await screen.findByRole('button', { name: 'Cancel' }))
+  expect(voice.cancel).toHaveBeenCalledOnce()
+  await user.click(screen.getByRole('button', { name: 'Speak' }))
+  await screen.findByRole('button', { name: 'Stop and send' })
+  unmount()
+  expect(voice.cancel).toHaveBeenCalledTimes(2)
+  expect(data.interpret).not.toHaveBeenCalled()
 })

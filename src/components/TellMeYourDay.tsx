@@ -5,13 +5,24 @@ import type { Change, DayState } from '../core/types'
 import { saveProblem } from '../data/errors'
 import { addToInbox, loadInbox, removeFromInbox, type InboxItem } from '../data/inbox'
 import { InterpretError, interpret, interpretProblem } from '../data/interpret'
+import { Icon } from './Icon'
 import type { Day } from '../data/useDay'
+import { RecordingError, startRecording, type Recording } from '../voice/record'
 
 const EXAMPLES = [
   'Took my meds and two glasses of water',
   'Gym at 6 and call mum tomorrow',
   'Dormi 7 horas e tô meia hora atrasada',
 ]
+
+const MIC_PROBLEMS = {
+  denied: 'The microphone is blocked. Type here instead, or allow it in your browser or phone settings.',
+  unavailable: 'The microphone didn’t start. Type here instead, or try again in a moment.',
+  empty: 'That was too short to hear. Hold on a little longer before you stop.',
+}
+
+/** What the person gave: typed words, or a recording. */
+type Said = { text: string } | { audio: Blob }
 
 interface Props {
   state: DayState
@@ -22,17 +33,24 @@ export function TellMeYourDay({ state, commit }: Props) {
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [asked, setAsked] = useState<{ sentence: string; question: string } | null>(null)
-  const [result, setResult] = useState<{ lines: Landed[]; changes: Change[] } | null>(null)
+  const [result, setResult] = useState<{ heard: string; lines: Landed[]; changes: Change[] } | null>(null)
   const [problem, setProblem] = useState('')
   const [inbox, setInbox] = useState<InboxItem[]>([])
   // State updates wait for the next render; this stops a double tap right away.
   const sending = useRef(false)
+  const alive = useRef(true)
+  const box = useRef<HTMLInputElement>(null)
+  const recording = useRef<Recording | null>(null)
+  const [mic, setMic] = useState<'off' | 'starting' | 'on'>('off')
+  const [unsent, setUnsent] = useState<Blob | null>(null)
 
   useEffect(() => {
-    let alive = true
-    loadInbox().then((items) => alive && setInbox(items), () => {})
+    alive.current = true
+    loadInbox().then((items) => alive.current && setInbox(items), () => {})
     return () => {
-      alive = false
+      alive.current = false
+      recording.current?.cancel()
+      recording.current = null
     }
   }, [])
 
@@ -54,39 +72,91 @@ export function TellMeYourDay({ state, commit }: Props) {
   }
 
   /** `fresh` sends a saved sentence on its own, even if a question is on screen. */
-  async function send(sentence: string, fresh = false) {
-    if (sending.current || !sentence) return
+  async function send(said: Said, fresh = false) {
+    if (sending.current) return
     sending.current = true
     setBusy(true)
     setProblem('')
     setResult(null)
+    setUnsent(null)
     const previous = fresh ? null : asked
-    const full = previous
-      ? `${previous.sentence}\n(You asked: ${previous.question})\n(I answered: ${sentence})`
-      : sentence
+    const spoken = 'audio' in said
+    const context = previous && `${previous.sentence}\n(You asked: ${previous.question})`
+    const answer = (words: string) => (context ? `${context}\n(I answered: ${words})` : words)
     try {
-      const reply = await interpret({ text: full }, state)
+      const reply = await interpret(
+        spoken
+          ? { audio: said.audio, ...(context && { text: `${context}\n(My answer is in the audio.)` }) }
+          : { text: answer(said.text) },
+        state,
+      )
+      const clearBox = () => {
+        if (!spoken && !fresh) setText('')
+      }
+      const full = answer(spoken ? reply.heard : said.text)
       if (reply.question) {
         setAsked({ sentence: full, question: reply.question })
-        if (!fresh) setText('')
+        clearBox()
         return
       }
       const changes = await commit((s) => applyActions(s, reply.actions, new Date(), () => crypto.randomUUID()).changes)
-      setResult({ lines: landed(changes, state.date), changes })
+      setResult({ heard: spoken ? reply.heard : '', lines: landed(changes, state.date), changes })
       setAsked(null)
-      if (!fresh) setText('')
+      clearBox()
       await forget(full, previous?.sentence)
     } catch (error) {
-      if (!(error instanceof InterpretError)) {
-        setProblem(saveProblem(error))
-        return
+      if (spoken) setUnsent(said.audio)
+      if (!(error instanceof InterpretError)) setProblem(saveProblem(error))
+      else {
+        setProblem(interpretProblem(error.reason, spoken))
+        if (error.reason === 'ai_unavailable' && !spoken) await keep(answer(said.text))
       }
-      setProblem(interpretProblem(error.reason))
-      if (error.reason === 'ai_unavailable') await keep(full)
     } finally {
       sending.current = false
       setBusy(false)
     }
+  }
+
+  function micFailed(error: unknown) {
+    setProblem(MIC_PROBLEMS[error instanceof RecordingError ? error.reason : 'unavailable'])
+    box.current?.focus()
+  }
+
+  // Called straight from the tap: Safari only opens the microphone that way.
+  async function speak() {
+    if (mic !== 'off' || sending.current) return
+    setMic('starting')
+    setProblem('')
+    setResult(null)
+    setUnsent(null)
+    try {
+      const started = await startRecording(() => void finishSpeaking())
+      if (!alive.current) return started.cancel()
+      recording.current = started
+      setMic('on')
+    } catch (error) {
+      setMic('off')
+      micFailed(error)
+    }
+  }
+
+  async function finishSpeaking() {
+    const current = recording.current
+    recording.current = null
+    if (!current) return
+    setMic('off')
+    try {
+      const audio = await current.stop()
+      await send({ audio })
+    } catch (error) {
+      micFailed(error)
+    }
+  }
+
+  function cancelSpeaking() {
+    recording.current?.cancel()
+    recording.current = null
+    setMic('off')
   }
 
   async function undo() {
@@ -102,7 +172,7 @@ export function TellMeYourDay({ state, commit }: Props) {
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    void send(text.trim())
+    if (text.trim()) void send({ text: text.trim() })
   }
 
   return (
@@ -116,10 +186,26 @@ export function TellMeYourDay({ state, commit }: Props) {
           </button>
         </div>
       )}
+      {mic === 'on' ? (
+        <div className="row">
+          <button type="button" className="primary mic listening" onClick={finishSpeaking}>
+            Stop and send
+          </button>
+          <button type="button" className="quiet" onClick={cancelSpeaking}>
+            Cancel
+          </button>
+        </div>
+      ) : (
+        <button type="button" className="primary mic" disabled={busy || mic === 'starting'} onClick={speak}>
+          <Icon name="Speak" />
+          Speak
+        </button>
+      )}
       <form onSubmit={submit}>
         <label htmlFor="tell-box">Or type it here</label>
         <div className="send-row">
           <input
+            ref={box}
             id="tell-box"
             value={text}
             maxLength={1500}
@@ -133,7 +219,7 @@ export function TellMeYourDay({ state, commit }: Props) {
         </div>
       </form>
 
-      {!text && !result && !asked && !busy && (
+      {!text && !result && !asked && !busy && mic === 'off' && (
         <div className="examples" role="group" aria-label="Examples">
           {EXAMPLES.map((example) => (
             <button key={example} type="button" onClick={() => setText(example)}>
@@ -144,9 +230,20 @@ export function TellMeYourDay({ state, commit }: Props) {
       )}
 
       {problem && <p role="alert" className="notice">{problem}</p>}
+      {unsent && (
+        <div className="row">
+          <button type="button" className="secondary small" disabled={busy} onClick={() => send({ audio: unsent })}>
+            Try again
+          </button>
+          <button type="button" className="quiet" onClick={() => setUnsent(null)}>
+            Discard recording
+          </button>
+        </div>
+      )}
 
       {result && (
         <div className="landed" role="status">
+          {result.heard && <p className="heard">{`“${result.heard}”`}</p>}
           {result.lines.length > 0 ? (
             <ul aria-label="Where it went">
               {result.lines.map(({ what, where }, i) => (
@@ -177,7 +274,7 @@ export function TellMeYourDay({ state, commit }: Props) {
             <li key={item.id}>
               <span>{item.text}</span>
               <div className="row">
-                <button type="button" className="quiet" disabled={busy} onClick={() => send(item.text, true)}>
+                <button type="button" className="quiet" disabled={busy} onClick={() => send({ text: item.text }, true)}>
                   Send again
                 </button>
                 <button type="button" className="quiet" disabled={busy} onClick={() => forget(item.text)}>

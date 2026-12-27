@@ -55,4 +55,20 @@ describe.skipIf(!ready)('real project: user B cannot read or write user A rows',
     await b.from(table).delete().eq('user_id', ids[0])
     expect((await a.from(table).select()).data).toHaveLength(1)
   }, 20_000)
+
+  test('opens a day and saves changes through the database functions', async () => {
+    expect((await a.rpc('ensure_day', { d: '2026-12-29' })).error).toBeNull()
+    const log = { date: '2026-12-29', water_glasses: 0, sleep_min: null, mood: null, minimum: false }
+    const task = {
+      id: crypto.randomUUID(), date: '2026-12-29', title: 'Gym', time: '18:00', duration_min: 60, kind: 'flexible',
+      window_start: null, window_end: null, done: false, routine_id: null,
+    }
+    const changes = [
+      { table: 'day_logs', before: log, after: { ...log, water_glasses: 2 } },
+      { table: 'tasks', before: null, after: task },
+    ]
+    expect(await a.rpc('apply_changes', { changes, skip_conflicts: false })).toMatchObject({ data: 0, error: null })
+    const stale = [{ table: 'tasks', before: { ...task, title: 'Other' }, after: null }]
+    expect((await a.rpc('apply_changes', { changes: stale, skip_conflicts: false })).error?.code).toBe('PT409')
+  }, 20_000)
 })

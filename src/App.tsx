@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Icon } from './components/Icon'
+import { useSession } from './data/useSession'
 import { ComingSoon } from './screens/ComingSoon'
 import { Me } from './screens/Me'
+import { SignIn } from './screens/SignIn'
 import { Today } from './screens/Today'
 
 const TABS = ['Today', 'My week', 'Notes', 'Coaches', 'Goals', 'Me'] as const
@@ -51,5 +53,7 @@ export function Shell() {
 }
 
 export function App() {
-  return <Shell />
+  const user = useSession()
+  if (user === undefined) return <div className="shell" aria-busy="true" />
+  return user ? <Shell key={user} /> : <SignIn />
 }

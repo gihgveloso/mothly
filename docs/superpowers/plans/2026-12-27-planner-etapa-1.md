@@ -94,8 +94,8 @@ type Action =
 
 - [ ] Pedir à usuária que crie o projeto no Supabase e preencha `.env.local` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`; `SUPABASE_SECRET_KEY` só para testes). Ela digita as chaves no arquivo, nunca no chat
 - [ ] Teste `user B cannot read or write user A rows` (dois usuários de teste; select volta vazio, insert com `user_id` de A é rejeitado) para as cinco tabelas; pula com aviso se faltar env
-- [ ] Teste `SignIn verifies email code`: informar e-mail chama `signInWithOtp`; informar o código (6 a 8 dígitos) chama `verifyOtp` com `type:'email'`
-- [ ] Ver falhar; escrever a migração e a tela. Botão Google como segunda opção, visível só se configurado. O modelo de e-mail do Supabase precisa incluir `{{ .Token }}`
+- [x] Teste `SignIn verifies email code`: informar e-mail chama `signInWithOtp`; informar o código (6 a 8 dígitos) chama `verifyOtp` com `type:'email'`
+- [x] Ver falhar; escrever a migração e a tela. Botão Google como segunda opção, visível só se configurado. O modelo de e-mail do Supabase precisa incluir `{{ .Token }}`
 - [ ] Testes passam; commit
 
 ### Task 3: Ações e desfazer

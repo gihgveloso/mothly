@@ -106,3 +106,40 @@ main {
 .soon { display: grid; gap: 10px; padding-top: 22vh; max-width: 30ch; }
 .soon-tag { font: italic 400 1.35rem/1.2 var(--serif); color: var(--rose); }
 .soon p:last-child { color: var(--soft); }
+
+/* Shared pieces */
+.card {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--card);
+}
+.stack { display: grid; gap: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+label { display: grid; gap: 6px; font-weight: 650; }
+input, select, textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card-strong);
+  font-size: 1rem; /* 16px keeps Safari from zooming in */
+  font-weight: 500;
+}
+.primary, .secondary, .quiet, .chip {
+  min-height: 48px;
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 750;
+}
+.primary { background: var(--rose); color: var(--on-accent); }
+.secondary { background: var(--card-strong); border-color: var(--line); }
+.quiet { padding: 10px 6px; background: none; color: var(--lilac); }
+button:disabled { opacity: 0.55; cursor: default; }
+.notice { padding: 12px 14px; border-radius: 14px; background: var(--card-strong); }
+
+.signin { display: grid; gap: 24px; align-content: center; min-height: 100dvh; padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
+.signin h1 { font-size: 3rem; }
+.signin h1 em { color: var(--rose); }

@@ -35,7 +35,7 @@ Edit this image. Keep the character exactly as it is: same front view, same size
 `humor-partly.png`
 
 ```
-Edit this image. Keep the character exactly as it is: same front view, same size and position in the frame, same proportions, colors, wings, collar, feet, lighting and flat solid green #00FF00 background. Do not zoom, crop, rotate or move it. Change only these things: the object in its hands becomes a small rose sun peeking out from behind a tiny cream cloud, the same total size as before, glowing softly; the eyes look down at it; one antenna is raised a little higher than the other. The mood is hopeful. No mouth, no text.
+Edit this image. Keep the character exactly as it is: same front view, same size and position in the frame, same proportions, colors, wings, collar, feet, lighting and flat solid green #00FF00 background. Do not zoom, crop, rotate or move it. Change only these things: the object in its hands becomes a small rose sun with short, chubby, rounded rays, its upper half rising from behind a tiny cream cloud so that at least four rays are clearly visible, the same total size as before, glowing softly; the eyes look down at it; one antenna is raised a little higher than the other. The mood is hopeful. No mouth, no text.
 ```
 
 ## Humor, sol (anexe só a `humor-cloudy.png`)
@@ -43,7 +43,7 @@ Edit this image. Keep the character exactly as it is: same front view, same size
 `humor-sunny.png`
 
 ```
-Edit this image. Keep the character exactly as it is: same front view, same size and position in the frame, same proportions, colors, wings, collar, feet, lighting and flat solid green #00FF00 background. Do not zoom, crop, rotate or move it. Change only these things: the object in its hands becomes a round rose sun, the same size as before, glowing brightly and casting warm light on its face; the eyes are closed in two happy upward curves; both antennae are raised. The mood is happy. No mouth, no text.
+Edit this image. Keep the character exactly as it is: same front view, same size and position in the frame, same proportions, colors, wings, collar, feet, lighting and flat solid green #00FF00 background. Do not zoom, crop, rotate or move it. Change only these things: the object in its hands becomes a small rose sun toy: a round puffy center with eight short, chubby, rounded rays evenly spaced all around it, like soft petals, every ray clearly visible and separated from the next. The hands hold it from below so they do not cover the rays. With its rays it is slightly larger than the previous object. It glows warmly and lights up the face; the eyes are closed in two happy upward curves; both antennae are raised. The mood is happy. No mouth, no text.
 ```
 
 ## Sono

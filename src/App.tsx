@@ -1,15 +1,26 @@
 import { useState } from 'react'
 import { Icon } from './components/Icon'
+import { localDate } from './core/date'
+import type { Profile } from './data/day'
+import { useNow } from './data/useNow'
+import { useProfile } from './data/useProfile'
 import { useSession } from './data/useSession'
 import { ComingSoon } from './screens/ComingSoon'
 import { Me } from './screens/Me'
+import { Onboarding } from './screens/Onboarding'
 import { SignIn } from './screens/SignIn'
 import { Today } from './screens/Today'
 
 const TABS = ['Today', 'My week', 'Notes', 'Coaches', 'Goals', 'Me'] as const
 type Tab = (typeof TABS)[number]
 
-function Screen({ tab }: { tab: Tab }) {
+interface ScreenProps {
+  profile: Profile
+  onProfile(profile: Profile): void
+}
+
+function Screen({ tab, profile, onProfile }: ScreenProps & { tab: Tab }) {
+  const now = useNow()
   switch (tab) {
     case 'Today':
       return <Today />
@@ -22,16 +33,16 @@ function Screen({ tab }: { tab: Tab }) {
     case 'Goals':
       return <ComingSoon title="Goals" line="What you want this year, why, and one small step at a time." />
     case 'Me':
-      return <Me />
+      return <Me profile={profile} onProfile={onProfile} today={localDate(now)} />
   }
 }
 
-export function Shell() {
+function Shell(props: ScreenProps) {
   const [tab, setTab] = useState<Tab>('Today')
   return (
     <div className="shell">
       <main id="screen" role="tabpanel" aria-label={tab}>
-        <Screen tab={tab} />
+        <Screen tab={tab} {...props} />
       </main>
       <nav className="tabs" role="tablist" aria-label="Sections">
         {TABS.map((name) => (
@@ -52,8 +63,29 @@ export function Shell() {
   )
 }
 
+function Home() {
+  const { profile, setProfile, failed, retry } = useProfile()
+  if (profile) return <Shell profile={profile} onProfile={setProfile} />
+  if (profile === null) return <Onboarding onDone={setProfile} />
+  return (
+    <div className="shell">
+      <main aria-busy={!failed}>
+        {failed && (
+          <div className="stack soon">
+            <h1>Your planner didn’t load</h1>
+            <p>Check your connection, then try again.</p>
+            <button type="button" className="primary" onClick={retry}>
+              Try again
+            </button>
+          </div>
+        )}
+      </main>
+    </div>
+  )
+}
+
 export function App() {
   const user = useSession()
   if (user === undefined) return <div className="shell" aria-busy="true" />
-  return user ? <Shell key={user} /> : <SignIn />
+  return user ? <Home key={user} /> : <SignIn />
 }

@@ -1,0 +1,102 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { applyChanges, undoChanges } from '../core/apply'
+import type { Change, DayState } from '../core/types'
+import { loadDay, saveChanges } from './day'
+import { DataError } from './errors'
+import { readLocal, writeLocal } from './storage'
+
+export const LAST_DAY = 'last-day'
+
+type ChangeInput = Change[] | ((state: DayState) => Change[])
+export interface Day {
+  state: DayState | null
+  /** Shows the changes at once and saves them. If saving fails, takes them back and rejects. */
+  commit(changes: ChangeInput, options?: { undo?: boolean }): Promise<Change[]>
+  offline: boolean
+  /** The day could not be opened and there is no saved copy to show. */
+  failed: boolean
+  reload(): Promise<void>
+}
+
+export function useDay(date: string): Day {
+  const [state, setState] = useState<DayState | null>(null)
+  const [offline, setOffline] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const latest = useRef<DayState | null>(null)
+  const isOffline = useRef(false)
+  const queue = useRef<Promise<unknown>>(Promise.resolve())
+
+  const show = useCallback((next: DayState) => {
+    latest.current = next
+    setState(next)
+  }, [])
+
+  const fetchDay = useCallback(async () => {
+    try {
+      const loaded = await loadDay(date)
+      show(loaded)
+      writeLocal(LAST_DAY, loaded)
+      isOffline.current = false
+      setOffline(false)
+      setFailed(false)
+    } catch (error) {
+      isOffline.current = error instanceof DataError && error.kind === 'offline'
+      setOffline(isOffline.current)
+      const saved = latest.current ?? readLocal<DayState>(LAST_DAY)
+      if (saved) show(saved)
+      else setFailed(true)
+    }
+  }, [date, show])
+
+  // Loads and saves run one at a time, so a reload never overwrites a change on its way.
+  const enqueue = useCallback(<T,>(work: () => Promise<T>): Promise<T> => {
+    const next = queue.current.then(work)
+    queue.current = next.catch(() => {})
+    return next
+  }, [])
+  const reload = useCallback(() => enqueue(fetchDay), [enqueue, fetchDay])
+
+  useEffect(() => {
+    void reload()
+    const wake = () => {
+      if (document.visibilityState === 'visible') void reload()
+    }
+    const lost = () => {
+      isOffline.current = true
+      setOffline(true)
+    }
+    window.addEventListener('online', wake)
+    window.addEventListener('offline', lost)
+    document.addEventListener('visibilitychange', wake)
+    return () => {
+      window.removeEventListener('online', wake)
+      window.removeEventListener('offline', lost)
+      document.removeEventListener('visibilitychange', wake)
+    }
+  }, [reload])
+
+  const commit = useCallback(
+    async (input: ChangeInput, { undo = false } = {}) => {
+      if (!latest.current || isOffline.current) throw new DataError('offline', 'offline')
+      const changes = typeof input === 'function' ? input(latest.current) : input
+      if (!changes.length) return changes
+      show(applyChanges(latest.current, changes))
+
+      await enqueue(async () => {
+        try {
+          const leftAlone = await saveChanges(changes, { undo })
+          if (leftAlone) await fetchDay()
+          else if (latest.current) writeLocal(LAST_DAY, latest.current)
+        } catch (error) {
+          if (latest.current) show(applyChanges(latest.current, undoChanges(latest.current, changes)))
+          if (error instanceof DataError && error.kind === 'conflict') await fetchDay()
+          throw error
+        }
+      })
+      return changes
+    },
+    [enqueue, fetchDay, show],
+  )
+
+  return { state, commit, offline, failed, reload }
+}

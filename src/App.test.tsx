@@ -1,26 +1,66 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
-import { Shell } from './App'
+import { DataError } from './data/errors'
+import { day } from './test/make'
 
-describe('Shell', () => {
-  test('shows six tabs', () => {
-    render(<Shell />)
-    const names = screen.getAllByRole('tab').map((t) => t.textContent)
+const data = vi.hoisted(() => ({
+  loadDay: vi.fn(), loadProfile: vi.fn(), loadRoutines: vi.fn(), saveChanges: vi.fn(), saveProfile: vi.fn(), saveRoutines: vi.fn(),
+}))
+vi.mock('./data/day', () => data)
+vi.mock('./data/supabase', () => ({ configured: true, supabase: { auth: {} } }))
+const session = vi.hoisted(() => ({ user: 'u1' as string | null | undefined }))
+vi.mock('./data/useSession', () => ({ useSession: () => session.user }))
+import { App } from './App'
+
+const profile = { focus: [], dayStart: '07:00', waterGoal: 8 }
+
+beforeEach(() => {
+  localStorage.clear()
+  session.user = 'u1'
+  data.loadDay.mockResolvedValue(day())
+  data.loadProfile.mockResolvedValue(profile)
+  data.loadRoutines.mockResolvedValue([])
+})
+
+describe('App', () => {
+  test('shows six tabs', async () => {
+    render(<App />)
+    const names = (await screen.findAllByRole('tab')).map((t) => t.textContent)
     expect(names).toEqual(['Today', 'My week', 'Notes', 'Coaches', 'Goals', 'Me'])
   })
 
   test('a tab without a feature yet says coming soon', async () => {
-    render(<Shell />)
-    await userEvent.click(screen.getByRole('tab', { name: 'Coaches' }))
+    render(<App />)
+    await userEvent.click(await screen.findByRole('tab', { name: 'Coaches' }))
     expect(screen.getByRole('tab', { name: 'Coaches' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByText('Coming soon')).toBeInTheDocument()
+  })
+
+  test('signed out shows the sign-in screen', () => {
+    session.user = null
+    render(<App />)
+    expect(screen.getByRole('button', { name: 'Email me a code' })).toBeInTheDocument()
+  })
+
+  test('a new person answers the questions first', async () => {
+    data.loadProfile.mockResolvedValue(null)
+    render(<App />)
+    expect(await screen.findByRole('checkbox', { name: 'Health' })).toBeInTheDocument()
+  })
+
+  test('offline uses the saved profile, never the questions', async () => {
+    const { unmount } = render(<App />)
+    await screen.findAllByRole('tab')
+    unmount()
+    data.loadProfile.mockRejectedValue(new DataError('offline', 'x'))
+    render(<App />)
+    expect(await screen.findAllByRole('tab')).toHaveLength(6)
   })
 })
 
 describe('theme', () => {
   beforeEach(() => {
-    localStorage.clear()
     delete document.documentElement.dataset.theme
     vi.resetModules()
   })

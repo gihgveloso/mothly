@@ -1,0 +1,109 @@
+import type { Change, DayLog, DayState, Task } from '../core/types'
+import { toDataError } from './errors'
+import { supabase } from './supabase'
+
+export interface Profile {
+  focus: string[]
+  dayStart: string
+  waterGoal: number
+}
+
+export interface Routine {
+  id: string
+  title: string
+  time: string | null
+  durationMin: number
+  kind: Task['kind']
+}
+
+interface TaskRow {
+  id: string
+  date: string
+  title: string
+  time: string | null
+  duration_min: number
+  kind: Task['kind']
+  window_start: string | null
+  window_end: string | null
+  done: boolean
+  routine_id: string | null
+}
+interface LogRow {
+  date: string
+  water_glasses: number
+  sleep_min: number | null
+  mood: DayLog['mood']
+  minimum: boolean
+}
+
+const TASK_COLUMNS = 'id, date, title, time, duration_min, kind, window_start, window_end, done, routine_id'
+const LOG_COLUMNS = 'date, water_glasses, sleep_min, mood, minimum'
+
+const toTask = (r: TaskRow): Task => ({
+  id: r.id, date: r.date, title: r.title, time: r.time, durationMin: r.duration_min, kind: r.kind,
+  windowStart: r.window_start, windowEnd: r.window_end, done: r.done, routineId: r.routine_id,
+})
+const fromTask = (t: Task): TaskRow => ({
+  id: t.id, date: t.date, title: t.title, time: t.time, duration_min: t.durationMin, kind: t.kind,
+  window_start: t.windowStart, window_end: t.windowEnd, done: t.done, routine_id: t.routineId,
+})
+const toLog = (r: LogRow): DayLog => ({
+  date: r.date, waterGlasses: r.water_glasses, sleepMin: r.sleep_min, mood: r.mood, minimum: r.minimum,
+})
+const fromLog = (l: DayLog): LogRow => ({
+  date: l.date, water_glasses: l.waterGlasses, sleep_min: l.sleepMin, mood: l.mood, minimum: l.minimum,
+})
+
+type Reply = { data: unknown; error: { message: string; code?: string } | null }
+async function ask<T>(request: PromiseLike<Reply>): Promise<T> {
+  const { data, error } = await request
+  if (error) throw toDataError(error)
+  return data as T
+}
+
+/** Opens a day. The first time, the database copies the daily routines into it. */
+export async function loadDay(date: string): Promise<DayState> {
+  await ask(supabase.rpc('ensure_day', { d: date }))
+  const [tasks, log] = await Promise.all([
+    ask<TaskRow[]>(supabase.from('tasks').select(TASK_COLUMNS).eq('date', date).order('time')),
+    ask<LogRow>(supabase.from('day_logs').select(LOG_COLUMNS).eq('date', date).maybeSingle()),
+  ])
+  return { date, tasks: tasks.map(toTask), log: toLog(log) }
+}
+
+/** Saves everything or nothing. When undoing, returns how many tasks were left alone because they changed since. */
+export function saveChanges(changes: Change[], { undo = false } = {}): Promise<number> {
+  const rows = changes.map((c) =>
+    c.table === 'tasks'
+      ? { table: c.table, before: c.before && fromTask(c.before), after: c.after && fromTask(c.after) }
+      : { table: c.table, before: fromLog(c.before), after: fromLog(c.after) },
+  )
+  return ask<number>(supabase.rpc('apply_changes', { changes: rows, skip_conflicts: undo }))
+}
+
+export async function loadProfile(): Promise<Profile | null> {
+  const row = await ask<{ focus: string[]; day_start: string; water_goal: number } | null>(
+    supabase.from('profiles').select('focus, day_start, water_goal').maybeSingle(),
+  )
+  return row && { focus: row.focus, dayStart: row.day_start, waterGoal: row.water_goal }
+}
+
+export async function saveProfile(p: Profile): Promise<void> {
+  const row = { focus: p.focus, day_start: p.dayStart, water_goal: p.waterGoal }
+  await ask(supabase.from('profiles').upsert(row, { onConflict: 'user_id' }))
+}
+
+export async function loadRoutines(): Promise<Routine[]> {
+  const rows = await ask<{ id: string; title: string; time: string | null; duration_min: number; kind: Task['kind'] }[]>(
+    supabase.from('routines').select('id, title, time, duration_min, kind').order('time'),
+  )
+  return rows.map((r) => ({ id: r.id, title: r.title, time: r.time, durationMin: r.duration_min, kind: r.kind }))
+}
+
+export async function saveRoutines(routines: Routine[], removedIds: string[]): Promise<void> {
+  if (routines.length) {
+    const rows = routines.map((r) => ({ id: r.id, title: r.title, time: r.time, duration_min: r.durationMin, kind: r.kind }))
+    await ask(supabase.from('routines').upsert(rows))
+  }
+  if (removedIds.length) await ask(supabase.from('routines').delete().in('id', removedIds))
+}

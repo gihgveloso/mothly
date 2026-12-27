@@ -125,11 +125,11 @@ Regras: Shift mexe só em tarefas flexíveis, não feitas e com hora. Nova hora 
 
 **Interfaces:** Produces `localDate(d:Date):string`; `loadDay(date):Promise<DayState>` (cria as tarefas das rotinas diárias que faltarem); `saveChanges(changes):Promise<void>` (RPC); `useDay(date): {state, commit(changes):Promise<void>, offline:boolean}`; `starterRoutines(focus:string[], dayStart:string)`.
 
-- [ ] Testes: `localDate at 23:30 in America/Sao_Paulo` (rodar com `TZ=America/Sao_Paulo`); `loadDay twice does not duplicate routines`; `failed save rolls back the screen`; `offline shows cached day and blocks commit`
-- [ ] Testes do questionário: quatro passos (foco, hora de início, meta de água, rotinas editáveis) gravam `profiles` e `routines`
-- [ ] Testes da aba Me: editar, incluir e apagar rotina; trocar tema; mudar meta de água; sair apaga o cache
-- [ ] Ver falhar; implementar. Cache do último dia em `localStorage`, sempre em try/catch, apagado no logout
-- [ ] Testes passam; commit
+- [x] Testes: `localDate at 23:30 in America/Sao_Paulo` (rodar com `TZ=America/Sao_Paulo`); `loadDay twice does not duplicate routines`; `failed save rolls back the screen`; `offline shows cached day and blocks commit`
+- [x] Testes do questionário: quatro passos (foco, hora de início, meta de água, rotinas editáveis) gravam `profiles` e `routines`
+- [x] Testes da aba Me: editar, incluir e apagar rotina; trocar tema; mudar meta de água; sair apaga o cache
+- [x] Ver falhar; implementar. Cache do último dia em `localStorage`, sempre em try/catch, apagado no logout
+- [x] Testes passam; commit
 
 ### Task 6: Tela Today
 

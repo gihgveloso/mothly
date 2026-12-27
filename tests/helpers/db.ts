@@ -6,7 +6,7 @@ export const B = '00000000-0000-4000-8000-00000000000b'
 
 /** A local Postgres with the few pieces of Supabase that the migration relies on. */
 export async function openDb() {
-  const db = new PGlite()
+  const db = new PGlite({ parsers: { 1082: (v: string) => v } }) // dates as text, like the Supabase API
   await db.exec(`
     create role anon nologin;
     create role authenticated nologin;

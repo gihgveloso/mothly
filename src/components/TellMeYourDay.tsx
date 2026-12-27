@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { art } from '../art'
 import { applyActions, undoChanges } from '../core/apply'
 import { landed, type Landed } from '../core/landed'
 import type { Change, DayState } from '../core/types'
@@ -178,6 +179,7 @@ export function TellMeYourDay({ state, commit }: Props) {
   return (
     <section className="card stack tell" aria-label="Tell me your day" aria-busy={busy}>
       <h2>Tell me your day</h2>
+      <img className="host" src={art(state.log.mood ? `humor-${state.log.mood}` : 'mascote')} alt="" />
       {asked && (
         <div className="notice row between" role="status">
           <span>{asked.question}</span>

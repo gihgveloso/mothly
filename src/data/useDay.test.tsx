@@ -50,7 +50,7 @@ test('offline shows cached day and blocks commit', async () => {
   ;(await open()).unmount()
   data.loadDay.mockRejectedValue(new DataError('offline', 'no network'))
   const { result } = await open()
-  expect(result.current).toMatchObject({ state: start, offline: true })
+  await waitFor(() => expect(result.current).toMatchObject({ state: start, offline: true }))
   await act(() => expect(result.current.commit(tick)).rejects.toMatchObject({ kind: 'offline' }))
   expect(result.current.state).toEqual(start)
   expect(data.saveChanges).not.toHaveBeenCalled()

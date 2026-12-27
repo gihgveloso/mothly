@@ -1,3 +1,4 @@
+import { art } from '../art'
 import { groupTasks } from '../core/timeline'
 import type { Task } from '../core/types'
 import { duration } from '../core/words'
@@ -11,7 +12,12 @@ interface Props {
 
 export function Timeline({ tasks, nextId, onToggle, onOpen }: Props) {
   if (!tasks.length) {
-    return <p className="card soft">Nothing here yet. Add a task and it will find its place in the day.</p>
+    return (
+      <div className="card empty">
+        <img src={art('dia-vazio')} alt="" />
+        <p>Nothing here yet. Add a task and it will find its place in the day.</p>
+      </div>
+    )
   }
   return (
     <div className="timeline">

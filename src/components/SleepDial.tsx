@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { art } from '../art'
 import { duration } from '../core/words'
 
 const FULL = 12 * 60
@@ -109,11 +110,11 @@ export function SleepDial({ minutes, onChange, onClear }: Props) {
             onPointerCancel={settle}
           />
         </svg>
-        <span className="dots" aria-hidden="true">
-          {value === null ? '–' : `${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`}
-        </span>
+        <img src={art('sono')} alt="" draggable={false} />
       </div>
-      <p>{value === null ? 'Drag the ring' : 'hours last night'}</p>
+      <p>
+        {value === null ? 'Drag the ring' : <><span className="dots">{`${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`}</span> last night</>}
+      </p>
       <button type="button" className="quiet" disabled={minutes === null} onClick={onClear}>
         Clear sleep
       </button>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { art } from '../art'
 import { MoodWeather } from '../components/MoodWeather'
 import { ScoreRing } from '../components/ScoreRing'
 import { SleepDial } from '../components/SleepDial'
@@ -33,7 +34,8 @@ function describeMove(changes: Change[], date: string): string {
   const left = tasks.filter((c) => c.after?.date !== date).length
   const moved = tasks.length - left
   const parts = [moved && `${count(moved, 'thing')} moved`, left && `${count(left, 'thing')} left for another day`]
-  return parts.filter(Boolean).join(', ') || 'Your day already fits'
+  const minimum = changes.some((c) => c.table === 'day_logs' && c.after.minimum && !c.before.minimum)
+  return parts.filter(Boolean).join(', ') || (minimum ? 'Your day is already small enough' : 'Your day already fits')
 }
 
 export function Today({ profile }: { profile: Profile }) {
@@ -93,11 +95,17 @@ export function Today({ profile }: { profile: Profile }) {
       </header>
 
       {offline && (
-        <p className="notice">
-          You’re offline. This is {weekday(state.date)} as last loaded, and changes won’t be saved.
-        </p>
+        <div className="notice pictured">
+          <img src={art('sem-conexao')} alt="" />
+          <p>{`You’re offline. This is ${weekday(state.date)} as last loaded, and changes won’t be saved.`}</p>
+        </div>
       )}
-      {log.minimum && <p className="notice">Minimum day. The small things are enough today.</p>}
+      {log.minimum && (
+        <div className="notice pictured">
+          <img src={art('minimum')} alt="" />
+          <p>Minimum day. The small things are enough today.</p>
+        </div>
+      )}
 
       <TellMeYourDay state={state} commit={commit} />
 
@@ -158,6 +166,7 @@ export function Today({ profile }: { profile: Profile }) {
       {!log.minimum &&
         (log.mood === 'stormy' ? (
           <section className="card stack" aria-label="Rough weather">
+            <img className="offer" src={art('minimum')} alt="" />
             <h2>Rough weather today</h2>
             <p>Keep three small things and what can’t move. The rest can wait.</p>
             <button type="button" className="primary" onClick={minimumDay}>

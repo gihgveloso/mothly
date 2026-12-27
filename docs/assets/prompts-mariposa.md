@@ -63,7 +63,7 @@ Everything centered and fully visible with generous margin, on a perfectly flat 
 `dia-vazio.png`
 
 ```
-The same moon moth creature from the reference image, identical face, proportions, mauve velvet body, cream fluffy collar, lilac feathery antennae and rose crescents on the wings, no mouth, sitting beside an open blank cream notebook larger than itself, holding up its softly glowing pebble like a lantern to light the empty page, relaxed, waiting for an idea.
+The same moon moth creature from the reference image, identical face, proportions, mauve velvet body, cream fluffy collar, lilac feathery antennae and rose crescents on the wings, no mouth, sitting beside an open blank cream notebook larger than itself, holding a chubby rose pencil upright in one hand like a walking stick, the other hand resting on the empty page, relaxed, waiting for an idea. The pencil is the only object it holds. There is no glowing pebble in the scene.
 
 Style: soft 3D illustration for a calm evening planner app. Rounded, pillowy shapes with a matte clay and velvet finish, gentle subsurface glow, one warm rose key light from the upper right and a cool lilac rim light from the left that clearly separates the dark body from the background. Palette limited to deep plum #21111f, mauve #6b2f63, rose #ff95bd, lilac #c9abff and warm cream #fceff7. Cozy, kind, a little sleepy. No text, no letters, no logo, no frame, no cast shadow.
 

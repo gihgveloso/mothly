@@ -1,11 +1,13 @@
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
+import { devApi } from './dev-api.ts'
 import { APP_NAME } from './src/config.ts'
 
 export default defineConfig({
   plugins: [
     react(),
+    devApi(),
     {
       name: 'app-name',
       transformIndexHtml: (html) => html.replaceAll('%APP_NAME%', APP_NAME),

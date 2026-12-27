@@ -1,0 +1,8 @@
+node_modules
+dist
+dev-dist
+coverage
+.vercel
+.superpowers
+.env*
+!.env.example

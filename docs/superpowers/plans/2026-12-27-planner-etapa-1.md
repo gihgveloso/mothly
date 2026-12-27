@@ -104,9 +104,9 @@ type Action =
 
 **Interfaces:** Produces `applyActions(state:DayState, actions:Action[], now:Date, newId:()=>string): {changes:Change[]; skipped:Action[]}`; `applyChanges(state:DayState, changes:Change[]):DayState`; `undoChanges(state:DayState, changes:Change[]):Change[]`.
 
-- [ ] Testes: `three actions from the main sentence` (vitaminas feitas, água +2, gym em 18:00); `unknown taskId goes to skipped`; `water never below 0`; `undo restores original`; `undo keeps a later manual edit` (linha atual diferente de `after` fica como está)
-- [ ] Ver falhar; implementar como funções puras. `shift_day` e `minimum_day` vão para `skipped` até a Task 4; tarefa movida para outra data continua em `changes`
-- [ ] Testes passam; commit
+- [x] Testes: `three actions from the main sentence` (vitaminas feitas, água +2, gym em 18:00); `unknown taskId goes to skipped`; `water never below 0`; `undo restores original`; `undo keeps a later manual edit` (linha atual diferente de `after` fica como está)
+- [x] Ver falhar; implementar como funções puras. `shift_day` e `minimum_day` vão para `skipped` até a Task 4; tarefa movida para outra data continua em `changes`
+- [x] Testes passam; commit
 
 ### Task 4: Shift, modo minimum e pontuação
 

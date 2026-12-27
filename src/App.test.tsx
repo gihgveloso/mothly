@@ -8,6 +8,7 @@ const data = vi.hoisted(() => ({
   loadDay: vi.fn(), loadProfile: vi.fn(), loadRoutines: vi.fn(), saveChanges: vi.fn(), saveProfile: vi.fn(), saveRoutines: vi.fn(),
 }))
 vi.mock('./data/day', () => data)
+vi.mock('./data/inbox', () => ({ loadInbox: async () => [] }))
 vi.mock('./data/supabase', () => ({ configured: true, supabase: { auth: {} } }))
 const session = vi.hoisted(() => ({ user: 'u1' as string | null | undefined }))
 vi.mock('./data/useSession', () => ({ useSession: () => session.user }))

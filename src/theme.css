@@ -266,3 +266,15 @@ li[data-done='true'] .title, li[data-done='true'] .when { color: var(--soft); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+.tell { background: var(--card-strong); }
+.tell form { display: grid; gap: 6px; }
+.send-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.examples { display: grid; gap: 2px; }
+.examples button { min-height: 44px; padding: 6px 0; border: 0; background: none; color: var(--soft); font: italic 400 1.2rem/1.25 var(--serif); text-align: left; }
+.landed { display: grid; gap: 12px; }
+.landed ul, .saved { margin: 0; padding: 0; list-style: none; }
+.landed li { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--line); }
+.landed li b { font-weight: 750; overflow-wrap: anywhere; }
+.landed li span { color: var(--rose); text-align: right; }
+.saved li { padding-top: 10px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }

@@ -11,6 +11,7 @@ vi.mock('../src/data/supabase', async () => {
   const { fakeSupabase } = await import('./helpers/fakeSupabase')
   return { supabase: fakeSupabase(() => local.db) }
 })
+import { addToInbox, loadInbox, removeFromInbox } from '../src/data/inbox'
 import { loadDay, loadProfile, loadRoutines, saveChanges, saveProfile, saveRoutines } from '../src/data/day'
 
 const R = '20000000-0000-4000-8000-000000000001'
@@ -88,4 +89,12 @@ test('profile and routines are saved and edited', async () => {
   await saveRoutines([meds, other], [])
   await saveRoutines([{ ...meds, title: 'Remédio da manhã' }], [other.id])
   expect(await loadRoutines()).toEqual([{ ...meds, title: 'Remédio da manhã' }])
+})
+
+test('sentences wait in the inbox until they are removed', async () => {
+  const first = await addToInbox('gym at 6')
+  await addToInbox('dois copos')
+  expect((await loadInbox()).map((i) => i.text)).toEqual(['gym at 6', 'dois copos'])
+  await removeFromInbox(first.id)
+  expect((await loadInbox()).map((i) => i.text)).toEqual(['dois copos'])
 })

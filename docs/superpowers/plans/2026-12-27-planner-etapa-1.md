@@ -157,9 +157,9 @@ Regras: Shift mexe só em tarefas flexíveis, não feitas e com hora. Nova hora 
 
 **Interfaces:** Produces `interpret(input:{text?:string; audio?:Blob}, state:DayState):Promise<InterpretResult>`.
 
-- [ ] Testes: `shows where each entry landed with Undo`; `double submit sends once`; `question is shown and nothing changes`; `AI failure saves text to inbox and keeps it on screen`
-- [ ] Ver falhar; implementar. Campo "Or type it here" e três frases de exemplo. A resposta a uma pergunta é enviada junto com a frase original
-- [ ] Testes passam; commit
+- [x] Testes: `shows where each entry landed with Undo`; `double submit sends once`; `question is shown and nothing changes`; `AI failure saves text to inbox and keeps it on screen`
+- [x] Ver falhar; implementar. Campo "Or type it here" e três frases de exemplo. A resposta a uma pergunta é enviada junto com a frase original
+- [x] Testes passam; commit
 
 ### Task 9: Voz
 

@@ -8,6 +8,8 @@ import { DAY, NEXT, at, day, task } from '../test/make'
 
 const data = vi.hoisted(() => ({ loadDay: vi.fn(), saveChanges: vi.fn() }))
 vi.mock('../data/day', () => data)
+vi.mock('../data/inbox', () => ({ loadInbox: async () => [] }))
+vi.mock('../data/interpret', () => ({}))
 vi.mock('../data/useNow', () => ({ useNow: () => at('13:00') }))
 import { Today } from './Today'
 
@@ -89,7 +91,7 @@ test('Shift asks 15/30/60, says what moved and can be undone', async () => {
   expect(options.map((b) => b.textContent)).toEqual(['15 min', '30 min', '1 hour'])
   await user.click(options[1])
   await waitFor(() => expect(saved.tasks.map((t) => t.time)).toEqual(['08:00', '15:30', '20:30']))
-  expect(screen.getByRole('status')).toHaveTextContent('2 things moved')
+  expect(await screen.findByText('2 things moved')).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Undo' }))
   await waitFor(() => expect(saved.tasks.map((t) => t.time)).toEqual(['08:00', '15:00', '20:00']))
 })

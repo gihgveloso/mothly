@@ -3,6 +3,7 @@ import { MoodWeather } from '../components/MoodWeather'
 import { ScoreRing } from '../components/ScoreRing'
 import { SleepDial } from '../components/SleepDial'
 import { TaskSheet, newTask } from '../components/TaskSheet'
+import { TellMeYourDay } from '../components/TellMeYourDay'
 import { Timeline } from '../components/Timeline'
 import { WaterGlass } from '../components/WaterGlass'
 import { applyActions, undoChanges } from '../core/apply'
@@ -97,6 +98,8 @@ export function Today({ profile }: { profile: Profile }) {
         </p>
       )}
       {log.minimum && <p className="notice">Minimum day. The small things are enough today.</p>}
+
+      <TellMeYourDay state={state} commit={commit} />
 
       <section className="stack" aria-label="Your day">
         <div className="row between">

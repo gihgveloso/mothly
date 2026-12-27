@@ -116,8 +116,8 @@ type Action =
 
 Regras: Shift mexe só em tarefas flexíveis, não feitas e com hora. Nova hora = `max(time + delay, now)`; se sobrepuser uma fixa ou a anterior já colocada, vai para o fim dela; se passar de `windowEnd` ou de 24:00, vai para amanhã na hora original. Minimum mantém feitas e fixas, mantém as três flexíveis mais curtas (empate pela hora), move o resto para amanhã (rotina diária só sai de hoje) e marca `log.minimum`. Pontuação = `round(70*feitas/total + 20*min(água/meta,1) + 10*(sono registrado?1:0))`, com 0 na parte de tarefas se não houver nenhuma.
 
-- [ ] Testes: `shift 30 keeps the dentist`; `shift pushes past a fixed block`; `overflow goes to tomorrow`; `minimum keeps fixed + 3 shortest`; `minimum twice changes nothing`; `score with no tasks is between 0 and 30`
-- [ ] Ver falhar; implementar e ligar em `applyActions`; testes passam; commit
+- [x] Testes: `shift 30 keeps the dentist`; `shift pushes past a fixed block`; `overflow goes to tomorrow`; `minimum keeps fixed + 3 shortest`; `minimum twice changes nothing`; `score with no tasks is between 0 and 30`
+- [x] Ver falhar; implementar e ligar em `applyActions`; testes passam; commit
 
 ### Task 5: Dados do dia, rotinas e questionário
 

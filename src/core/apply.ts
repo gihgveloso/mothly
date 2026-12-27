@@ -1,3 +1,4 @@
+import { minimumDay, shiftDay } from './rules'
 import type { Action, Change, DayLog, DayState, Task } from './types'
 
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n))
@@ -40,7 +41,7 @@ export function applyChanges(state: DayState, changes: Change[]): DayState {
 }
 
 /** The changes for one action, or null when it cannot be done. */
-function changesFor(state: DayState, action: Action, newId: () => string): Change[] | null {
+function changesFor(state: DayState, action: Action, now: Date, newId: () => string): Change[] | null {
   const editTask = (id: string, edit: Partial<Task>): Change[] | null => {
     const before = state.tasks.find((t) => t.id === id)
     if (!before) return null
@@ -88,22 +89,23 @@ function changesFor(state: DayState, action: Action, newId: () => string): Chang
     case 'set_mood':
       return editLog({ mood: action.mood })
     case 'shift_day':
+      return shiftDay(state, clamp(Math.round(action.delayMin), 0, 1440), now)
     case 'minimum_day':
-      return null
+      return minimumDay(state, now)
   }
 }
 
 export function applyActions(
   state: DayState,
   actions: Action[],
-  _now: Date,
+  now: Date,
   newId: () => string,
 ): { changes: Change[]; skipped: Action[] } {
   const changes: Change[] = []
   const skipped: Action[] = []
   let current = state
   for (const action of actions) {
-    const next = changesFor(current, action, newId)
+    const next = changesFor(current, action, now, newId)
     if (next === null) skipped.push(action)
     else {
       changes.push(...next)

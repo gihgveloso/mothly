@@ -177,6 +177,6 @@ Regras: Shift mexe só em tarefas flexíveis, não feitas e com hora. Nova hora 
 
 - [ ] Pedir à usuária que crie o repositório e o projeto na Vercel e cadastre `GEMINI_API_KEY`, `GEMINI_MODEL`, `ALLOWED_EMAILS`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`. Confirmar com ela antes de cada push ou deploy
 - [ ] Adicionar a URL publicada às URLs de redirecionamento do Supabase
-- [ ] `npx vitest run` e `npm run build` passam
+- [x] `npx vitest run` e `npm run build` passam
 - [ ] Roteiro no iPhone, com a usuária: Safari, "Add to Home Screen"; entrar com código; questionário; dizer a frase principal e desfazer; repetir digitando; modo avião
 - [ ] README com como rodar (`npm run dev`), variáveis e o roteiro; commit

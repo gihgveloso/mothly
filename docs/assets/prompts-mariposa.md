@@ -1,65 +1,49 @@
 # Prompts da mariposa
 
-O humor aparece na luz que ela segura. Em todos, anexe `assets-src/mariposa/mascote.png`. Salve em `assets-src/mariposa` com o nome indicado.
+O humor aparece na luz que ela segura. Anexe `assets-src/mariposa/mascote.png`, menos onde o título disser outra imagem. Salve em `assets-src/mariposa` com o nome indicado.
 
-## Humor, tempestade
-
-`humor-stormy.png`
-
-```
-The same moon moth creature from the reference image, identical face, proportions, mauve velvet body, cream fluffy collar, lilac feathery antennae and rose crescents on the wings, no mouth. Full body from the tips of the antennae to the feet, standing, seen from the same angle and distance as the reference image, with the same short chubby body, big head, small feet and wings hanging down to its ankles. Nothing is cropped. It holds its light in both hands just below the collar, and the light is the same size as the pebble in the reference image. The light is a small dark plum storm cloud with one soft rose lightning bolt glowing inside it. The wings are pulled a little closer around its body like a blanket, antennae folded back, eyelids heavy, tired but safe.
-
-Style: soft 3D illustration for a calm evening planner app. Rounded, pillowy shapes with a matte clay and velvet finish, gentle subsurface glow, one warm rose key light from the upper right and a cool lilac rim light from the left that clearly separates the dark body from the background. Palette limited to deep plum #21111f, mauve #6b2f63, rose #ff95bd, lilac #c9abff and warm cream #fceff7. Cozy, kind, a little sleepy. No text, no letters, no logo, no frame, no cast shadow.
-
-Everything centered and fully visible with generous margin, on a perfectly flat solid green #00FF00 background. No green anywhere on the subject. Square image.
-```
-
-## Humor, chuva
-
-`humor-rainy.png`
-
-```
-The same moon moth creature from the reference image, identical face, proportions, mauve velvet body, cream fluffy collar, lilac feathery antennae and rose crescents on the wings, no mouth. Full body from the tips of the antennae to the feet, standing, seen from the same angle and distance as the reference image, with the same short chubby body, big head, small feet and wings hanging down to its ankles. Nothing is cropped. It holds its light in both hands just below the collar, and the light is the same size as the pebble in the reference image. The light is a single large lilac raindrop with a dim glow. Antennae drooping to the sides, eyes lowered, quiet and tender.
-
-Style: soft 3D illustration for a calm evening planner app. Rounded, pillowy shapes with a matte clay and velvet finish, gentle subsurface glow, one warm rose key light from the upper right and a cool lilac rim light from the left that clearly separates the dark body from the background. Palette limited to deep plum #21111f, mauve #6b2f63, rose #ff95bd, lilac #c9abff and warm cream #fceff7. Cozy, kind, a little sleepy. No text, no letters, no logo, no frame, no cast shadow.
-
-Everything centered and fully visible with generous margin, on a perfectly flat solid green #00FF00 background. No green anywhere on the subject. Square image.
-```
-
-## Humor, nublado
+## Humor, nublado (faça primeiro, com `mascote.png` anexada)
 
 `humor-cloudy.png`
 
 ```
-The same moon moth creature from the reference image, identical face, proportions, mauve velvet body, cream fluffy collar, lilac feathery antennae and rose crescents on the wings, no mouth. Full body from the tips of the antennae to the feet, standing, seen from the same angle and distance as the reference image, with the same short chubby body, big head, small feet and wings hanging down to its ankles. Nothing is cropped. It holds its light in both hands just below the collar, and the light is the same size as the pebble in the reference image. The light is a small plain cream cloud with a faint even glow. Antennae relaxed, eyes looking straight ahead, neutral and quiet.
+The same moon moth creature from the reference image, identical face, mauve velvet body, cream fluffy collar, lilac feathery antennae and rose crescents on the wings, no mouth, now turned to face the camera directly. Straight front view, symmetrical pose, standing, full body from the tips of the antennae to the feet, nothing cropped. Same short chubby proportions as the reference: big head, small feet, wings hanging down at both sides to its ankles. The whole figure, antennae included, fills exactly 80 percent of the image height and is centered. It holds a small plain cream cloud with a faint even glow in both hands just below the collar, the same size as the pebble in the reference image. Antennae relaxed, eyes looking straight ahead, neutral and quiet.
 
 Style: soft 3D illustration for a calm evening planner app. Rounded, pillowy shapes with a matte clay and velvet finish, gentle subsurface glow, one warm rose key light from the upper right and a cool lilac rim light from the left that clearly separates the dark body from the background. Palette limited to deep plum #21111f, mauve #6b2f63, rose #ff95bd, lilac #c9abff and warm cream #fceff7. Cozy, kind, a little sleepy. No text, no letters, no logo, no frame, no cast shadow.
 
-Everything centered and fully visible with generous margin, on a perfectly flat solid green #00FF00 background. No green anywhere on the subject. Square image.
+Perfectly flat solid green #00FF00 background. No green anywhere on the subject. Square image.
 ```
 
-## Humor, sol entre nuvens
+## Humor, tempestade (anexe só a `humor-cloudy.png`)
+
+`humor-stormy.png`
+
+```
+Edit this image. Keep the character exactly as it is: same front view, same size and position in the frame, same proportions, colors, wings, collar, feet, lighting and flat solid green #00FF00 background. Do not zoom, crop, rotate or move it. Change only these things: the object in its hands becomes a small dark plum storm cloud, the same size as before, with one soft rose lightning bolt glowing inside it; the eyelids are half closed and heavy; the antennae droop slightly backward. The mood is tired but safe. No mouth, no text.
+```
+
+## Humor, chuva (anexe só a `humor-cloudy.png`)
+
+`humor-rainy.png`
+
+```
+Edit this image. Keep the character exactly as it is: same front view, same size and position in the frame, same proportions, colors, wings, collar, feet, lighting and flat solid green #00FF00 background. Do not zoom, crop, rotate or move it. Change only these things: the object in its hands becomes a single lilac raindrop with a dim glow, the same size as before; the eyes look down; the antennae droop to the sides. The mood is quiet and tender. No mouth, no text.
+```
+
+## Humor, sol entre nuvens (anexe só a `humor-cloudy.png`)
 
 `humor-partly.png`
 
 ```
-The same moon moth creature from the reference image, identical face, proportions, mauve velvet body, cream fluffy collar, lilac feathery antennae and rose crescents on the wings, no mouth. Full body from the tips of the antennae to the feet, standing, seen from the same angle and distance as the reference image, with the same short chubby body, big head, small feet and wings hanging down to its ankles. Nothing is cropped. It holds its light in both hands just below the collar, and the light is the same size as the pebble in the reference image. The light is a small rose sun peeking out from behind a tiny cream cloud. One antenna raised, eyes looking down at the sun, hopeful.
-
-Style: soft 3D illustration for a calm evening planner app. Rounded, pillowy shapes with a matte clay and velvet finish, gentle subsurface glow, one warm rose key light from the upper right and a cool lilac rim light from the left that clearly separates the dark body from the background. Palette limited to deep plum #21111f, mauve #6b2f63, rose #ff95bd, lilac #c9abff and warm cream #fceff7. Cozy, kind, a little sleepy. No text, no letters, no logo, no frame, no cast shadow.
-
-Everything centered and fully visible with generous margin, on a perfectly flat solid green #00FF00 background. No green anywhere on the subject. Square image.
+Edit this image. Keep the character exactly as it is: same front view, same size and position in the frame, same proportions, colors, wings, collar, feet, lighting and flat solid green #00FF00 background. Do not zoom, crop, rotate or move it. Change only these things: the object in its hands becomes a small rose sun peeking out from behind a tiny cream cloud, the same total size as before, glowing softly; the eyes look down at it; one antenna is raised a little higher than the other. The mood is hopeful. No mouth, no text.
 ```
 
-## Humor, sol
+## Humor, sol (anexe só a `humor-cloudy.png`)
 
 `humor-sunny.png`
 
 ```
-The same moon moth creature from the reference image, identical face, proportions, mauve velvet body, cream fluffy collar, lilac feathery antennae and rose crescents on the wings, no mouth. Full body from the tips of the antennae to the feet, standing, seen from the same angle and distance as the reference image, with the same short chubby body, big head, small feet and wings hanging down to its ankles. Nothing is cropped. It holds its light in both hands just below the collar, and the light is the same size as the pebble in the reference image. The light is a round rose sun glowing brightly and lighting up its whole face. Both antennae raised, eyes closed in two happy upward curves.
-
-Style: soft 3D illustration for a calm evening planner app. Rounded, pillowy shapes with a matte clay and velvet finish, gentle subsurface glow, one warm rose key light from the upper right and a cool lilac rim light from the left that clearly separates the dark body from the background. Palette limited to deep plum #21111f, mauve #6b2f63, rose #ff95bd, lilac #c9abff and warm cream #fceff7. Cozy, kind, a little sleepy. No text, no letters, no logo, no frame, no cast shadow.
-
-Everything centered and fully visible with generous margin, on a perfectly flat solid green #00FF00 background. No green anywhere on the subject. Square image.
+Edit this image. Keep the character exactly as it is: same front view, same size and position in the frame, same proportions, colors, wings, collar, feet, lighting and flat solid green #00FF00 background. Do not zoom, crop, rotate or move it. Change only these things: the object in its hands becomes a round rose sun, the same size as before, glowing brightly and casting warm light on its face; the eyes are closed in two happy upward curves; both antennae are raised. The mood is happy. No mouth, no text.
 ```
 
 ## Sono

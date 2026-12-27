@@ -1,5 +1,5 @@
 import type { Change, DayLog, DayState, Task } from '../core/types'
-import { toDataError } from './errors'
+import { DataError, toDataError } from './errors'
 import { supabase } from './supabase'
 
 export interface Profile {
@@ -56,6 +56,8 @@ const fromLog = (l: DayLog): LogRow => ({
 
 type Reply = { data: unknown; error: { message: string; code?: string } | null }
 async function ask<T>(request: PromiseLike<Reply>): Promise<T> {
+  // Otherwise an expired session keeps the client retrying for up to half a minute.
+  if (globalThis.navigator?.onLine === false) throw new DataError('offline', 'offline')
   const { data, error } = await request
   if (error) throw toDataError(error)
   return data as T

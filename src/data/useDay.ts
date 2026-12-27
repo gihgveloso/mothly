@@ -19,10 +19,15 @@ export interface Day {
 }
 
 export function useDay(date: string): Day {
-  const [state, setState] = useState<DayState | null>(null)
+  const [state, setState] = useState<DayState | null>(() => {
+    const saved = readLocal<DayState>(LAST_DAY)
+    return saved?.date === date ? saved : null
+  })
   const [offline, setOffline] = useState(false)
   const [failed, setFailed] = useState(false)
-  const latest = useRef<DayState | null>(null)
+  const latest = useRef(state)
+  /** On screen but not saved yet, oldest first. */
+  const pending = useRef<Change[][]>([])
   const isOffline = useRef(false)
   const queue = useRef<Promise<unknown>>(Promise.resolve())
 
@@ -34,7 +39,7 @@ export function useDay(date: string): Day {
   const fetchDay = useCallback(async () => {
     try {
       const loaded = await loadDay(date)
-      show(loaded)
+      show(pending.current.reduce(applyChanges, loaded))
       writeLocal(LAST_DAY, loaded)
       isOffline.current = false
       setOffline(false)
@@ -81,13 +86,19 @@ export function useDay(date: string): Day {
       const changes = typeof input === 'function' ? input(latest.current) : input
       if (!changes.length) return changes
       show(applyChanges(latest.current, changes))
+      pending.current.push(changes)
+      const settle = () => {
+        pending.current = pending.current.filter((c) => c !== changes)
+      }
 
       await enqueue(async () => {
         try {
           const leftAlone = await saveChanges(changes, { undo })
+          settle()
           if (leftAlone) await fetchDay()
           else if (latest.current) writeLocal(LAST_DAY, latest.current)
         } catch (error) {
+          settle()
           if (latest.current) show(applyChanges(latest.current, undoChanges(latest.current, changes)))
           if (error instanceof DataError && error.kind === 'conflict') await fetchDay()
           throw error

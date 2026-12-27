@@ -73,3 +73,25 @@ test('two quick changes are saved one after the other', async () => {
   expect(result.current.state?.log.waterGlasses).toBe(2)
   expect(data.saveChanges.mock.calls[1][0][0].before.waterGlasses).toBe(1)
 })
+
+test('a tap while the day is reloading is not lost when the reload arrives', async () => {
+  const { result } = await open()
+  let arrive = (_: DayState) => {}
+  data.loadDay.mockReturnValueOnce(new Promise((resolve) => (arrive = resolve)))
+  act(() => void document.dispatchEvent(new Event('visibilitychange')))
+  let saved: Promise<unknown> = Promise.resolve()
+  act(() => void (saved = result.current.commit(tick)))
+  await act(async () => {
+    arrive({ ...start, log: { ...start.log, waterGlasses: 5 } })
+    await saved
+  })
+  expect(result.current.state?.tasks[0].done).toBe(true)
+  expect(result.current.state?.log.waterGlasses).toBe(5)
+})
+
+test('coming back to the tab shows the same day at once', async () => {
+  ;(await open()).unmount()
+  data.loadDay.mockReturnValue(new Promise(() => {}))
+  expect(renderHook(() => useDay(DAY)).result.current.state).toEqual(start)
+  expect(renderHook(() => useDay('2026-12-29')).result.current.state).toBeNull()
+})

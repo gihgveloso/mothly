@@ -10,7 +10,7 @@ export class DataError extends Error {
 
 export function toDataError(error: { message: string; code?: string }): DataError {
   if (error.code === 'PT409') return new DataError('conflict', error.message)
-  const unreachable = !globalThis.navigator?.onLine || /failed to fetch|load failed|networkerror|network request/i.test(error.message)
+  const unreachable = globalThis.navigator?.onLine === false || /failed to fetch|load failed|networkerror|network request/i.test(error.message)
   return new DataError(unreachable && !error.code ? 'offline' : 'other', error.message)
 }
 

@@ -1,12 +1,10 @@
-# Prompts para as ilustrações
+# Prompts da nuvem
 
-Mascote escolhido em 27/12/2026, a nuvem (`mascote-a`). Ela própria é o clima, então não há outras nuvens nas cenas. Os prompts 2 e 3, das opções descartadas, saíram daqui.
-
-Cada bloco está completo. Nos marcados com 📎, anexe `mascote-a.png` como referência. O fundo verde é proposital, para o recorte. Salve em `assets-src` com o nome indicado.
+Ela própria é o clima, então não há outras nuvens nas cenas. Nos blocos marcados com 📎, anexe `assets-src/nuvem/mascote.png`. Salve em `assets-src/nuvem` com o nome indicado, menos o copo, que serve para os dois mascotes e vai em `assets-src/comum`.
 
 ## 1. Mascote
 
-`mascote-a.png`
+`mascote.png`
 
 ```
 A tiny cloud creature the size of a teacup. Lumpy cream body like fresh bread dough, two small dark plum bead eyes set wide apart, no mouth, rosy cheeks, stubby feet. It wears a small lilac scarf whose loose end curls like a breeze. Standing, facing slightly to the right, looking up with curiosity.

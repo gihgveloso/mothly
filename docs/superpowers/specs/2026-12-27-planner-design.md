@@ -92,6 +92,6 @@ Estas decisões são propostas minhas e você pode mudar qualquer uma.
 - A quantidade de medalhas começa pequena, por categoria, e cresce depois (o Yanny anuncia 235)
 - Coaches dão apoio de organização, sem orientação médica, alimentar ou financeira
 - O plano gratuito do Gemini permite à Google usar o que você envia para melhorar os produtos dela, então evite dados delicados
-- Nome e mascote serão escolhidos quando eu mostrar as opções visuais
+- O mascote é uma nuvenzinha de cachecol lilás, escolhida em 27/12/2026, que muda com o humor. O nome ainda será escolhido
 
 A etapa 1 é a prioridade para o começo de janeiro. As outras vêm em seguida, sem data fixada.

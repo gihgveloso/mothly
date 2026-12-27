@@ -79,12 +79,12 @@ type Action =
 
 **Interfaces:** Produces `APP_NAME:string`; `setTheme(t:'plum'|'light'|'blue'):void` em `src/theme.ts` (grava `data-theme` em `<html>` e em `localStorage`).
 
-- [ ] Criar o projeto Vite (react-ts) com Vitest e Testing Library; `git init`; `.gitignore` com `.env*` e `node_modules`
-- [ ] Teste `shows six tabs`: existem botões "Today", "My week", "Notes", "Coaches", "Goals", "Me"
-- [ ] Teste `theme persists`: após `setTheme('blue')`, `document.documentElement.dataset.theme === 'blue'` e sobrevive a recarregar o módulo
-- [ ] Rodar `npx vitest run` e ver falhar
-- [ ] Implementar. Abas sem função nesta etapa mostram "Coming soon". Manifest e ícones provisórios via vite-plugin-pwa; `viewport-fit=cover` e safe areas
-- [ ] `npx vitest run` passa; `npm run build` sem erros; commit
+- [x] Criar o projeto Vite (react-ts) com Vitest e Testing Library; `git init`; `.gitignore` com `.env*` e `node_modules`
+- [x] Teste `shows six tabs`: existem botões "Today", "My week", "Notes", "Coaches", "Goals", "Me"
+- [x] Teste `theme persists`: após `setTheme('blue')`, `document.documentElement.dataset.theme === 'blue'` e sobrevive a recarregar o módulo
+- [x] Rodar `npx vitest run` e ver falhar
+- [x] Implementar. Abas sem função nesta etapa mostram "Coming soon". Manifest e ícones provisórios via vite-plugin-pwa; `viewport-fit=cover` e safe areas
+- [x] `npx vitest run` passa; `npm run build` sem erros; commit
 
 ### Task 2: Banco e login
 

@@ -23,7 +23,7 @@ function Screen({ tab, profile, onProfile }: ScreenProps & { tab: Tab }) {
   const now = useNow()
   switch (tab) {
     case 'Today':
-      return <Today />
+      return <Today profile={profile} />
     case 'My week':
       return <ComingSoon title="My week" line="Your week and month side by side, with a colour for each part of life." />
     case 'Notes':

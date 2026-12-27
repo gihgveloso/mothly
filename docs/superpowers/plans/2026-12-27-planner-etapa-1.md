@@ -137,9 +137,9 @@ Regras: Shift mexe só em tarefas flexíveis, não feitas e com hora. Nova hora 
 
 **Interfaces:** Consumes `useDay`, `applyActions`. Todo controle manual gera `Action` e passa por `commit`; `TaskSheet` (criar, editar, apagar) gera `Change` direto.
 
-- [ ] Testes: `groups Morning/Afternoon/Evening` (cortes 12:00 e 18:00); `marks Next`; `tap glass adds 1`; `sleep dial works with keyboard`; `mood stormy offers minimum day`; `Shift asks 15/30/60`
-- [ ] Ver falhar; implementar no visual da spec (cartões translúcidos, serifa itálica nas saudações, horários pontilhados). Animar o copo e o anel, respeitando `prefers-reduced-motion`
-- [ ] Testes passam; conferir em 390 px; commit
+- [x] Testes: `groups Morning/Afternoon/Evening` (cortes 12:00 e 18:00); `marks Next`; `tap glass adds 1`; `sleep dial works with keyboard`; `mood stormy offers minimum day`; `Shift asks 15/30/60`
+- [x] Ver falhar; implementar no visual da spec (cartões translúcidos, serifa itálica nas saudações, horários pontilhados). Animar o copo e o anel, respeitando `prefers-reduced-motion`
+- [x] Testes passam; conferir em 390 px; commit
 
 ### Task 7: API de interpretação
 

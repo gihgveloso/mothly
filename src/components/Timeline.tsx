@@ -1,0 +1,41 @@
+import { groupTasks } from '../core/timeline'
+import type { Task } from '../core/types'
+import { duration } from '../core/words'
+
+interface Props {
+  tasks: Task[]
+  nextId: string | null
+  onToggle(task: Task): void
+  onOpen(task: Task): void
+}
+
+export function Timeline({ tasks, nextId, onToggle, onOpen }: Props) {
+  if (!tasks.length) {
+    return <p className="card soft">Nothing here yet. Add a task and it will find its place in the day.</p>
+  }
+  return (
+    <div className="timeline">
+      {groupTasks(tasks).map((group) => (
+        <section key={group.name}>
+          <h3 id={`part-${group.name}`}>{group.name}</h3>
+          <ul aria-labelledby={`part-${group.name}`}>
+            {group.tasks.map((task) => (
+              <li key={task.id} data-done={task.done} data-next={task.id === nextId}>
+                <span className="dots when">{task.time ?? ''}</span>
+                <input type="checkbox" className="tick" aria-label={task.title} checked={task.done} onChange={() => onToggle(task)} />
+                <button type="button" className="open-task" aria-label={`Edit ${task.title}`} onClick={() => onOpen(task)}>
+                  <span className="title">{task.title}</span>
+                  <small>
+                    {duration(task.durationMin)}
+                    {task.kind === 'fixed' && ', stays put'}
+                  </small>
+                </button>
+                {task.id === nextId && <span className="next">Next</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  )
+}

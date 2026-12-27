@@ -6,7 +6,7 @@
 
 Um planner para uso próprio, com as funções do Yanny, em que uma frase falada ou digitada organiza o dia. Ele é instalado como app no celular e no computador, fica em inglês no início e já nasce preparado para receber outras pessoas depois.
 
-O teste principal é dizer “took my vitamins, two glasses of water and gym at 6” e ver as três coisas acontecerem, com a opção de desfazer.
+O teste principal é dizer “took my vitamins, two glasses of water and gym at 6” e ver as três coisas acontecerem, com a opção de desfazer. As vitaminas são só um exemplo. As rotinas são da pessoa, com nome, hora e quantidade livres (no caso da Giovanna, os remédios), e a frase pode ser dita em português.
 
 Ficam de fora, por enquanto, a página de vendas, os pagamentos, os presentes e o compartilhamento entre amigas. O app também não pode punir quem falha um dia, ou seja, nada de marcas vermelhas nem de sequências zeradas. Nome, mascote, ilustrações e textos serão próprios, sem copiar os do Yanny.
 
@@ -31,7 +31,9 @@ Cada etapa termina em um app utilizável. A navegação tem seis abas, Today, My
 - Linha do tempo com manhã, tarde e noite, tarefas fixas ou flexíveis, duração e próximo item
 - Botão Shift para reorganizar o dia quando houver atraso
 - Copo de água, anel de sono e humor representado pelo clima
-- Modo “minimum” para dias difíceis, que reduz o plano a três coisas pequenas e leva o resto para amanhã
+- Modo “minimum” para dias difíceis, que reduz o plano a três coisas pequenas e leva o resto para amanhã (uma rotina diária apenas sai de hoje, porque amanhã já terá a sua)
+- Correção à mão de tudo o que foi registrado, seja água, sono, humor ou uma tarefa marcada por engano
+- Aba Me com rotinas, tema, meta de água e sair
 - Pontuação do dia
 
 ### Etapa 2, a organização
@@ -79,14 +81,14 @@ Os lembretes usam notificações da web, disparadas por uma tarefa agendada no S
 
 ## Falhas, testes e decisões minhas
 
-Se a IA não responder ou atingir o limite gratuito, a frase fica guardada e todos os itens continuam podendo ser marcados à mão. Se a frase for ambígua, o app pergunta antes de agir. Sem internet, o app abre e mostra o último dia carregado, mas não salva mudanças nesta primeira versão.
+Se a IA não responder ou atingir o limite gratuito, a frase fica guardada, com opção de reenviar, e todos os itens continuam podendo ser marcados à mão. Se a frase for ambígua, o app pergunta antes de agir. Sem internet, o app abre e mostra o último dia carregado, mas não salva mudanças nesta primeira versão.
 
 Os testes automáticos cobrem a aplicação das ações, o desfazer, a reorganização do dia, o modo “minimum” e o isolamento entre usuários. Antes de entregar cada etapa, faço o teste principal em tela de celular.
 
 Estas decisões são propostas minhas e você pode mudar qualquer uma.
 
-- Login por código enviado ao e-mail ou com a conta do Google, porque um link por e-mail abriria no Safari e não no app instalado
-- A frase pode ser dita em inglês ou português, e o app responde em inglês
+- Login por código enviado ao e-mail, porque um link abriria no Safari e não no app instalado. O Supabase gratuito só deixa pôr o código no e-mail com um SMTP próprio, então usamos o Gmail da Giovanna com uma senha de app. O login com a conta do Google fica pronto, mas só aparece se for configurado
+- A frase pode ser dita em português, inglês ou misturando os dois. O app responde em inglês e os títulos das tarefas ficam no idioma em que foram ditos
 - A quantidade de medalhas começa pequena, por categoria, e cresce depois (o Yanny anuncia 235)
 - Coaches dão apoio de organização, sem orientação médica, alimentar ou financeira
 - O plano gratuito do Gemini permite à Google usar o que você envia para melhorar os produtos dela, então evite dados delicados

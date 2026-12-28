@@ -207,14 +207,14 @@ input[type='time'] { appearance: none; -webkit-appearance: none; min-width: 0; t
 .timeline li { position: relative; display: flex; align-items: center; min-height: 58px; padding-right: 2px; border: 1px solid transparent; border-radius: 22px; }
 .timeline li[data-next='true'] { border-color: var(--edge); background: var(--glass-up); box-shadow: inset 0 1px 0 var(--shine); }
 .when { flex: none; width: 72px; padding-left: 10px; font-size: 1.1rem; }
-.bead { position: relative; flex: none; align-self: stretch; display: grid; place-items: center; width: 18px; }
+.bead { position: relative; flex: none; align-self: stretch; display: grid; place-items: center; width: 22px; }
 .bead::before { content: ''; position: absolute; inset: 0 auto; width: 1px; background: var(--edge); }
-.bead::after { content: ''; position: relative; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--dot) var(--core, 25%), #fffaf0), var(--dot) 72%); box-shadow: 0 0 5px color-mix(in srgb, var(--dot) 50%, transparent), 0 0 13px color-mix(in srgb, var(--dot) 38%, transparent); }
+.bead::after { content: ''; position: relative; width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--dot) var(--core, 25%), #fffaf0), var(--dot) 72%); box-shadow: 0 0 6px color-mix(in srgb, var(--dot) 50%, transparent), 0 0 17px color-mix(in srgb, var(--dot) 38%, transparent); }
 .timeline li { --dot: var(--rose); }
 .timeline li[data-kind='fixed'] { --dot: var(--lilac); }
 [data-theme='light'] .timeline li { --core: 62%; --dot: #ee7ba1; }
 [data-theme='light'] .timeline li[data-kind='fixed'] { --dot: #9c7bea; }
-.timeline li[data-next='true'] .bead::after { width: 12px; height: 12px; box-shadow: 0 0 5px color-mix(in srgb, var(--dot) 70%, transparent), 0 0 12px color-mix(in srgb, var(--dot) 50%, transparent), 0 0 26px 3px color-mix(in srgb, var(--dot) 38%, transparent); }
+.timeline li[data-next='true'] .bead::after { width: 18px; height: 18px; box-shadow: 0 0 5px color-mix(in srgb, var(--dot) 70%, transparent), 0 0 12px color-mix(in srgb, var(--dot) 50%, transparent), 0 0 26px 3px color-mix(in srgb, var(--dot) 38%, transparent); }
 .open-task { flex: 1; min-width: 0; min-height: 58px; display: grid; justify-items: start; align-content: center; gap: 1px; padding: 8px 4px 8px 10px; border: 0; background: none; text-align: left; }
 .open-task .title { font-weight: 450; overflow-wrap: anywhere; }
 .open-task small { color: var(--soft); font-size: 0.85rem; }
@@ -255,20 +255,8 @@ li[data-done='true'] .bead::after { opacity: 0.45; box-shadow: none; }
 .glass svg { overflow: visible; }
 .glass img { opacity: 0.5; }
 .glass .shine { opacity: 0.38; mix-blend-mode: screen; }
-.glass .level { fill: var(--water); transition: transform 1.3s cubic-bezier(0.3, 0.9, 0.4, 1); }
-.wave { opacity: 0.82; }
-.wave.back { opacity: 0.4; transform: translate(10px, -2px); }
-.slosh { transform-origin: 50px 4px; animation: slosh 2.6s ease-in-out; }
-.slosh .wave { animation: drift 2.6s ease-out; }
-.slosh .back { animation-name: drift-back; }
-.stream { fill: var(--water); opacity: 0.85; transform-origin: 50px -9px; animation: pour 0.95s ease-in both; }
-.stream[data-long='true'] { animation-duration: 1.5s; }
-.bubble { fill: rgb(255 255 255 / 0.75); opacity: 0; animation: bubble 1.1s ease-out; }
-@keyframes slosh { 0% { transform: none; } 18% { transform: rotate(5deg) scaleY(1.5); } 36% { transform: rotate(-4deg) scaleY(1.4); } 54% { transform: rotate(2.500deg) scaleY(1.25); } 74% { transform: rotate(-1.200deg) scaleY(1.1); } 100% { transform: none; } }
-@keyframes drift { from { transform: translateX(-42px); } }
-@keyframes drift-back { from { transform: translate(52px, -2px); } }
-@keyframes pour { 0% { transform: scaleY(0); } 30%, 65% { transform: none; opacity: 0.85; } 100% { transform: translateY(40px) scale(0.3, 0.5); opacity: 0; } }
-@keyframes bubble { 20% { opacity: 1; } 100% { transform: translateY(-17px); opacity: 0; } }
+.wave { fill: var(--water); opacity: 0.82; }
+.wave.back { opacity: 0.4; }
 .pour { display: grid; grid-template-columns: 44px 1fr 1fr; gap: 6px; }
 .pour .chip { min-width: 0; min-height: 44px; padding: 6px 4px; font-size: 0.9rem; white-space: nowrap; }
 .pour .chip:first-child { padding: 0; font-size: 1.25rem; font-weight: 400; }

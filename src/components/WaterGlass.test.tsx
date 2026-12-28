@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { WaterGlass } from './WaterGlass'
 
-const pouring = () => document.querySelector('.stream') !== null
+const surface = () => document.querySelector('.wave')!.getAttribute('d')
+const wait = (ms: number) => act(() => new Promise((resolve) => setTimeout(resolve, ms)))
 
 test('adds a glass, a bottle, and takes a glass back', () => {
   const onAdd = vi.fn()
@@ -11,11 +12,25 @@ test('adds a glass, a bottle, and takes a glass back', () => {
   expect(onAdd.mock.calls).toEqual([[1], [2], [-1]])
 })
 
-test('water pours in when a glass is added, not on opening or when one is taken back', () => {
+test('the water rests on opening and moves when a glass is added', async () => {
   const { rerender } = render(<WaterGlass glasses={3} goal={10} onAdd={() => {}} />)
-  expect(pouring()).toBe(false)
+  const still = surface()
+  await wait(80)
+  expect(surface()).toBe(still)
   rerender(<WaterGlass glasses={4} goal={10} onAdd={() => {}} />)
-  expect(pouring()).toBe(true)
-  rerender(<WaterGlass glasses={3} goal={10} onAdd={() => {}} />)
-  expect(pouring()).toBe(false)
+  await wait(80)
+  const first = surface()
+  expect(first).not.toBe(still)
+  await wait(80)
+  expect(surface()).not.toBe(first)
+})
+
+test('with less motion, the water goes straight to its new level', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }))
+  const { rerender } = render(<WaterGlass glasses={3} goal={10} onAdd={() => {}} />)
+  rerender(<WaterGlass glasses={4} goal={10} onAdd={() => {}} />)
+  const there = surface()
+  await wait(80)
+  expect(surface()).toBe(there)
+  vi.unstubAllGlobals()
 })

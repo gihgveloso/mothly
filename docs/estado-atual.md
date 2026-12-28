@@ -20,7 +20,7 @@ Leia também a spec e o plano em `docs/superpowers`. Onde divergirem, vale este 
 - Vidro, gradientes desfocados e fundo quase preto. Letra Outfit, números em Doto. Tema azul em índigo violeta.
 - Navegação com ícones em quadradinhos de vidro. O ativo brilha em lilás e rosa, nunca em amarelo. Barra lateral com gradiente bem leve.
 - Humor com ícones de clima. Sono em arco de risquinhos com lua (Short, Almost, Good, Long). Anéis de pérolas pequenas com luz por dentro. Pedras grandes e irregulares foram recusadas. Pontos da linha do tempo também com luz.
-- Água: ao somar, o jato cai, a água balança e solta bolhas. A partir de 1500 px, a tela Today usa três colunas e ocupa a janela toda.
+- Água: ao mudar, o nível sobe com inércia, a superfície balança e se acalma. Sem jato caindo, que foi recusado. A partir de 1500 px, a tela Today usa três colunas e ocupa a janela toda.
 - Linguagem próxima do Yanny, sem copiar nome, mascote, ilustrações nem textos.
 - Interface em inglês, frases em português ou inglês. Rotinas livres; remédios com "Never move or skip it".
 

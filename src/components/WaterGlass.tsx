@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import { GLASS } from '../art'
+import { useWater } from './useWater'
 
 interface Props {
   glasses: number
@@ -7,14 +7,9 @@ interface Props {
   onAdd(glasses: number): void
 }
 
-const WAVE = `M-84 4${'q10.500-6 21 0t21 0'.repeat(6)}V130H-84z`
-
 export function WaterGlass({ glasses, goal, onAdd }: Props) {
-  // Each change starts the movement again; opening the screen doesn't.
-  const [last, setLast] = useState({ glasses, turn: 0, poured: 0 })
-  if (last.glasses !== glasses) setLast({ glasses, turn: last.turn + 1, poured: Math.max(0, glasses - last.glasses) })
-
   const level = 86 - 70 * Math.min(glasses / goal, 1)
+  const { front, behind } = useWater(level)
   return (
     <section className="card drink" aria-label="Water">
       <div className="row between">
@@ -30,20 +25,9 @@ export function WaterGlass({ glasses, goal, onAdd }: Props) {
           <clipPath id="glass-shape">
             <path d="M15 6h70l-8.500 74q-.5 4-4.500 4H28q-4 0-4.500-4z" />
           </clipPath>
-          {last.poured > 0 && (
-            <rect key={last.turn} className="stream" data-long={last.poured > 1} x="47.5" y="-9" width="5" height={level + 13} rx="2.500" />
-          )}
           <g clipPath="url(#glass-shape)">
-            <g className="level" style={{ transform: `translateY(${level}px)` }}>
-              <g key={last.turn} className={last.turn ? 'slosh' : undefined}>
-                <path className="wave back" d={WAVE} />
-                <path className="wave" d={WAVE} />
-                {last.poured > 0 &&
-                  [40, 48, 55, 61].map((x, i) => (
-                    <circle key={x} className="bubble" cx={x} cy={22 - i * 2} r={1.2 + (i % 3) * 0.5} style={{ animationDelay: `${0.35 + i * 0.16}s` }} />
-                  ))}
-              </g>
-            </g>
+            <path ref={behind} className="wave back" />
+            <path ref={front} className="wave" />
           </g>
         </svg>
         <img src={GLASS} alt="" className="shine" />

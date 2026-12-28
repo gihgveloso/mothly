@@ -5,7 +5,7 @@ Leia também a spec e o plano em `docs/superpowers`. Onde divergirem, vale este 
 ## Pronto e testado
 - Tasks 1 a 9 da etapa 1, no branch `etapa-1`, sem push e sem deploy.
 - Supabase no projeto real: tabelas, funções, isolamento entre usuárias, login por código e SMTP do Gmail na porta 587.
-- Visual aprovado em celular, tablet e computador.
+- Visual conferido em celular, tablet e computador. Falta a aprovação final da Giovanna na última versão.
 
 ## Falta para fechar a etapa 1
 1. `npm run test:ai` no computador da Giovanna (cinco frases no Gemini real, `gemini-3.8-flash`). O ambiente do Claude não alcança o Gemini.

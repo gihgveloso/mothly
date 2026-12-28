@@ -323,3 +323,16 @@ test('Plan with AI places what was forgotten, works without the AI, and can be u
   expect(screen.getByRole('alert')).toHaveTextContent('first free times')
   vi.useRealTimers()
 })
+
+test('a chip under the rings brings its block to the middle, and a tall block from its top', async () => {
+  const user = await open()
+  const block = document.getElementById('block-water')!
+  const scroll = (block.scrollIntoView = vi.fn())
+  const chip = within(screen.getByRole('navigation', { name: 'Jump to a block' })).getByRole('link', { name: /Water/ })
+  await user.click(chip)
+  expect(scroll).toHaveBeenLastCalledWith(expect.objectContaining({ block: 'center' }))
+  expect(block).toHaveFocus()
+  block.getBoundingClientRect = () => ({ height: window.innerHeight }) as DOMRect
+  await user.click(chip)
+  expect(scroll).toHaveBeenLastCalledWith(expect.objectContaining({ block: 'start' }))
+})

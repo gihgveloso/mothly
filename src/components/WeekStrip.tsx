@@ -17,6 +17,7 @@ export function WeekStrip({ date, today, complete, onPick }: Props) {
       {weekOf(date).map((d) => (
         <button
           key={d}
+          data-date={d}
           type="button"
           aria-pressed={d === date}
           aria-current={d === today ? 'date' : undefined}

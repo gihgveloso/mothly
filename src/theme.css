@@ -299,7 +299,8 @@ h3 { font-size: 1.08rem; font-weight: 500; }
 /* A row is as tall as its tallest block, and the others spread out to fill it. */
 .cell { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
 .cell > div { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
-.block { display: grid; grid-template: auto 1fr / minmax(0, 1fr); gap: 14px; padding: 20px; scroll-margin-top: 20px; }
+.block { display: grid; grid-template: auto 1fr / minmax(0, 1fr); gap: 14px; padding: 20px; scroll-margin-top: calc(env(safe-area-inset-top) + 20px); }
+.block:focus { outline: 0; }
 .block-body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: space-between; gap: 14px; }
 .cell > .cover { position: absolute; z-index: 1; inset: 0; display: flex; align-items: flex-start; justify-content: space-between; padding: 14px; border: 1.5px dashed color-mix(in srgb, var(--lilac) 65%, transparent); border-radius: 28px; background: color-mix(in srgb, var(--bg) 40%, transparent); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .cover .grip { min-height: 42px; padding: 7px 16px 7px 11px; background: var(--glass-up), color-mix(in srgb, var(--bg) 55%, transparent); cursor: grab; touch-action: none; }
@@ -593,13 +594,13 @@ li[data-done='true'] .bead::after { opacity: 0.45; box-shadow: none; }
 .preview small { flex: none; }
 
 .week-grid { --hour: 56px; padding: 0; overflow: auto; max-height: calc(100dvh - 210px); min-height: 460px; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
-.week-heads, .week-free, .week-body { display: grid; grid-template-columns: 58px repeat(7, minmax(0, 1fr)); }
+.week-heads, .week-free, .week-body { display: grid; grid-template-columns: var(--gutter, 58px) repeat(var(--days, 7), minmax(0, 1fr)); }
 .week-heads { position: sticky; z-index: 2; top: 0; padding: 10px 0; border-bottom: 1px solid var(--edge); background: color-mix(in srgb, var(--sheet) 92%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 .week-heads h3 { display: grid; justify-items: center; gap: 2px; margin: 0 6px; padding: 8px 0; border: 1px solid transparent; border-radius: 18px; font-size: 1.45rem; font-weight: 350; }
 .week-heads h3 span { color: var(--soft); font-size: 0.9rem; font-weight: 400; }
 .week-heads [data-today='true'] { border-color: var(--edge); background: var(--glass-up); color: var(--rose); font-weight: 550; }
 .week-heads [data-cycle='true'] { box-shadow: inset 0 -3px 0 #d06f93; }
-.week-free { padding: 6px 0; border-bottom: 1px solid var(--edge); }
+.week-free { min-height: 44px; padding: 6px 0; border-bottom: 1px solid var(--edge); }
 .week-free > small { padding: 6px 8px 0 0; color: var(--soft); font-size: 0.75rem; text-align: right; }
 .week-free > div { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 0 4px; }
 .week-hours span { display: block; height: var(--hour); padding-right: 12px; color: var(--soft); font-size: 0.86rem; line-height: 1; text-align: right; translate: 0 -0.45em; }
@@ -618,6 +619,32 @@ li[data-done='true'] .bead::after { opacity: 0.45; box-shadow: none; }
 .entry[data-short='true'] { display: flex; align-items: center; gap: 6px; padding-block: 0; }
 .entry[data-short='true'] b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .entry[data-short='true'] small { flex: none; }
+
+/* Dragging: what is in the air fades in its place, and a copy shows where it will land. */
+.entry, .open-item { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.week-day .entry { cursor: grab; }
+[data-lifted='true'] { opacity: 0.35; }
+.week-grid[data-dragging='true'], .week-grid[data-dragging='true'] .entry { cursor: grabbing; }
+.entry.ghost { z-index: 1; border-style: dashed; border-width: 1.5px; box-shadow: 0 10px 26px -8px color-mix(in srgb, var(--tint) 70%, transparent); pointer-events: none; }
+.in-hand { position: fixed; z-index: 5; max-width: 220px; padding: 11px 18px; border: 1px solid var(--glow-edge); border-radius: 99px; background: linear-gradient(140deg, color-mix(in srgb, var(--life, var(--soft)) 42%, transparent), transparent), var(--sheet); box-shadow: 0 14px 30px -8px rgb(0 0 0 / 0.5); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; translate: -50% -150%; }
+.agenda section { border-radius: 20px; transition: background 0.2s, box-shadow 0.2s; }
+.agenda [data-over='true'] { background: color-mix(in srgb, var(--lilac) 16%, transparent); box-shadow: 0 0 0 8px color-mix(in srgb, var(--lilac) 16%, transparent); }
+.hint { font-size: 0.9rem; text-align: center; }
+@media (max-width: 959px) {
+  /* The bar at the bottom covers part of the screen: the middle is above it. */
+  .block { scroll-margin-bottom: 110px; }
+  /* The page scrolls, not the card, and the days stay in sight. */
+  .week-grid { --gutter: 40px; max-height: none; overflow: visible; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .week-heads { top: env(safe-area-inset-top); border-radius: 28px 28px 0 0; }
+  .week-title .link { min-height: 0; margin-left: 10px; padding: 0; color: var(--rose); }
+  .week-hours span { padding-right: 8px; font-size: 0.8rem; }
+  .week-free > small { padding-right: 6px; font-size: 0.68rem; }
+  .week-day .entry { padding: 6px 7px; }
+  .calendar .views { gap: 6px; }
+  .calendar .views .chip { padding: 7px 13px; }
+  .calendar .steps-row { gap: 6px; }
+  .calendar .steps-row .chip { padding: 7px 12px; }
+}
 
 .signin { display: grid; gap: 24px; align-content: center; min-height: 100dvh; padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
 .signin h1 { font-size: 2.5rem; }

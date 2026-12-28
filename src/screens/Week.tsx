@@ -8,6 +8,7 @@ import { TaskSheet, newTask } from '../components/TaskSheet'
 import { WeekGrid } from '../components/WeekGrid'
 import { WeekStrip } from '../components/WeekStrip'
 import { useColumns } from '../components/useColumns'
+import { useDrag, type Spot } from '../components/useDrag'
 import { cycleDay, weekOf } from '../core/blocks'
 import { addDays, localDate, parseDate } from '../core/date'
 import { backwards, daysOf, planDelete, planSave, repeatInWords, type Item, type Plan } from '../core/series'
@@ -42,9 +43,11 @@ function monthSpan(date: string): [string, string] {
 export function Week() {
   const today = localDate(useNow())
   const [date, setDate] = useState(today)
-  const [view, setView] = useState<'week' | 'month'>('week')
+  const [view, setView] = useState<'week' | 'hours' | 'month'>('week')
   const week = weekOf(date)
-  const [from, to] = view === 'week' ? [week[0], week[6]] : monthSpan(date)
+  const monthly = view === 'month'
+  // The three days of the phone can begin on a Sunday.
+  const [from, to] = monthly ? monthSpan(date) : [week[0], addDays(week[6], 2)]
   const { range, trouble, reload, save } = useRange(from, to)
   const wide = useColumns() > 1
   const [hidden, setHidden] = useState<Layer[]>(() => readLocal<Layer[]>(HIDDEN) ?? [])
@@ -70,6 +73,8 @@ export function Week() {
   const days = daysOf(range ?? { tasks: [], series: [], skips: [], routines: [], routineSkips: [] }, from, to, today)
     .map((d) => ({ ...d, items: d.items.filter(seen), cycle: onCycle(d.date) }))
   const picked = days.find((d) => d.date === date)
+  const thisWeek = days.filter((d) => week.includes(d.date))
+  const three = days.filter((d) => d.date >= date && d.date <= addDays(date, 2))
 
   async function run(plan: Plan, text?: string) {
     setProblem('')
@@ -93,7 +98,19 @@ export function Week() {
   const open = (item: Item) => setSheet({ item, isNew: false })
   const add = (day: string, time: string | null = null) => setSheet({ item: { task: { ...newTask(day), time }, virtual: false, series: null }, isNew: true })
   const tick = (item: Item) => void run(planSave({ item, after: { ...item.task, done: !item.task.done }, repeat: null, scope: 'one', today, newId }))
-  const move = (by: number) => setDate(view === 'week' ? addDays(date, 7 * by) : otherMonth(date, by))
+  const move = (by: number) => setDate(monthly ? otherMonth(date, by) : addDays(date, 7 * by))
+  function drop(item: Item, { date: day, time }: Spot) {
+    const plan = planSave({ item, after: { ...item.task, date: day, time }, repeat: null, scope: 'one', today, newId })
+    void run(plan, `${item.task.title}, ${weekday(day)}, ${dayAndMonth(day)}${time ? ` at ${time}` : ''}${item.series ? ', only this one' : ''}`)
+  }
+  /** In the list a thing only changes its day: the hours are not there to be seen. */
+  const { dragging, start, onClickCapture } = useDrag({
+    locate: (x, y, _, item) => {
+      const day = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-date]')?.dataset.date
+      return day ? { date: day, time: item.task.time } : null
+    },
+    onDrop: drop,
+  })
   function pickDay(day: string) {
     setDate(day)
     list.current?.querySelector(`[data-date="${day}"]`)?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
@@ -101,7 +118,7 @@ export function Week() {
   useEffect(() => setNotice(null), [from])
 
   const agenda = (d: (typeof days)[number]) => (
-    <section key={d.date} data-date={d.date} data-today={d.date === today} data-cycle={d.cycle}>
+    <section key={d.date} data-date={d.date} data-today={d.date === today} data-cycle={d.cycle} data-over={dragging?.to?.date === d.date && dragging.item.task.date !== d.date}>
       <header className="row between">
         <h2>{d.date === today ? 'Today' : weekday(d.date)} <small>{dayAndMonth(d.date)}</small></h2>
         <button type="button" className="round tiny" aria-label={`Add to ${weekday(d.date)}`} onClick={() => add(d.date)}>
@@ -109,7 +126,7 @@ export function Week() {
         </button>
       </header>
       {d.items.length ? (
-        <DayList label={`${weekday(d.date)}, ${dayAndMonth(d.date)}`} items={d.items} canTick={d.date <= today} onOpen={open} onTick={tick} />
+        <DayList label={`${weekday(d.date)}, ${dayAndMonth(d.date)}`} items={d.items} canTick={d.date <= today} onOpen={open} onTick={tick} onLift={start} lifted={dragging?.item.task.id} />
       ) : (
         <p className="soft">{d.date < today ? 'Nothing written here.' : 'Open, for now.'}</p>
       )}
@@ -117,21 +134,25 @@ export function Week() {
   )
 
   return (
-    <div className="stack loose calendar" aria-busy={!range && !trouble}>
+    <div className="stack loose calendar" aria-busy={!range && !trouble} onClickCapture={onClickCapture}>
       <header className="week-top">
         <div className="week-title">
-          <p className="soft">{view === 'week' ? `${dayAndMonth(week[0])} to ${dayAndMonth(week[6])}` : 'My month'}</p>
+          <p className="soft">
+            {monthly ? 'My month' : `${dayAndMonth(week[0])} to ${dayAndMonth(week[6])}`}
+            {!wide && date !== today && <button type="button" className="link" onClick={() => pickDay(today)}>Back to today</button>}
+          </p>
           <h1>{monthName(date)}</h1>
         </div>
         <div className="row week-moves">
           <div className="row views" role="group" aria-label="View">
-            <button type="button" className="chip" aria-pressed={view === 'week'} onClick={() => setView('week')}>Week</button>
+            <button type="button" className="chip" aria-pressed={view === 'week' || (wide && !monthly)} onClick={() => setView('week')}>Week</button>
+            {!wide && <button type="button" className="chip" aria-pressed={view === 'hours'} onClick={() => setView('hours')}>Hours</button>}
             <button type="button" className="chip" aria-pressed={view === 'month'} onClick={() => setView('month')}>Month</button>
           </div>
           <div className="row steps-row">
-            <button type="button" className="round tiny" aria-label={`Previous ${view}`} onClick={() => move(-1)}><Icon name="Back" /></button>
-            <button type="button" className="chip" disabled={date === today} onClick={() => pickDay(today)}>Today</button>
-            <button type="button" className="round tiny" aria-label={`Next ${view}`} onClick={() => move(1)}><Icon name="Next" /></button>
+            <button type="button" className="round tiny" aria-label={`Previous ${monthly ? 'month' : 'week'}`} onClick={() => move(-1)}><Icon name="Back" /></button>
+            {wide && <button type="button" className="chip" disabled={date === today} onClick={() => pickDay(today)}>Today</button>}
+            <button type="button" className="round tiny" aria-label={`Next ${monthly ? 'month' : 'week'}`} onClick={() => move(1)}><Icon name="Next" /></button>
           </div>
         </div>
         <div className="row">
@@ -156,21 +177,32 @@ export function Week() {
         </div>
       )}
 
-      {range && view === 'month' && (
+      {range && monthly && (
         <div className="month">
           <MonthGrid days={days} today={today} picked={date} onPick={setDate} />
           <div className="card agenda">{picked && agenda(picked)}</div>
         </div>
       )}
-      {range && view === 'week' && (wide ? (
-        <WeekGrid days={days} today={today} onOpen={open} onAdd={add} />
+      {range && !monthly && (wide ? (
+        <WeekGrid days={thisWeek} today={today} onOpen={open} onAdd={add} onMove={drop} />
       ) : (
         <>
           <div className="card"><WeekStrip date={date} today={today} complete={[]} onPick={pickDay} /></div>
-          <div ref={list} className="card agenda">{days.map(agenda)}</div>
+          {view === 'hours' ? (
+            <WeekGrid days={three} today={today} onOpen={open} onAdd={add} onMove={drop} />
+          ) : (
+            <div ref={list} className="card agenda">{thisWeek.map(agenda)}</div>
+          )}
+          <p className="soft hint">{view === 'hours' ? 'Hold something and drag it to another day or time.' : 'Hold something and drag it to another day. In Hours you can change its time too.'}</p>
         </>
       ))}
-      {range && view === 'week' && days.every((d) => !d.items.length) && <p className="soft">This week is open. Add the first thing, or say it to Lumi in Today.</p>}
+      {range && !monthly && thisWeek.every((d) => !d.items.length) && <p className="soft">This week is open. Add the first thing, or say it to Lumi in Today.</p>}
+
+      {dragging && (
+        <div className="in-hand" style={{ left: dragging.x, top: dragging.y }} data-life={dragging.item.task.life ?? undefined} aria-hidden="true">
+          {dragging.item.task.title}
+        </div>
+      )}
 
       <div className="toast-area">
         {problem && <p role="alert" className="toast">{problem}</p>}

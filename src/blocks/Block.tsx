@@ -22,7 +22,7 @@ interface Props {
 
 export function Block({ id, label = BLOCKS[id], side, children }: Props) {
   return (
-    <section className={`card block block-${id}`} id={`block-${id}`} aria-label={label}>
+    <section className={`card block block-${id}`} id={`block-${id}`} tabIndex={-1} aria-label={label}>
       <header>
         {!PLAIN.includes(id) && <BlockIcon id={id} />}
         <h2>{label}</h2>

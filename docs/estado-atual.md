@@ -55,11 +55,12 @@ O plano da etapa 2 está em `docs/superpowers/plans/2026-12-28-planner-etapa-2.m
 
 Entrega A publicada e conferida por ela no iPhone em 28/12: anéis, faixa do topo, abertura sem internet, e frases que alcançam Reading, Steps e My lists com Undo. `003_phrase.sql` já rodou. Sem internet, o microfone e o adicionar não funcionam, como na spec, e ela disse que não precisa mudar. Nos lembretes, o nome do remédio aparece na tela bloqueada, por escolha dela.
 
- Entrega B escrita e testada em 28/12, na pasta e sem commit. `004_calendar.sql` precisa rodar no Supabase **antes** do push, senão o app novo não abre o dia.
+Entrega B publicada em 28/12, com `004_calendar.sql`. Falta ela conferir no iPhone.
 - My week com semana, mês, áreas, repetições, aniversários, ciclo lido do aparelho e importação de .ics.
 - Pedido dela em 28/12: as rotinas aparecem nos dias à frente e podem ser arrumadas antes. O que é só previsto tem id `<rotina ou série>:<data>` e é escrito no banco quando alguém mexe nele (`writeFirst` em `src/core/series.ts`).
 - Também pedido dela: "Every day" virou "Routines", e cada rotina ou tarefa escolhe seus dias (todos, dias de semana, fim de semana ou um a um). Frases que repetem também funcionam.
-- Chips embaixo do Day rings com as cores do tema e espaço para o brilho.
+- Chips embaixo do Day rings com as cores do tema e espaço para o brilho, aprovados por ela. Tocar num chip leva o bloco ao meio da tela (na pasta, sem commit).
+- Pedido dela, na pasta em 28/12 e sem commit: arrastar tarefas na My week para outro dia e horário, de 15 em 15 minutos, com Undo. No celular é preciso segurar antes de arrastar, a lista muda só o dia e a visão nova **Hours** (três dias) muda também o horário. O que se repete move só aquela vez, e aniversário não se arrasta. Lógica em `src/components/useDrag.ts`, sem SQL novo.
 
 Os prints do Yanny chegaram em 28/12, e o que importa de My week e Notes está descrito no plano.
 

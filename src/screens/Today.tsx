@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { art } from '../art'
 import { AreaSheet } from '../blocks/AreaSheet'
 import { CycleBlock } from '../blocks/CycleBlock'
@@ -68,6 +68,17 @@ function describeMove(changes: Change[], date: string): string {
 interface Props {
   profile: Profile
   onProfile(profile: Profile): void
+}
+
+/** Brings a block to the middle of the screen. One taller than the free space starts at its top. */
+function showBlock(e: MouseEvent, id: string) {
+  const block = document.getElementById(`block-${id}`)
+  if (!block) return
+  e.preventDefault()
+  const tall = block.getBoundingClientRect().height > window.innerHeight - 140
+  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  block.scrollIntoView({ block: tall ? 'start' : 'center', behavior: still ? 'auto' : 'smooth' })
+  block.focus({ preventScroll: true })
 }
 
 export function Today({ profile, onProfile }: Props) {
@@ -360,7 +371,7 @@ export function Today({ profile, onProfile }: Props) {
       {glance.length > 0 && (
         <nav className="glance" aria-label="Jump to a block">
           {glance.map(([id, name, have, of]) => (
-            <a key={id} href={`#block-${id}`} data-id={id}>
+            <a key={id} href={`#block-${id}`} data-id={id} onClick={(e) => showBlock(e, id)}>
               <small>{name}</small>
               <span className="dots">{have.toLocaleString('en-US')}</span> /{of.toLocaleString('en-US')}
             </a>

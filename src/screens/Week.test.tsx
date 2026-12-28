@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
 import type { Range } from '../core/series'
@@ -110,6 +110,108 @@ test('on the computer the hours show, and an empty place starts something there'
   vi.spyOn(friday, 'getBoundingClientRect').mockReturnValue({ top: 0, height: 1500 } as DOMRect)
   fireEvent.click(friday, { clientY: 250 }) // fifteen hours from 07:00
   expect(within(screen.getByRole('dialog', { name: 'New task' })).getByLabelText('Time')).toHaveValue('09:30')
+})
+
+/** Seven columns of 100 px from x = 100, and fifteen hours of 100 px from y = 200. */
+function layOut() {
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    const rect = (left: number, top: number, width: number, height: number) => ({ left, top, width, height, right: left + width, bottom: top + height }) as DOMRect
+    const columns = [...document.querySelectorAll('.week-day')]
+    if (columns.includes(this)) return rect(100 + 100 * columns.indexOf(this), 200, 100, 1500)
+    if (this.matches('.week-heads')) return rect(0, 0, 800, 100)
+    if (this.matches('.entry')) return rect(100, 1000, 100, 100)
+    return rect(0, 0, 800, 1700)
+  })
+}
+const mouse = { pointerId: 1, pointerType: 'mouse', button: 0 }
+
+test('on the computer, dragging changes the day and the time, and undo goes back', async () => {
+  columns.n = 2
+  render(<Week />)
+  const gym = await screen.findByRole('button', { name: 'Gym, 15:00' })
+  layOut()
+  fireEvent.pointerDown(gym, { ...mouse, clientX: 150, clientY: 1020 })
+  fireEvent.pointerMove(window, { ...mouse, clientX: 350, clientY: 547 })
+  // Held 20 px below its top: 527 is three hours and a quarter after 07:00.
+  expect(within(screen.getByRole('group', { name: 'Wednesday, by the hour' })).getByText('10:15')).toBeInTheDocument()
+  fireEvent.pointerUp(window, { ...mouse, clientX: 350, clientY: 547 })
+  fireEvent.click(gym)
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(await screen.findByText('Gym, Wednesday, 30 December at 10:15')).toBeInTheDocument()
+  expect(data.saveChanges.mock.calls[0][0]).toMatchObject([{ before: { id: 'gym', date: DAY, time: '15:00' }, after: { id: 'gym', date: '2026-12-30', time: '10:15' } }])
+  await userEvent.click(screen.getByRole('button', { name: 'Undo' }))
+  expect(await screen.findByRole('button', { name: 'Gym, 15:00' })).toBeInTheDocument()
+})
+
+test('dragging to the top leaves it with no time, and Escape gives up', async () => {
+  columns.n = 2
+  render(<Week />)
+  const gym = await screen.findByRole('button', { name: 'Gym, 15:00' })
+  layOut()
+  const drag = (y: number) => {
+    fireEvent.pointerDown(gym, { ...mouse, clientX: 150, clientY: 1020 })
+    fireEvent.pointerMove(window, { ...mouse, clientX: 150, clientY: y })
+  }
+  drag(500)
+  fireEvent.keyDown(window, { key: 'Escape' })
+  fireEvent.pointerUp(window, mouse)
+  expect(data.saveChanges).not.toHaveBeenCalled()
+  drag(60)
+  fireEvent.pointerUp(window, { ...mouse, clientX: 150, clientY: 60 })
+  await waitFor(() => expect(data.saveChanges.mock.calls[0][0]).toMatchObject([{ after: { date: DAY, time: null } }]))
+})
+
+test('only the one dragged moves when it repeats, and a small slip is still a click', async () => {
+  columns.n = 2
+  render(<Week />)
+  const [french] = await screen.findAllByRole('button', { name: 'Francês, 19:00' })
+  layOut()
+  fireEvent.pointerDown(french, { ...mouse, clientX: 150, clientY: 1000 })
+  fireEvent.pointerMove(window, { ...mouse, clientX: 152, clientY: 1001 })
+  fireEvent.pointerUp(window, mouse)
+  fireEvent.click(french)
+  await userEvent.click(within(screen.getByRole('dialog', { name: 'Edit task' })).getByRole('button', { name: 'Cancel' }))
+
+  fireEvent.pointerDown(french, { ...mouse, clientX: 150, clientY: 1000 })
+  fireEvent.pointerMove(window, { ...mouse, clientX: 250, clientY: 1300 })
+  fireEvent.pointerUp(window, { ...mouse, clientX: 250, clientY: 1300 })
+  expect(await screen.findByText('Francês, Tuesday, 29 December at 18:00, only this one')).toBeInTheDocument()
+  expect(saved.series).toMatchObject([{ weekdays: [1, 3], time: '19:00' }])
+})
+
+test('on the phone, holding lifts it to another day, and moving a finger still scrolls', async () => {
+  await open()
+  const gym = list('Monday, 28 December').getByRole('button', { name: 'Edit Gym' })
+  const finger = { pointerId: 2, pointerType: 'touch', button: 0 }
+  document.elementFromPoint = () => document.querySelector(`section[data-date="${NEXT}"]`)
+  vi.useFakeTimers()
+  try {
+    fireEvent.pointerDown(gym, { ...finger, clientX: 50, clientY: 300 })
+    fireEvent.pointerMove(window, { ...finger, clientX: 50, clientY: 330 })
+    vi.advanceTimersByTime(600)
+    fireEvent.pointerUp(window, { ...finger, clientX: 50, clientY: 330 })
+    expect(data.saveChanges).not.toHaveBeenCalled()
+
+    fireEvent.pointerDown(gym, { ...finger, clientX: 50, clientY: 300 })
+    act(() => void vi.advanceTimersByTime(600))
+    expect(document.querySelector(`section[data-date="${NEXT}"]`)).toHaveAttribute('data-over', 'true')
+    fireEvent.pointerUp(window, { ...finger, clientX: 50, clientY: 500 })
+  } finally {
+    vi.useRealTimers()
+  }
+  await waitFor(() => expect(names('Tuesday, 29 December')).toContain('Edit Gym'))
+  expect(data.saveChanges.mock.calls[0][0]).toMatchObject([{ after: { date: NEXT, time: '15:00' } }])
+})
+
+test('the phone also has the hours, three days at a time', async () => {
+  const user = await open()
+  await user.click(screen.getByRole('button', { name: 'Hours' }))
+  expect((await screen.findAllByRole('group', { name: /by the hour/ })).map((g) => g.getAttribute('aria-label'))).toEqual([
+    'Monday, by the hour', 'Tuesday, by the hour', 'Wednesday, by the hour',
+  ])
+  await user.click(screen.getByRole('button', { name: 'Sunday, 3 January' }))
+  expect(screen.getAllByRole('group', { name: /by the hour/ }).map((g) => g.getAttribute('data-date'))).toEqual(['2027-01-03', '2027-01-04', '2027-01-05'])
+  expect(screen.getAllByRole('button', { name: 'Francês, 19:00' })).toHaveLength(1)
 })
 
 test('the cycle only shows for whoever keeps it, and asks nothing of the server', async () => {

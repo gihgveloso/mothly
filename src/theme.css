@@ -229,11 +229,16 @@ li[data-done='true'] .bead::after { opacity: 0.45; }
 .empty img { width: min(270px, 90%); aspect-ratio: 4 / 3; object-fit: cover; border-radius: 40px; background: radial-gradient(closest-side, rgb(238 222 248 / 0.50), transparent); }
 
 .rose { --tone: var(--rose); } .water { --tone: var(--water); } .mint { --tone: var(--mint); }
-.rings { display: grid; grid-template-columns: 146px 1fr; align-items: center; gap: 18px; }
-.rings .pearl circle { fill: color-mix(in srgb, var(--ink) 11%, transparent); transition: fill 0.4s; }
-.rings .pearl .glint { fill: rgb(255 255 255 / 0.18); }
-.rings [data-on='true'] circle { fill: var(--tone); stroke: color-mix(in srgb, var(--tone) 38%, transparent); stroke-width: 2.6; }
-.rings [data-on='true'] .glint { fill: rgb(255 255 255 / 0.85); stroke: none; }
+.rings { display: grid; grid-template-columns: 156px 1fr; align-items: center; gap: 18px; }
+.rings [data-on='false'] path { fill: color-mix(in srgb, var(--ink) 9%, transparent); stroke: color-mix(in srgb, var(--ink) 13%, transparent); stroke-width: 0.6; }
+.rings .glint { fill: rgb(255 255 255 / 0.14); }
+.rings [data-on='true'] { filter: drop-shadow(0 0 2.5px color-mix(in srgb, var(--tone) 75%, transparent)); }
+.rings [data-on='true'] path { stroke: color-mix(in srgb, var(--tone) 35%, #fff); stroke-width: 0.7; }
+.rings [data-on='true'] .glint { fill: rgb(255 255 255 / 0.95); }
+[data-theme='light'] .rings svg { --rose: #f28fb0; --water: #72b4f8; --mint: #74cfa2; }
+.rings .core { stop-color: #fffaf0; }
+.rings .body { stop-color: color-mix(in srgb, var(--tone) 55%, #fff4e6); }
+.rings .rim { stop-color: var(--tone); }
 .rings svg { overflow: visible; }
 .rings ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .rings li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

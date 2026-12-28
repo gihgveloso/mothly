@@ -1,4 +1,4 @@
-# Mothly, estado do projeto em 27/12/2026
+# Mothly, estado do projeto em 28/12/2026
 
 Leia também a spec e o plano em `docs/superpowers`. Onde divergirem, vale este arquivo.
 
@@ -21,7 +21,7 @@ Pedido da Giovanna com prints do Yanny, feito antes da etapa 2. Faz parte dos bl
 - O signo aparece solto, sem círculo em volta, que ela achou estranho.
 - Signos em traço claro sobre preto: transformar a luminosidade em transparência e salvar em `src/art/signos/<sign>.webp` (nome em inglês, minúsculo).
 - Imagens: prompts em `docs/assets/prompts-blocos.md`, originais em `assets-src/{clima,blocos,signos}`. `python3 scripts/cortar-imagens.py assets-src src/art` recorta tudo, e as novas entram sozinhas no app.
-- Imagens em 28/12: todas recortadas em `src/art`, com os doze signos, os ícones de todos os blocos e a Lumi em três poses novas (`lumi-quest`, `minimum` e `sem-conexao`). **Falta só o clima** no estilo discreto: os cinco `clima-*` em `assets-src/clima` ainda são os antigos. `assets-src/mariposa/folha-cozy.png` tem quatro poses aconchegantes; a dos livros pode servir à estante (Task 8), depois de gerada sozinha.
+- Imagens em 28/12: todas recortadas em `src/art`, com os doze signos, os ícones de todos os blocos e a Lumi em três poses novas (`lumi-quest`, `minimum` e `sem-conexao`). Os ícones de clima ficam como estão, por decisão dela em 28/12. `assets-src/mariposa/folha-cozy.png` tem quatro poses aconchegantes; a dos livros pode servir à estante (Task 8), depois de gerada sozinha.
 - Ela quer a Lumi em poses bem diferentes em cada situação, porque antes pareciam a mesma imagem.
 - No menu Choose blocks todos os blocos têm imagem, padronizados. Na Today, Cycle, Goals e My lists continuam sem.
 - Plan with AI: o modelo às vezes esquece uma tarefa, então `src/core/plan.ts` confere o plano, corrige choques e completa o que faltou. Funciona também sem a IA.
@@ -67,13 +67,23 @@ Entrega B publicada em 28/12, com `004_calendar.sql`, e conferida por ela no iPh
 - Na aba do navegador, as duas barras têm uma cor só (`--browser`, igual à de `src/theme.ts`), e o degradê termina nela. No app instalado o degradê vai até a borda, aprovado por ela.
 - Pedido dela, publicado em 28/12: sem faixa escura no topo do iPhone (atrás do relógio só há desfoque, sem cor própria, e `--top` e `--base` continuam o degradê em volta da página), e todas as folhas (`Sheet`) com título e X fixos, só o conteúdo rola. `TaskSheet` agora usa `Sheet`.
 
-Entrega C escrita e testada em 28/12, na pasta e sem commit. `005_notes_goals_books.sql` precisa rodar no Supabase **antes** do push, senão o app novo não abre o dia. Depois dela vem a D (Tasks 9 a 12).
+Entrega C publicada em 28/12 no commit `dcd614a`, com `005_notes_goals_books.sql`, e conferida por ela no iPhone. A seguinte é a D, descrita abaixo.
 - Notes: uma nota é um item de My lists com detalhes, e as pastas são as listas. All, Recent e uma etiqueta por pasta. Se a mesma nota mudou em outro aparelho, ficam as duas versões. Marcar grava só a marca.
 - Goals: cada meta tem ano, passo pequeno e data em que foi alcançada. Put it in my day põe o passo no dia uma vez, e marcar conta para a meta. Em dezembro a aba abre no ano seguinte. O bloco da Today usa o mesmo `GoalCard` e só mostra metas em andamento.
 - Livros: estante em Reading (`Shelf`), refeita em 28/12 com uma referência dela: livros foscos e juntos, de alturas e larguras diferentes, autor ao lado do título, prateleira com luz, em ameixa, rosa seco, lilás, pérola, índigo e champanhe. Vizinhos nunca repetem a cor. As páginas do dia, faladas ou no botão, avançam o livro aberto quando há só um. Com dois, a frase pergunta qual, e essa pergunta é feita pela API e não pelo modelo. "Li até a página 80" virou `reach_page`. Livro novo já começado não soma páginas ao dia.
 - `useSaving`, `useItems`, `useGoals` e `useBooks` dividem o que antes estava em `useBlocks`.
 - Três poses novas da Lumi, `lumi-books`, `lumi-notes` e `lumi-goals`, aparecem quando a estante, Notes e Goals estão vazias.
 - `npm run test:ai` passou nas 12 frases em 28/12, com a de livros.
+
+Entrega D (Tasks 9 a 12) escrita e testada em 28/12, na pasta e sem commit. `006_reminders.sql` roda no Supabase **antes** do push. Os lembretes ainda dependem das chaves, com o passo a passo no README, em Lembretes. Falta conferir no iPhone um aviso real com a tela bloqueada e o atalho dos passos. Com isso a etapa 2 termina.
+- Remédios e refeições: uma rotina pode ir com café, almoço, jantar ou hora de dormir (`anchor`). Os horários ficam em `Settings.meals` e mudam em Me. O horário da refeição também é escrito na rotina, então o resto do app não precisa saber de refeições. Mudar vale a partir de amanhã.
+- Lembretes: cada rotina, tarefa ou repetição tem o seu "Remind me" (`remindMin`, em minutos antes). Remédio novo criado pelo bloco Meds já vem com lembrete na hora, e as rotinas antigas ficam sem até ela escolher.
+- O `pg_cron` chama `private.send_reminders()` a cada minuto, e ela chama `/api/push` na Vercel em `mothly-gihgveloso.vercel.app`. Para isso a Vercel Authentication precisa estar desligada na produção. O domínio `mothly-gihgveloso.app` aparece no projeto, mas nunca foi registrado: não usar. Endereço e segredo ficam no Vault. O dia só é aberto pelo banco quando algo dele está na hora.
+- Cada aparelho recebe cada aviso uma vez, no próprio fuso. O controle está em `private.sent`, e não em uma coluna de `tasks`, para um computador em outro fuso não calar o celular. Envio que falha é tentado de novo por até dez minutos, e aparelho que não existe mais é esquecido.
+- Com os nomes escondidos, o nome do remédio nem sai do banco.
+- `web-push` 4 não tem exportação padrão, só nomeada, e os tipos dele ainda são da versão 3.
+- Passos: `log_steps(token, day, steps)` é a única função aberta a quem não fez login, só escreve passos e nunca diminui. O código aparece uma vez. O app Saúde não abre com o celular bloqueado, então o guia usa como gatilho a abertura de um app.
+- Ciclo: "Make today lighter" aparece na menstruação ou com energia Low, só hoje e só até o dia virar minimum. Nada do ciclo sai do aparelho.
 
 Os prints do Yanny chegaram em 28/12, e o que importa de My week e Notes está descrito no plano.
 

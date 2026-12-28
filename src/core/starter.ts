@@ -1,5 +1,5 @@
 import { toMinutes, toTime } from './date'
-import type { Change, Task } from './types'
+import type { Change, Routine, Task } from './types'
 
 interface Area {
   id: string
@@ -37,11 +37,11 @@ export function starterRoutines(focus: string[], dayStart: string): StarterRouti
 }
 
 /** A routine created today also joins today; the database only copies routines when a day opens. */
-export const joinDay = (r: { id: string; title: string; time: string | null; durationMin: number; kind: Task['kind'] }, date: string): Change => ({
+export const joinDay = (r: Omit<Routine, 'weekdays' | 'anchor'>, date: string): Change => ({
   table: 'tasks',
   before: null,
   after: {
     id: crypto.randomUUID(), date, title: r.title, time: r.time, durationMin: r.durationMin, kind: r.kind,
-    windowStart: null, windowEnd: null, done: false, routineId: r.id, life: null, seriesId: null, sourceUid: null, goalId: null,
+    windowStart: null, windowEnd: null, done: false, routineId: r.id, life: null, seriesId: null, sourceUid: null, goalId: null, remindMin: r.remindMin,
   },
 })

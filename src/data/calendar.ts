@@ -15,12 +15,13 @@ export interface SeriesRow {
   starts_on: string
   ends_on: string | null
   birthday: boolean
+  remind_min: number | null
 }
-const SERIES_COLUMNS = 'id, title, time, duration_min, kind, life, every, weekdays, starts_on, ends_on, birthday'
+const SERIES_COLUMNS = 'id, title, time, duration_min, kind, life, every, weekdays, starts_on, ends_on, birthday, remind_min'
 
 const toSeries = (r: SeriesRow): Series => ({
   id: r.id, title: r.title, time: r.time, durationMin: r.duration_min, kind: r.kind, life: r.life, every: r.every,
-  weekdays: r.weekdays, startsOn: r.starts_on, endsOn: r.ends_on, birthday: r.birthday,
+  weekdays: r.weekdays, startsOn: r.starts_on, endsOn: r.ends_on, birthday: r.birthday, remindMin: r.remind_min,
 })
 
 export async function loadSeries(): Promise<Series[]> {

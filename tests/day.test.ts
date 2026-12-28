@@ -17,7 +17,7 @@ import { loadAhead, loadRange, loadSeries } from '../src/data/calendar'
 import { loadDay, loadProfile, loadRoutines, saveChanges, saveProfile, saveRoutines } from '../src/data/day'
 
 const R = '20000000-0000-4000-8000-000000000001'
-const meds = { id: R, title: 'Remédios', time: '08:00', durationMin: 5, kind: 'flexible' as const, weekdays: ALL_DAYS }
+const meds = { id: R, title: 'Remédios', time: '08:00', durationMin: 5, kind: 'flexible' as const, weekdays: ALL_DAYS, anchor: null, remindMin: null }
 const newId = () => crypto.randomUUID()
 
 beforeAll(async () => {
@@ -93,6 +93,14 @@ test('looking ahead shows the routines of that day without beginning it', async 
   const ahead = await loadAhead(NEXT)
   expect(ahead.tasks).toMatchObject([{ id: `${R}:${NEXT}`, title: 'Remédios', routineId: R }])
   expect((await loadDay(NEXT, false)).tasks).toEqual([])
+})
+
+test('a routine keeps its meal and reminder, and brings the reminder to its day, also one written ahead', async () => {
+  const lunch = { ...meds, time: '12:30', anchor: 'lunch' as const, remindMin: 0 }
+  await saveRoutines([lunch], [])
+  expect(await loadRoutines()).toEqual([lunch])
+  expect((await loadDay(DAY)).tasks).toMatchObject([{ time: '12:30', remindMin: 0 }])
+  expect((await loadAhead(NEXT)).tasks).toMatchObject([{ time: '12:30', remindMin: 0 }])
 })
 
 test('a week brings its tasks, what repeats and what was skipped', async () => {

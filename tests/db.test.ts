@@ -18,7 +18,7 @@ beforeAll(async () => {
   db = await openDb()
 }, 30_000)
 beforeEach(async () => {
-  await db.exec('reset role; truncate profiles, routines, tasks, day_logs, inbox, settings, day_extras, goals, list_items, series, books cascade')
+  await db.exec('reset role; truncate profiles, routines, tasks, day_logs, inbox, settings, day_extras, goals, list_items, series, books, push_devices, step_tokens cascade')
   await actAs(db, A)
 })
 
@@ -51,6 +51,8 @@ describe('isolation', () => {
     series: `insert into series(user_id, title, every, starts_on) values ('${A}', 'Pilates', 'month', '${DAY}')`,
     series_skips: `insert into series_skips(user_id, series_id, date) values ('${A}', '${S1}', '${DAY}')`,
     routine_skips: `insert into routine_skips(user_id, routine_id, date) values ('${A}', '${R1}', '${DAY}')`,
+    push_devices: `insert into push_devices(user_id, endpoint, p256dh, auth, tz) values ('${A}', 'https://web.push.apple.com/x', 'k', 'a', 'UTC')`,
+    step_tokens: `insert into step_tokens(user_id, token_hash) values ('${A}', '${'a'.repeat(64)}')`,
     inbox: `insert into inbox(user_id, text) values ('${A}', 'gym at 6')`,
   }
   for (const [table, insert] of Object.entries(inserts)) {
@@ -123,6 +125,34 @@ describe('ensure_day', () => {
     await db.query('select ensure_day($1)', [DAY])
     await db.exec('delete from routines')
     expect(await rows('select title, routine_id from tasks')).toEqual([{ title: 'Remédios', routine_id: null }])
+  })
+})
+
+describe('meals and reminders on tasks', () => {
+  const S2 = '30000000-0000-4000-8000-000000000002'
+  test('a day copies the reminder of its routines and repetitions', async () => {
+    await db.exec(`insert into routines(id, title, time, anchor, remind_min) values ('${R1}', 'Remédio', '12:30', 'lunch', 0)`)
+    await apply([{ table: 'series', before: null, after: weekly({ id: S2, remind_min: 15 }) }])
+    await db.query('select ensure_day($1)', [DAY])
+    expect(await rows('select title, time, remind_min from tasks order by time')).toEqual([
+      { title: 'Pilates', time: '09:00', remind_min: 15 }, { title: 'Remédio', time: '12:30', remind_min: 0 },
+    ])
+  })
+
+  test('the published version ticks and edits without losing the reminder', async () => {
+    await apply([{ table: 'tasks', before: null, after: task({ remind_min: 10 }) }])
+    await apply([{ table: 'tasks', before: task(), after: task({ done: true }) }])
+    expect(await rows('select done, remind_min from tasks')).toEqual([{ done: true, remind_min: 10 }])
+    await apply([{ table: 'tasks', before: task({ done: true, remind_min: 10 }), after: task({ remind_min: null }) }])
+    expect(await rows('select remind_min from tasks')).toEqual([{ remind_min: null }])
+    await apply([{ table: 'series', before: null, after: weekly({ remind_min: 5 }) }])
+    await apply([{ table: 'series', before: weekly(), after: weekly({ title: 'Yoga' }) }])
+    expect(await rows('select title, remind_min from series')).toEqual([{ title: 'Yoga', remind_min: 5 }])
+  })
+
+  test('nobody opens a day without being signed in', async () => {
+    await actAs(db, null)
+    await expect(db.query('select ensure_day($1)', [DAY])).rejects.toThrow(/permission denied/)
   })
 })
 
@@ -285,7 +315,7 @@ describe('apply_changes', () => {
 
   test('running the migration again changes nothing', async () => {
     await db.exec('reset role')
-    await db.exec(readFileSync('supabase/migrations/005_notes_goals_books.sql', 'utf8'))
+    await db.exec(readFileSync('supabase/migrations/006_reminders.sql', 'utf8'))
     await actAs(db, null)
     await expect(apply([])).rejects.toThrow(/permission denied/)
     await actAs(db, A)
@@ -352,5 +382,72 @@ describe('notes, goals and books', () => {
     await actAs(db, A)
     await apply([{ table: 'books', before: done, after: book() }], true)
     expect(await rows('select shelf, finished_on, page from books')).toEqual([{ shelf: 'reading', finished_on: null, page: 40 }])
+  })
+})
+
+describe('steps from the iPhone', () => {
+  const CODE = 'a-code-that-only-the-shortcut-knows'
+  const hash = "encode(sha256(convert_to('" + CODE + "', 'UTF8')), 'hex')"
+  const connect = () => db.exec(`insert into step_tokens(token_hash) values (${hash}) on conflict (user_id) do update set token_hash = excluded.token_hash`)
+  /** The shortcut calls without signing in. */
+  const send = async (code: string, date: unknown, steps: unknown) => {
+    await actAs(db, null)
+    const reply = await db.query('select log_steps($1, $2::date, $3::numeric)', [code, date, steps])
+    await actAs(db, A)
+    return reply.rows
+  }
+  const today = async (n = 0) => String((await rows(`select (now() at time zone 'UTC')::date + ${n} as d`))[0].d)
+  const steps = () => rows('select steps from day_extras')
+
+  test('the right code writes the steps of the day, and only steps', async () => {
+    await connect()
+    const day = await today()
+    await apply([{ table: 'day_extras', before: extras({ date: day }), after: extras({ date: day, pages: 12, workout: true }) }])
+    await send(CODE, day, 6543.6)
+    expect(await rows('select steps, pages, workout from day_extras')).toEqual([{ steps: 6544, pages: 12, workout: true }])
+    expect(await rows('select used_at is not null as used from step_tokens')).toEqual([{ used: true }])
+  })
+
+  test('a wrong code changes nothing and says nothing', async () => {
+    await connect()
+    const day = await today()
+    const right = await send(CODE, day, 100)
+    expect(await send('another', day, 9000)).toEqual(right)
+    expect(await steps()).toEqual([{ steps: 100 }])
+  })
+
+  test('a lower number never replaces a higher one', async () => {
+    await connect()
+    const day = await today()
+    await send(CODE, day, 8000)
+    await send(CODE, day, 3000)
+    expect(await steps()).toEqual([{ steps: 8000 }])
+    await send(CODE, day, 9_999_999_999)
+    expect(await steps()).toEqual([{ steps: 200_000 }])
+  })
+
+  test('a new code cancels the old one', async () => {
+    await connect()
+    await db.exec(`update step_tokens set token_hash = '${'b'.repeat(64)}'`)
+    await send(CODE, await today(), 5000)
+    expect(await steps()).toEqual([])
+  })
+
+  test('a date more than two days away is refused, and so is nothing at all', async () => {
+    await connect()
+    await send(CODE, await today(-3), 5000)
+    await send(CODE, await today(3), 5000)
+    await send(CODE, await today(), null)
+    expect(await steps()).toEqual([])
+    // The shortcut may send the time along with the day.
+    await send(CODE, `${await today(-1)}T21:30:00-03:00`, 5000)
+    expect(await rows('select date::text, steps from day_extras')).toEqual([{ date: await today(-1), steps: 5000 }])
+  })
+
+  test('the code itself is never in the database, and nobody without it can read anything', async () => {
+    await connect()
+    expect(JSON.stringify(await rows('select * from step_tokens'))).not.toContain(CODE)
+    await actAs(db, null)
+    await expect(db.query('select * from step_tokens')).rejects.toThrow(/permission denied/)
   })
 })

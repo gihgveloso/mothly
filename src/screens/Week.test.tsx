@@ -15,7 +15,7 @@ const columns = vi.hoisted(() => ({ n: 1 }))
 vi.mock('../components/useColumns', () => ({ useColumns: () => columns.n }))
 import { Week } from './Week'
 
-const meds = { id: 'r', title: 'Remédio', time: '08:00', durationMin: 5, kind: 'fixed' as const, weekdays: [1, 2, 3, 4, 5, 6, 7] }
+const meds = { id: 'r', title: 'Remédio', time: '08:00', durationMin: 5, kind: 'fixed' as const, weekdays: [1, 2, 3, 4, 5, 6, 7], anchor: null, remindMin: null }
 let saved: Range
 
 beforeEach(() => {
@@ -258,4 +258,31 @@ test('a calendar file shows what will come in, and can be undone', async () => {
   expect(data.saveChanges.mock.calls[0][0]).toMatchObject([{ after: { title: 'Prova', time: '10:00', life: 'study', sourceUid: 'a' } }])
   await user.click(screen.getByRole('button', { name: 'Undo' }))
   await waitFor(() => expect(names('Thursday, 31 December')).not.toContain('Edit Prova'))
+})
+
+test('a time can have a reminder, and what repeats keeps it', async () => {
+  const user = await open()
+  await user.click(screen.getByRole('button', { name: 'Add to Thursday' }))
+  const sheet = within(screen.getByRole('dialog', { name: 'New task' }))
+  await user.type(sheet.getByLabelText('What'), 'Dentista')
+  expect(sheet.queryByLabelText('Remind me')).toBeNull()
+  fireEvent.change(sheet.getByLabelText('Time'), { target: { value: '14:00' } })
+  await user.selectOptions(sheet.getByLabelText('Remind me'), '1 hour before')
+  await user.click(sheet.getByRole('radio', { name: 'Monthly' }))
+  await user.click(sheet.getByRole('button', { name: 'Add task' }))
+  await waitFor(() => expect(data.saveChanges).toHaveBeenCalled())
+  expect(data.saveChanges.mock.calls[0][0]).toMatchObject([{ table: 'series', after: { title: 'Dentista', every: 'month', remindMin: 60 } }])
+})
+
+test('without a time there is nothing to remind', async () => {
+  const user = await open()
+  await user.click(screen.getByRole('button', { name: 'Add to Thursday' }))
+  const sheet = within(screen.getByRole('dialog', { name: 'New task' }))
+  await user.type(sheet.getByLabelText('What'), 'Dentista')
+  fireEvent.change(sheet.getByLabelText('Time'), { target: { value: '14:00' } })
+  await user.selectOptions(sheet.getByLabelText('Remind me'), 'At the time')
+  fireEvent.change(sheet.getByLabelText('Time'), { target: { value: '' } })
+  await user.click(sheet.getByRole('button', { name: 'Add task' }))
+  await waitFor(() => expect(data.saveChanges).toHaveBeenCalled())
+  expect(data.saveChanges.mock.calls[0][0]).toMatchObject([{ table: 'tasks', after: { title: 'Dentista', time: null, remindMin: null } }])
 })

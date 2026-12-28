@@ -52,6 +52,8 @@ describe.skipIf(!ready)('real project: user B cannot read or write user A rows',
     ['goals', { title: 'Test' }],
     ['list_items', { list: 'Home', title: 'Test' }],
     ['books', { title: 'Test' }],
+    ['push_devices', { endpoint: `https://web.push.apple.com/${crypto.randomUUID()}`, p256dh: 'test', auth: 'test', tz: 'America/Sao_Paulo' }],
+    ['step_tokens', { token_hash: 'a'.repeat(64) }],
     ['series', { title: 'Test', every: 'week', starts_on: '2026-12-28' }],
   ]
   test.each([...samples, ...blocks])('%s', async (table, row) => {

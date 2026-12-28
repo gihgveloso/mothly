@@ -20,7 +20,15 @@ function partOf(day: number, { length, period }: Cycle) {
 }
 const ENERGY: Energy[] = ['Low', 'Okay', 'Good']
 
-export function CycleBlock({ date }: { date: string }) {
+interface Props {
+  date: string
+  /** It is already a minimum day. */
+  minimum: boolean
+  /** Only today can be made lighter. */
+  onLighter?(): void
+}
+
+export function CycleBlock({ date, minimum, onLighter }: Props) {
   const [cycle, setCycle] = useState<Cycle | null>(() => readCycle())
   const [editing, setEditing] = useState(false)
   const save = (next: Cycle) => {
@@ -76,6 +84,12 @@ export function CycleBlock({ date }: { date: string }) {
               </button>
             ))}
           </div>
+          {onLighter && !minimum && (now.day <= cycle.period || cycle.energy?.[date] === 'Low') && (
+            <div className="lighter">
+              <p className="soft">Three small things can be enough today.</p>
+              <button type="button" className="secondary small" onClick={onLighter}>Make today lighter</button>
+            </div>
+          )}
         </>
       )}
       {cycle && !now && !editing && <p className="soft">This day is before the last start you wrote down.</p>}
@@ -127,7 +141,7 @@ export function CycleBlock({ date }: { date: string }) {
       )}
       <small className="soft">
         {cycle && !editing && 'The moon follows your cycle, not the sky. '}
-        An estimate, not medical advice or birth control. It stays on this device.
+        An estimate, not medical advice or birth control. It stays on this device{cycle ? '. Deleting the app from your phone erases it too.' : '.'}
       </small>
     </Block>
   )

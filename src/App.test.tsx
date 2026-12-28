@@ -12,6 +12,8 @@ vi.mock('./data/blocks', () => {
   const none = async () => []
   return { loadGlances: none, loadExtras: none, loadGoals: none, loadItems: none, countSteps: async () => 0, loadSettings: async () => (await import('./core/blocks')).DEFAULTS }
 })
+const push = vi.hoisted(() => ({ keepDevice: vi.fn(async () => {}) }))
+vi.mock('./data/push', () => push)
 vi.mock('./data/books', () => ({ loadBooks: async () => [] }))
 vi.mock('./data/inbox', () => ({ loadInbox: async () => [] }))
 vi.mock('./data/supabase', () => ({ configured: true, supabase: { auth: {} } }))
@@ -34,6 +36,7 @@ describe('App', () => {
     render(<App />)
     const names = (await screen.findAllByRole('tab')).map((t) => t.textContent)
     expect(names).toEqual(['Today', 'My week', 'Notes', 'Coaches', 'Goals', 'Me'])
+    expect(push.keepDevice).toHaveBeenCalled()
   })
 
   test('a tab without a feature yet says coming soon', async () => {

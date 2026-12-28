@@ -1,18 +1,25 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
+import { DEFAULTS } from '../core/blocks'
 import { DAY } from '../test/make'
 
 const data = vi.hoisted(() => ({
   loadRoutines: vi.fn(), saveRoutines: vi.fn(), saveProfile: vi.fn(), saveChanges: vi.fn(), signOut: vi.fn(),
 }))
 vi.mock('../data/day', () => data)
+const own = vi.hoisted(() => ({ loadSettings: vi.fn(), saveSettings: vi.fn() }))
+vi.mock('../data/blocks', () => own)
+const push = vi.hoisted(() => ({ readiness: () => 'missing', turnOff: vi.fn(async () => {}) }))
+vi.mock('../data/push', () => push)
 vi.mock('../data/supabase', () => ({ supabase: { auth: { signOut: data.signOut } } }))
 import { Me } from './Me'
 
 const profile = { focus: ['health'], dayStart: '07:00', waterGoal: 8 }
-const meds = { id: 'r1', title: 'Remédios', time: '08:00', durationMin: 5, kind: 'flexible', weekdays: [1, 2, 3, 4, 5, 6, 7] }
-const read = { id: 'r2', title: 'Ler', time: null, durationMin: 20, kind: 'flexible', weekdays: [1, 2, 3, 4, 5, 6, 7] }
+const usual = { kind: 'flexible', weekdays: [1, 2, 3, 4, 5, 6, 7], anchor: null, remindMin: null }
+const meds = { ...usual, id: 'r1', title: 'Remédios', time: '08:00', durationMin: 5 }
+const read = { ...usual, id: 'r2', title: 'Ler', time: null, durationMin: 20 }
+const iron = { ...usual, id: 'r3', title: 'Ferro', time: '12:30', durationMin: 5, anchor: 'lunch' }
 const show = (onProfile = vi.fn()) => render(<Me profile={profile} onProfile={onProfile} today={DAY} />)
 
 beforeEach(() => {
@@ -21,6 +28,8 @@ beforeEach(() => {
   data.saveRoutines.mockReset().mockResolvedValue(undefined)
   data.saveProfile.mockReset().mockResolvedValue(undefined)
   data.saveChanges.mockReset().mockResolvedValue(0)
+  own.loadSettings.mockReset().mockResolvedValue({ ...DEFAULTS, name: 'Gi' })
+  own.saveSettings.mockReset().mockResolvedValue(undefined)
   data.signOut.mockReset().mockResolvedValue({ error: null })
 })
 
@@ -117,6 +126,56 @@ test('signing out erases the saved day', async () => {
   show()
   await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
   expect(data.signOut).toHaveBeenCalledWith({ scope: 'local' })
+  // The reminders of whoever left don't stay behind.
+  expect(push.turnOff).toHaveBeenCalled()
   expect(localStorage.getItem('last-day')).toBeNull()
   expect(localStorage.getItem('profile')).toBeNull()
+})
+
+test('a routine can go with a meal, and takes its time', async () => {
+  const user = userEvent.setup()
+  own.loadSettings.mockResolvedValue({ ...DEFAULTS, meals: { ...DEFAULTS.meals, lunch: '13:00' } })
+  show()
+  await user.click(await screen.findByRole('button', { name: /Ler/ }))
+  const sheet = within(screen.getByRole('dialog', { name: 'Edit routine' }))
+  expect(sheet.queryByLabelText('Remind me')).toBeNull()
+  await user.click(sheet.getByRole('radio', { name: 'With a meal or at bedtime' }))
+  await user.click(sheet.getByRole('radio', { name: /Lunch/ }))
+  expect(sheet.queryByLabelText('Time')).toBeNull()
+  await user.selectOptions(sheet.getByLabelText('Remind me'), '10 minutes before')
+  await user.click(sheet.getByRole('button', { name: 'Save' }))
+  expect(data.saveRoutines).toHaveBeenCalledWith([{ ...read, time: '13:00', anchor: 'lunch', remindMin: 10 }], [])
+  expect(await screen.findByRole('button', { name: /Ler/ })).toHaveTextContent('With lunch')
+  // Its own time again, or none, lets go of the meal and of a reminder without a time.
+  await user.click(screen.getByRole('button', { name: /Ler/ }))
+  await user.click(screen.getByRole('radio', { name: 'Any time' }))
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+  expect(data.saveRoutines).toHaveBeenLastCalledWith([read], [])
+})
+
+test('a new lunch time takes along what goes with lunch, and keeps the other settings', async () => {
+  const user = userEvent.setup()
+  data.loadRoutines.mockResolvedValue([meds, iron])
+  show()
+  await user.click(await screen.findByRole('button', { name: 'Change meal times' }))
+  const sheet = within(screen.getByRole('dialog', { name: 'Meals and bedtime' }))
+  fireEvent.change(sheet.getByLabelText('Lunch'), { target: { value: '13:00' } })
+  await user.click(sheet.getByRole('button', { name: 'Save' }))
+  await waitFor(() => expect(own.saveSettings).toHaveBeenCalledWith({ ...DEFAULTS, name: 'Gi', meals: { ...DEFAULTS.meals, lunch: '13:00' } }))
+  expect(data.saveRoutines).toHaveBeenCalledWith([{ ...iron, time: '13:00' }], [])
+  expect(await screen.findByText('Saved. 1 routine follows from tomorrow')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /Ferro/ })).toHaveTextContent('13:00')
+  // Today already has its own copy.
+  expect(data.saveChanges).not.toHaveBeenCalled()
+})
+
+test('a meal time that was not saved says so, and stays open', async () => {
+  const user = userEvent.setup()
+  own.saveSettings.mockRejectedValue(new Error('boom'))
+  show()
+  await user.click(await screen.findByRole('button', { name: 'Change meal times' }))
+  fireEvent.change(screen.getByLabelText('Dinner'), { target: { value: '20:00' } })
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+  expect(await screen.findByRole('alert')).toBeInTheDocument()
+  expect(screen.getByLabelText('Dinner')).toHaveValue('20:00')
 })

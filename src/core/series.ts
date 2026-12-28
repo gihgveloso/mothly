@@ -34,7 +34,7 @@ export interface Item {
 /** What a repetition or a routine puts on a day. Its id says that it is not written down yet. */
 const planned = (s: Series | Routine, date: string): Task => ({
   id: `${s.id}:${date}`, date, title: s.title, time: s.time, durationMin: s.durationMin, kind: s.kind, windowStart: null, windowEnd: null,
-  done: false, sourceUid: null, goalId: null,
+  done: false, sourceUid: null, goalId: null, remindMin: s.remindMin,
   ...('every' in s ? { life: s.life, seriesId: s.id, routineId: null } : { life: null, seriesId: null, routineId: s.id }),
 })
 export const isPlanned = (t: Task) => t.id.includes(':')
@@ -154,7 +154,7 @@ export function planSave({ item, after, repeat, scope = 'next', today, newId }: 
   const whole = (changes: Change[], first: Change[] = []): Plan => ({ changes: [...first, ...changes], undo: backwards(changes) })
   const old = item?.series ?? null
   const seriesFrom = (r: Repeat, id: string): Series => ({
-    ...r, id, title: after.title, time: after.time, durationMin: after.durationMin, kind: after.kind, life: after.life, startsOn: after.date,
+    ...r, id, title: after.title, time: after.time, durationMin: after.durationMin, kind: after.kind, life: after.life, startsOn: after.date, remindMin: after.remindMin,
   })
 
   const routine = item?.task.routineId ?? null

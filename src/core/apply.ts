@@ -118,6 +118,7 @@ function changesFor(state: DayState, action: Action, now: Date, newId: () => str
         seriesId: null,
         sourceUid: null,
         goalId: null,
+        remindMin: null,
       }
       if (action.repeat) {
         const weekdays = action.repeat.every === 'week' && !action.repeat.weekdays.length ? [weekdayOf(after.date)] : action.repeat.weekdays

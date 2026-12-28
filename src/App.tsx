@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { APP_NAME } from './config'
 import { Icon } from './components/Icon'
 import { localDate } from './core/date'
 import type { Profile } from './data/day'
+import { keepDevice } from './data/push'
 import { useNow } from './data/useNow'
 import { useProfile } from './data/useProfile'
 import { useSession } from './data/useSession'
@@ -43,6 +44,15 @@ function Screen({ tab, profile, onProfile }: ScreenProps & { tab: Tab }) {
 
 function Shell(props: ScreenProps) {
   const [tab, setTab] = useState<Tab>('Today')
+  // On a trip the reminders follow the clock of the phone, so this is checked each time the app comes back.
+  useEffect(() => {
+    const check = () => {
+      if (document.visibilityState === 'visible') keepDevice().catch(() => {})
+    }
+    check()
+    document.addEventListener('visibilitychange', check)
+    return () => document.removeEventListener('visibilitychange', check)
+  }, [])
   return (
     <div className="shell">
       <main id="screen" role="tabpanel" aria-label={tab}>

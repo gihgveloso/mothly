@@ -41,7 +41,7 @@ test('daysOf shows what is written, and what repeats only where nothing took its
 })
 
 test('routines show on the days ahead that they belong to, never on days that already began', () => {
-  const meds = { id: 'r', title: 'Remédio', time: '08:00', durationMin: 5, kind: 'fixed' as const, weekdays: [1, 2, 3, 4, 5, 6, 7] }
+  const meds = { id: 'r', title: 'Remédio', time: '08:00', durationMin: 5, kind: 'fixed' as const, weekdays: [1, 2, 3, 4, 5, 6, 7], anchor: null, remindMin: null }
   const gym = { ...meds, id: 'g', title: 'Gym', time: '18:00', weekdays: [2, 4] }
   const earlier = task({ id: 'x', date: '2026-12-30', title: 'Remédio', time: '07:00', routineId: 'r' })
   const days = daysOf({ ...empty, tasks: [earlier], routines: [meds, gym], routineSkips: [{ routineId: 'r', date: '2026-12-31' }] }, DAY, '2026-12-31', DAY)

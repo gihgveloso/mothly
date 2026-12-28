@@ -13,6 +13,7 @@ vi.mock('../src/data/supabase', async () => {
 })
 import * as blocks from '../src/data/blocks'
 import * as books from '../src/data/books'
+import { disconnect, loadConnection, saveCode } from '../src/data/steps'
 import { loadDay, saveChanges, saveRoutines } from '../src/data/day'
 
 beforeAll(async () => {
@@ -74,10 +75,26 @@ test('books are saved, moved through the day, and removed', async () => {
 })
 
 test('a glance at the week, and looking at another day does not start it', async () => {
-  await saveRoutines([{ id: crypto.randomUUID(), title: 'Remédios', time: '08:00', durationMin: 5, kind: 'fixed', weekdays: ALL_DAYS }], [])
+  await saveRoutines([{ id: crypto.randomUUID(), title: 'Remédios', time: '08:00', durationMin: 5, kind: 'fixed', weekdays: ALL_DAYS, anchor: null, remindMin: null }], [])
   const today = await loadDay(DAY)
   await saveChanges([{ table: 'day_logs', before: today.log, after: { ...today.log, waterGlasses: 3 } }])
   expect(await loadDay(NEXT, false)).toEqual({ date: NEXT, tasks: [], log: { date: NEXT, waterGlasses: 0, sleepMin: null, mood: null, minimum: false }, extras: { ...noExtras(NEXT), workout: true } })
   expect(await blocks.loadGlances(DAY, NEXT)).toEqual([{ date: DAY, water: 3, sleep: null, mood: null, tasks: 1, open: 1 }])
   expect((await loadDay(NEXT)).tasks).toHaveLength(1)
+})
+
+test('the shortcut has one code at a time, and disconnecting forgets it', async () => {
+  expect(await loadConnection()).toBeNull()
+  await saveCode('a'.repeat(64))
+  await saveCode('b'.repeat(64))
+  expect(await loadConnection()).toEqual({ usedAt: null })
+  expect((await local.db.query('select token_hash from step_tokens')).rows).toEqual([{ token_hash: 'b'.repeat(64) }])
+  await disconnect()
+  expect(await loadConnection()).toBeNull()
+})
+
+test('the meals are kept with the other settings', async () => {
+  const meals = { ...DEFAULTS.meals, lunch: '13:00' }
+  await blocks.saveSettings({ ...DEFAULTS, meals })
+  expect((await blocks.loadSettings()).meals).toEqual(meals)
 })

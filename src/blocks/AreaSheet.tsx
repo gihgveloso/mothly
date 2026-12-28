@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { RoutineFields, newRoutine } from '../components/RoutineEditor'
+import { RoutineFields, newRoutine, readyToSave } from '../components/RoutineEditor'
 import { Sheet } from '../components/Sheet'
 import type { Area } from '../core/blocks'
 import { loadRoutines, saveRoutines, type Routine } from '../data/day'
+import type { MealTimes } from '../core/types'
 import { saveProblem } from '../data/errors'
 
 const WORDS: Record<Area, { title: string; example: string; fixed: boolean }> = {
@@ -14,6 +15,7 @@ const WORDS: Record<Area, { title: string; example: string; fixed: boolean }> = 
 interface Props {
   area: Area
   areas: Record<string, Area>
+  meals: MealTimes
   onAreas(areas: Record<string, Area>): void
   /** A new routine also joins the day on screen. */
   onNew(routine: Routine): void
@@ -21,9 +23,11 @@ interface Props {
 }
 
 /** Which routines show up in a block, and a place to add one. */
-export function AreaSheet({ area, areas, onAreas, onNew, onClose }: Props) {
+export function AreaSheet({ area, areas, meals, onAreas, onNew, onClose }: Props) {
   const [routines, setRoutines] = useState<Routine[] | null>(null)
-  const [draft, setDraft] = useState(() => newRoutine({ kind: WORDS[area].fixed ? 'fixed' : 'flexible' }))
+  // A new med reminds by itself, until it is told not to.
+  const fresh = () => newRoutine(WORDS[area].fixed ? { kind: 'fixed', remindMin: 0 } : {})
+  const [draft, setDraft] = useState(() => fresh())
   const [problem, setProblem] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -42,7 +46,7 @@ export function AreaSheet({ area, areas, onAreas, onNew, onClose }: Props) {
 
   async function add(event: FormEvent) {
     event.preventDefault()
-    const routine = { ...draft, title: draft.title.trim() }
+    const routine = readyToSave(draft)
     if (!routine.title || busy) return
     setBusy(true)
     setProblem('')
@@ -51,7 +55,7 @@ export function AreaSheet({ area, areas, onAreas, onNew, onClose }: Props) {
       onAreas({ ...areas, [routine.id]: area })
       onNew(routine)
       setRoutines([...(routines ?? []), routine])
-      setDraft(newRoutine({ kind: draft.kind }))
+      setDraft(fresh())
     } catch (error) {
       setProblem(saveProblem(error))
     } finally {
@@ -75,7 +79,7 @@ export function AreaSheet({ area, areas, onAreas, onNew, onClose }: Props) {
       )}
       <form className="stack loose" onSubmit={add}>
         <h3>Add a new one</h3>
-        <RoutineFields routine={draft} example={WORDS[area].example} onChange={(change) => setDraft({ ...draft, ...change })} />
+        <RoutineFields routine={draft} meals={meals} example={WORDS[area].example} onChange={(change) => setDraft({ ...draft, ...change })} />
         <button className="primary" disabled={busy || !draft.title.trim()}>Add it</button>
       </form>
       {problem && <p role="alert" className="notice">{problem}</p>}

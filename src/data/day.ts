@@ -25,6 +25,7 @@ export interface TaskRow {
   series_id: string | null
   source_uid: string | null
   goal_id: string | null
+  remind_min: number | null
 }
 interface LogRow {
   date: string
@@ -43,19 +44,19 @@ interface ExtrasRow {
   quest_done: boolean
 }
 
-export const TASK_COLUMNS = 'id, date, title, time, duration_min, kind, window_start, window_end, done, routine_id, life, series_id, source_uid, goal_id'
+export const TASK_COLUMNS = 'id, date, title, time, duration_min, kind, window_start, window_end, done, routine_id, life, series_id, source_uid, goal_id, remind_min'
 const LOG_COLUMNS = 'date, water_glasses, sleep_min, mood, minimum'
 const EXTRAS_COLUMNS = 'date, steps, pages, workout, quest, quest_done'
 
 export const toTask = (r: TaskRow): Task => ({
   id: r.id, date: r.date, title: r.title, time: r.time, durationMin: r.duration_min, kind: r.kind,
   windowStart: r.window_start, windowEnd: r.window_end, done: r.done, routineId: r.routine_id,
-  life: r.life, seriesId: r.series_id, sourceUid: r.source_uid, goalId: r.goal_id,
+  life: r.life, seriesId: r.series_id, sourceUid: r.source_uid, goalId: r.goal_id, remindMin: r.remind_min,
 })
 const fromTask = (t: Task): TaskRow => ({
   id: t.id, date: t.date, title: t.title, time: t.time, duration_min: t.durationMin, kind: t.kind,
   window_start: t.windowStart, window_end: t.windowEnd, done: t.done, routine_id: t.routineId,
-  life: t.life, series_id: t.seriesId, source_uid: t.sourceUid, goal_id: t.goalId,
+  life: t.life, series_id: t.seriesId, source_uid: t.sourceUid, goal_id: t.goalId, remind_min: t.remindMin,
 })
 const toLog = (r: LogRow): DayLog => ({
   date: r.date, waterGlasses: r.water_glasses, sleepMin: r.sleep_min, mood: r.mood, minimum: r.minimum,
@@ -68,7 +69,7 @@ const fromExtras = ({ questDone, ...e }: Extras): ExtrasRow => ({ ...e, quest_do
 export const fromBook = (b: Book) => ({ id: b.id, title: b.title, author: b.author, pages: b.pages, page: b.page, shelf: b.shelf, finished_on: b.finishedOn })
 const fromSeries = (s: Series) => ({
   id: s.id, title: s.title, time: s.time, duration_min: s.durationMin, kind: s.kind, life: s.life, every: s.every,
-  weekdays: s.weekdays, starts_on: s.startsOn, ends_on: s.endsOn, birthday: s.birthday,
+  weekdays: s.weekdays, starts_on: s.startsOn, ends_on: s.endsOn, birthday: s.birthday, remind_min: s.remindMin,
 })
 
 type Reply = { data: unknown; error: { message: string; code?: string } | null }
@@ -124,15 +125,15 @@ export async function saveProfile(p: Profile): Promise<void> {
 }
 
 export async function loadRoutines(): Promise<Routine[]> {
-  const rows = await ask<{ id: string; title: string; time: string | null; duration_min: number; kind: Task['kind']; weekdays: number[] }[]>(
-    supabase.from('routines').select('id, title, time, duration_min, kind, weekdays').order('time'),
+  const rows = await ask<{ id: string; title: string; time: string | null; duration_min: number; kind: Task['kind']; weekdays: number[]; anchor: Routine['anchor']; remind_min: number | null }[]>(
+    supabase.from('routines').select('id, title, time, duration_min, kind, weekdays, anchor, remind_min').order('time'),
   )
-  return rows.map((r) => ({ id: r.id, title: r.title, time: r.time, durationMin: r.duration_min, kind: r.kind, weekdays: r.weekdays }))
+  return rows.map((r) => ({ id: r.id, title: r.title, time: r.time, durationMin: r.duration_min, kind: r.kind, weekdays: r.weekdays, anchor: r.anchor, remindMin: r.remind_min }))
 }
 
 export async function saveRoutines(routines: Routine[], removedIds: string[]): Promise<void> {
   if (routines.length) {
-    const rows = routines.map((r) => ({ id: r.id, title: r.title, time: r.time, duration_min: r.durationMin, kind: r.kind, weekdays: r.weekdays }))
+    const rows = routines.map((r) => ({ id: r.id, title: r.title, time: r.time, duration_min: r.durationMin, kind: r.kind, weekdays: r.weekdays, anchor: r.anchor, remind_min: r.remindMin }))
     await ask(supabase.from('routines').upsert(rows))
   }
   if (removedIds.length) await ask(supabase.from('routines').delete().in('id', removedIds))

@@ -35,6 +35,8 @@ export default defineConfig(async ({ mode }) => ({
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,png,webp}'],
         navigateFallbackDenylist: [/^\/api\//],
+        // What to do when a reminder arrives.
+        importScripts: ['push-sw.js'],
       },
     }),
   ],

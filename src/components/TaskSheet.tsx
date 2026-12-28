@@ -3,11 +3,12 @@ import { weekdayOf, type Repeat, type Scope } from '../core/series'
 import type { Series, Task } from '../core/types'
 import { LifePicker } from './LifePicker'
 import { RepeatFields } from './RepeatFields'
+import { RemindField } from './RemindField'
 import { Sheet } from './Sheet'
 
 export const newTask = (date: string): Task => ({
   id: crypto.randomUUID(), date, title: '', time: null, durationMin: 30, kind: 'flexible',
-  windowStart: null, windowEnd: null, done: false, routineId: null, life: null, seriesId: null, sourceUid: null, goalId: null,
+  windowStart: null, windowEnd: null, done: false, routineId: null, life: null, seriesId: null, sourceUid: null, goalId: null, remindMin: null,
 })
 
 interface Props {
@@ -52,6 +53,7 @@ export function TaskSheet({ task, isNew, series, onSave, onDelete, onClose }: Pr
     onSave({
       ...draft,
       title: draft.title.trim(),
+      remindMin: draft.time ? (draft.remindMin ?? null) : null,
       windowEnd: draft.kind === 'flexible' ? draft.windowEnd : null,
       routineId: stays ? draft.routineId : null,
       seriesId: stays ? draft.seriesId : null,
@@ -106,6 +108,7 @@ export function TaskSheet({ task, isNew, series, onSave, onDelete, onClose }: Pr
             )}
           </div>
         )}
+        {!birthday && draft.time && <RemindField value={draft.remindMin} onChange={(remindMin) => edit({ remindMin })} />}
         <LifePicker value={draft.life} onChange={(life) => edit({ life })} />
         {task.routineId ? (
           <p className="soft">This comes from your routines. Here you change only this day; its usual days are in Me.</p>

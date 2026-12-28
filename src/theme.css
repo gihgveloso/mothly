@@ -196,11 +196,20 @@ progress::-moz-progress-bar { background: var(--rose); }
 .routines button > .icon { width: 18px; height: 18px; color: var(--soft); }
 .routine-title { display: grid; gap: 1px; font-weight: 500; overflow-wrap: anywhere; }
 .routine-title small { display: flex; align-items: center; gap: 5px; font-weight: 400; }
-.routine-title .icon { width: 14px; height: 14px; margin-left: 5px; }
+.routine-title small { flex-wrap: wrap; gap: 0 10px; }
+.routine-title small span { display: inline-flex; align-items: center; gap: 5px; }
+.routine-title .icon { width: 14px; height: 14px; }
+.meal-times { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--edge); }
+.meal-times dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.meal-times dl div { display: grid; gap: 4px; }
+.meal-times dt { color: var(--soft); font-size: 0.86rem; }
+.meal-times dd { margin: 0; font-size: 1.1rem; }
 .tight { gap: 8px; }
 legend { padding: 0; margin-bottom: 8px; font-weight: 500; }
 .choices { display: grid; gap: 8px; }
 .choices.two { grid-template-columns: 1fr 1fr; }
+.choices .chip:has(:checked) small { color: inherit; }
+.choices .wide { grid-column: 1 / -1; }
 .choices.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .day-presets, .day-row { display: grid; gap: 6px; }
 .day-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -225,6 +234,8 @@ legend { padding: 0; margin-bottom: 8px; font-weight: 500; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; }
 .check input { appearance: none; -webkit-appearance: none; flex: none; width: 26px; min-height: 26px; height: 26px; margin: 0; padding: 0; border-radius: 9px; background: var(--shade); cursor: pointer; }
 .check input:checked { border-color: var(--glow-edge); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.500l4 4 8-9'/%3E%3C/svg%3E") center / 20px no-repeat, linear-gradient(140deg, #a98bea, #dc7fa8); }
+label > select { appearance: none; -webkit-appearance: none; padding-right: 44px; text-overflow: ellipsis; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a596a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.500l6 6 6-6'/%3E%3C/svg%3E") right 14px center / 20px no-repeat, var(--shade); }
+label > select option { background: var(--sheet); color: var(--ink); }
 input[type='time'], input[type='date'] { appearance: none; -webkit-appearance: none; min-width: 0; text-align: left; }
 /* The iPhone centres these and lets them collapse when empty. */
 input::-webkit-date-and-time-value { min-height: 1.42em; text-align: left; }
@@ -821,3 +832,15 @@ li[data-done='true'] .bead::after { opacity: 0.45; box-shadow: none; }
 @media (display-mode: standalone) and (min-width: 960px) {
   .welcome .signin { min-height: 0; }
 }
+
+/* Steps to follow, with what to copy inside each one */
+.guide { display: grid; gap: 14px; margin: 0; padding: 0 0 0 1.4em; }
+.guide > li::marker { color: var(--time); font-weight: 600; }
+.guide ul { display: grid; gap: 10px; margin: 8px 0 0; padding: 0 0 0 1.1em; }
+.guide small { display: block; }
+.copy { display: flex; align-items: end; gap: 8px; margin-top: 8px; }
+.copy label { flex: 1; min-width: 0; font-size: 0.86rem; color: var(--soft); }
+.copy input { min-height: 44px; padding: 8px 14px; color: var(--ink); font-size: 1rem; text-overflow: ellipsis; }
+.copy button { flex: none; min-width: 88px; }
+.lighter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 10px 10px 16px; border: 1px solid var(--edge); border-radius: 24px; background: var(--shade); }
+.lighter p { flex: 1 1 150px; }

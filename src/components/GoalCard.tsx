@@ -13,7 +13,7 @@ export interface GoalDay {
 
 export const stepTask = (goal: Goal, date: string): Task => ({
   id: crypto.randomUUID(), date, title: goal.step, time: null, durationMin: 15, kind: 'flexible',
-  windowStart: null, windowEnd: null, done: false, routineId: null, life: null, seriesId: null, sourceUid: null, goalId: goal.id,
+  windowStart: null, windowEnd: null, done: false, routineId: null, life: null, seriesId: null, sourceUid: null, goalId: goal.id, remindMin: null,
 })
 
 interface Props extends GoalDay {

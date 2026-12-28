@@ -262,7 +262,7 @@ export function Today({ profile, onProfile }: Props) {
     goals: () => <Goals goals={goals.goals} today={today} dayOf={goalDay} onSave={goals.save} onRemove={goals.remove} />,
     reading: () => <Reading books={shelf.books} today={today} onBook={saveBook} onRemoveBook={shelf.remove} onFinish={finishBook} pages={extras.pages} goal={settings.pageGoal} days={lastWeek.map((d) => ({ date: d, amount: d === state.date ? extras.pages : (blocks.days.find((x) => x.date === d)?.pages ?? 0) }))} onChange={(pages) => act({ type: 'add_pages', pages: pages - extras.pages })} onGoal={(pageGoal) => changeSettings({ pageGoal })} />,
     quest: () => <Quest key={state.date} date={state.date} quest={extras.quest} done={extras.questDone} onChange={changeExtras} />,
-    cycle: () => <CycleBlock date={state.date} />,
+    cycle: () => <CycleBlock date={state.date} minimum={log.minimum} onLighter={isToday ? minimumDay : undefined} />,
     stars: () => <Stars date={state.date} sign={settings.sign} onSign={(sign) => changeSettings({ sign })} />,
   }
   const trouble = problem || blocks.problem || notes.problem || goals.problem || shelf.problem
@@ -480,6 +480,7 @@ export function Today({ profile, onProfile }: Props) {
         <AreaSheet
           area={open}
           areas={settings.areas}
+          meals={settings.meals}
           onAreas={(areas) => changeSettings({ areas })}
           onNew={(routine) => routine.weekdays.includes(weekdayOf(state.date)) && void save([joinDay(routine, state.date)])}
           onClose={() => setOpen(null)}

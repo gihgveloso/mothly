@@ -1,4 +1,5 @@
 import { addDays, parseDate, toMinutes } from './date'
+import { MEALS, type Meal, type MealTimes } from './types'
 
 export const BLOCKS = {
   sleep: 'Sleep',
@@ -41,6 +42,8 @@ export interface Settings {
   sign: Sign | null
   /** Routine id to the block it also belongs to. */
   areas: Record<string, Area>
+  /** What a routine can go with. */
+  meals: MealTimes
 }
 
 /** The suggested page. Each row of three brings together blocks of about the same height. */
@@ -63,10 +66,17 @@ export const DEFAULTS: Settings = {
   workoutGoal: 4,
   sign: null,
   areas: {},
+  meals: { breakfast: '08:00', lunch: '12:30', dinner: '19:30', bed: '22:30' },
 }
 
 const isBlock = (id: unknown): id is BlockId => typeof id === 'string' && id in BLOCKS
 const amount = (n: unknown, otherwise: number) => (typeof n === 'number' && n > 0 ? Math.round(n) : otherwise)
+
+function readMeals(saved: unknown): MealTimes {
+  const s = (saved ?? {}) as Partial<Record<Meal, unknown>>
+  const at = (meal: Meal) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(s[meal])) ? String(s[meal]) : DEFAULTS.meals[meal])
+  return Object.fromEntries((Object.keys(MEALS) as Meal[]).map((m) => [m, at(m)])) as MealTimes
+}
 
 /** What was saved, made whole: unknown blocks leave and new ones come in at the end. */
 export function readSettings(saved: unknown): Settings {
@@ -83,6 +93,7 @@ export function readSettings(saved: unknown): Settings {
     workoutGoal: amount(s.workoutGoal, DEFAULTS.workoutGoal),
     sign: SIGNS.find((x) => x === s.sign) ?? null,
     areas: s.areas && typeof s.areas === 'object' ? (s.areas as Settings['areas']) : {},
+    meals: readMeals(s.meals),
   }
 }
 

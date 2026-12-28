@@ -1,4 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { StepsShortcut } from '../components/StepsShortcut'
 import { Icon } from '../components/Icon'
 import { Block } from './Block'
 
@@ -17,6 +18,7 @@ interface Props {
 export function Steps({ steps, goal, onChange, onGoal }: Props) {
   const [draft, setDraft] = useState<number | null>(null)
   const [editing, setEditing] = useState(false)
+  const [connecting, setConnecting] = useState(false)
   const last = useRef(0)
   const shown = draft ?? steps
   const share = Math.min(shown / goal, 1)
@@ -97,8 +99,12 @@ export function Steps({ steps, goal, onChange, onGoal }: Props) {
           <input type="number" inputMode="numeric" min={500} max={100000} step={500} defaultValue={goal} onBlur={(e) => Number(e.target.value) >= 500 && onGoal(Math.min(100000, Number(e.target.value)))} />
         </label>
       ) : (
-        <p className="soft">Drag the ring or tap + 1,000</p>
+        <div className="row between">
+          <p className="soft">Drag the ring or tap + 1,000</p>
+          <button type="button" className="link" onClick={() => setConnecting(true)}>From my iPhone</button>
+        </div>
       )}
+      {connecting && <StepsShortcut onClose={() => setConnecting(false)} />}
     </Block>
   )
 }

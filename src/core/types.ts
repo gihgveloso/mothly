@@ -24,7 +24,14 @@ export interface Task {
   sourceUid: string | null
   /** The goal it is a step of. */
   goalId: string | null
+  /** How many minutes before its time it reminds. Null: it doesn't. */
+  remindMin: number | null
 }
+
+export const MEALS = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', bed: 'Bedtime' } as const
+export type Meal = keyof typeof MEALS
+/** When each one is, in HH:mm. */
+export type MealTimes = Record<Meal, string>
 
 export const ALL_DAYS = [1, 2, 3, 4, 5, 6, 7]
 
@@ -36,6 +43,9 @@ export interface Routine {
   durationMin: number
   kind: Task['kind']
   weekdays: number[]
+  /** The meal it goes with. Its time is always the one of that meal. */
+  anchor: Meal | null
+  remindMin: number | null
 }
 
 /** Something that repeats. It only becomes a task when its day begins, or when that day is changed. */
@@ -52,6 +62,7 @@ export interface Series {
   startsOn: string
   endsOn: string | null
   birthday: boolean
+  remindMin: number | null
 }
 
 export interface DayLog {

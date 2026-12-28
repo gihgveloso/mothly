@@ -427,3 +427,22 @@ test('removing a book asks first', async () => {
   await user.click(screen.getByRole('button', { name: 'Remove it' }))
   await waitFor(() => expect(shelf.removeBook).toHaveBeenCalledWith('b'))
 })
+
+test('a lighter day from the cycle can be undone, and nothing about the cycle leaves the device', async () => {
+  const fetched = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('no network here'))
+  localStorage.setItem('last-user', '"u1"')
+  localStorage.setItem('cycle:u1', JSON.stringify({ start: DAY, length: 28, period: 5, energy: { [DAY]: 'Low' } }))
+  for (let i = 0; i < 4; i++) saved.tasks.push(task({ id: `small-${i}`, title: `Small ${i}`, durationMin: 5 }))
+  const user = await open()
+  await user.click(screen.getByRole('button', { name: 'Make today lighter' }))
+  await waitFor(() => expect(saved.log.minimum).toBe(true))
+  expect(screen.queryByRole('button', { name: 'Make today lighter' })).toBeNull()
+  // The fixed one stays, and three small things.
+  expect(saved.tasks.filter((t) => t.date === DAY)).toHaveLength(4)
+  await user.click(screen.getByRole('button', { name: 'Undo' }))
+  await waitFor(() => expect(saved.log.minimum).toBe(false))
+  expect(screen.getByRole('button', { name: 'Make today lighter' })).toBeInTheDocument()
+
+  const sent = JSON.stringify([data.saveChanges.mock.calls, own.saveSettings.mock.calls, own.saveItem.mock.calls, ai.interpret.mock.calls, fetched.mock.calls])
+  expect(sent).not.toMatch(/cycle|period|energy|"Low"/i)
+})

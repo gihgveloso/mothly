@@ -22,13 +22,13 @@ Pedido da Giovanna com prints do Yanny, feito antes da etapa 2. Faz parte dos bl
 - Signos em traço claro sobre preto: transformar a luminosidade em transparência e salvar em `src/art/signos/<sign>.webp` (nome em inglês, minúsculo).
 - Imagens: prompts em `docs/assets/prompts-blocos.md`, originais em `assets-src/{clima,blocos,signos}`. `python3 scripts/cortar-imagens.py assets-src src/art` recorta tudo, e as novas entram sozinhas no app.
 - Prontas em 27/12: sleep, water, meds, meds-par, move, steps, reading, lua, aries e taurus. **Faltam** os cinco climas no estilo discreto (os de hoje são os antigos), `bloco-stars`, `bloco-quest`, `lumi-quest` e dez signos, de gemini a pisces. O limite de geração dela acabou.
-- Plan with AI tem teste em `npm run test:ai`, ainda não rodado.
+- Plan with AI: o modelo às vezes esquece uma tarefa, então `src/core/plan.ts` confere o plano, corrige choques e completa o que faltou. Funciona também sem a IA.
 - Não entraram: Breathe, Edit e os coaches dentro dos blocos.
 
 ## O que ficou da etapa 1 para publicar
 A etapa está encerrada em código. Estes itens não foram feitos ou confirmados e podem ser combinados com ela no próximo chat.
 1. Feito em 27/12: `npm run test:ai` passou nas cinco frases, cerca de 1 segundo cada. `GEMINI_MODEL` é uma lista, `gemini-3.5-flash-lite,gemini-3.8-flash`, e o app passa para o próximo quando um falha. O ambiente do Claude não alcança o Gemini.
-2. Login e questionário feitos em 27/12, com dados reais na tela. Falta confirmar a frase principal, digitada e falada, com Undo.
+2. Login e questionário feitos em 27/12, com dados reais na tela. A frase principal, digitada e falada, com Undo, e o Arrange foram aprovados por ela.
 3. Repositório privado no GitHub e projeto na Vercel. Pedir confirmação antes de cada push ou deploy.
 4. Variáveis na Vercel: as do README, sem `SUPABASE_SECRET_KEY`.
 5. Roteiro do iPhone, no README. O microfone exige https.

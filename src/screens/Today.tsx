@@ -47,7 +47,6 @@ const DELAYS = [
   [60, '1 hour'],
 ] as const
 
-const PLAN = 'Plan the rest of my day: give every flexible task that isn’t done a good time from now on, around what stays put.'
 const FOCUS = 'focus'
 
 function greeting(hour: number) {
@@ -98,7 +97,7 @@ export function Today({ profile, onProfile }: Props) {
     return () => window.removeEventListener('keydown', leave)
   }, [arranging])
   const [shifting, setShifting] = useState(false)
-  const [plan, setPlan] = useState<{ id: number; text: string } | null>(null)
+  const [plan, setPlan] = useState(0)
   const [focus, setFocus] = useState<Focus | null>(() => readLocal<Focus>(FOCUS))
   const [notice, setNotice] = useState<{ text: string; changes: Change[] } | null>(null)
   const [problem, setProblem] = useState('')
@@ -302,7 +301,7 @@ export function Today({ profile, onProfile }: Props) {
               </button>
               {isToday && (
                 <>
-                  <button type="button" className="primary small" disabled={!tasks.some((t) => !t.done && t.kind === 'flexible')} onClick={() => setPlan({ id: Date.now(), text: PLAN })}>
+                  <button type="button" className="primary small" disabled={!tasks.some((t) => !t.done && t.kind === 'flexible')} onClick={() => setPlan(plan + 1)}>
                     <Icon name="Plan" />
                     Plan with AI
                   </button>
@@ -344,7 +343,7 @@ export function Today({ profile, onProfile }: Props) {
         </section>
 
         <div className="aside">
-          {isToday && <TellMeYourDay state={state} commit={commit} request={plan} />}
+          {isToday && <TellMeYourDay state={state} commit={commit} planId={plan} />}
           {settings.rings && <DayRings state={state} waterGoal={profile.waterGoal} />}
         </div>
       </div>

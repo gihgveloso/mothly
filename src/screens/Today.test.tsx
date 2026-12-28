@@ -18,7 +18,15 @@ vi.mock('../data/blocks', () => ({
   noExtras: (date: string) => ({ date, steps: 0, pages: 0, workout: false, quest: null, questDone: false }),
 }))
 vi.mock('../data/inbox', () => ({ loadInbox: async () => [] }))
-vi.mock('../data/interpret', () => ({}))
+const ai = vi.hoisted(() => ({
+  interpret: vi.fn(),
+  InterpretError: class extends Error {
+    constructor(readonly reason: string) {
+      super(reason)
+    }
+  },
+}))
+vi.mock('../data/interpret', () => ({ ...ai, interpretProblem: (r: string) => r }))
 vi.mock('../data/useNow', () => ({ useNow: () => at('13:00') }))
 import { Today } from './Today'
 
@@ -246,4 +254,21 @@ test('cancelling the arranging puts every block back, also with Escape', async (
     await waitFor(() => expect(own.saveSettings.mock.lastCall![0]).toMatchObject({ order: DEFAULTS.order, hidden: [] }))
     expect(screen.getByRole('button', { name: 'Arrange' })).toBeInTheDocument()
   }
+})
+
+test('Plan with AI places what was forgotten, works without the AI, and can be undone', async () => {
+  vi.useFakeTimers({ now: at('13:00'), toFake: ['Date'] })
+  saved = day([task({ id: 'gym', title: 'Gym', time: '07:00', durationMin: 60 }), task({ id: 'read', title: 'Read' })])
+  ai.interpret.mockResolvedValueOnce({ heard: '', question: null, actions: [{ type: 'move_task', taskId: 'read', date: DAY, time: '17:00' }] })
+  const user = await open()
+  await user.click(screen.getByRole('button', { name: 'Plan with AI' }))
+  await waitFor(() => expect(saved.tasks.map((t) => t.time)).toEqual(['13:00', '17:00']))
+  await user.click(within(screen.getByRole('region', { name: 'Tell me your day' })).getByRole('button', { name: 'Undo' }))
+  await waitFor(() => expect(saved.tasks.map((t) => t.time)).toEqual(['07:00', null]))
+
+  ai.interpret.mockRejectedValueOnce(new ai.InterpretError('ai_unavailable'))
+  await user.click(screen.getByRole('button', { name: 'Plan with AI' }))
+  await waitFor(() => expect(saved.tasks.map((t) => t.time)).toEqual(['13:00', '14:00']))
+  expect(screen.getByRole('alert')).toHaveTextContent('first free times')
+  vi.useRealTimers()
 })

@@ -5,7 +5,9 @@ import { describe, expect, test } from 'vitest'
 import { askGemini } from '../api/interpret'
 import { buildPrompt } from '../api/_prompt'
 import { readReply, type InterpretRequest } from '../api/_schema'
-import { DAY, NEXT } from '../src/test/make'
+import { applyChanges } from '../src/core/apply'
+import { planDay, planSentence } from '../src/core/plan'
+import { DAY, NEXT, at, day, ids, task } from '../src/test/make'
 
 const live = process.env.npm_lifecycle_event === 'test:ai'
 if (live) Object.assign(process.env, loadEnv('test', process.cwd(), ''))
@@ -48,8 +50,14 @@ describe.skipIf(!live)('real phrases', { timeout: 40_000 }, () => {
       { id: 'read', title: 'Ler', time: null, date: DAY, done: false, kind: 'flexible' as const, durationMin: 30 },
       { id: 'gym', title: 'Gym', time: '07:00', date: DAY, done: false, kind: 'flexible' as const, durationMin: 60 },
     ]
-    const { actions } = await say('Plan the rest of my day: give every flexible task that isn’t done a good time from now on, around what stays put.', '14:00', list)
-    expect(actions.map((a) => a.type)).toEqual(['move_task', 'move_task'])
-    for (const a of actions) if (a.type === 'move_task') expect([a.taskId !== 'meds', a.date === DAY, (a.time ?? '') >= '14:00']).toEqual([true, true, true])
+    const state = day(list.map((t) => task(t)))
+    const now = at('14:00')
+    const { actions } = await say(planSentence(state, now), '14:00', list)
+    expect(actions.some((a) => a.type === 'move_task')).toBe(true)
+    // Checked and completed the same way the app does it.
+    const planned = applyChanges(state, planDay(state, actions, now, ids())).tasks
+    const time = (id: string) => planned.find((t) => t.id === id)!.time!
+    expect(time('meds')).toBe('20:00')
+    expect(time('read') >= '14:00' && time('gym') >= '14:00').toBe(true)
   })
 })

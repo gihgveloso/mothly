@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { art } from '../art'
 import { applyActions, undoChanges } from '../core/apply'
 import { landed, type Landed } from '../core/landed'
+import { planDay, planSentence } from '../core/plan'
 import type { Change, DayState } from '../core/types'
 import { saveProblem } from '../data/errors'
 import { addToInbox, loadInbox, removeFromInbox, type InboxItem } from '../data/inbox'
@@ -28,11 +29,11 @@ type Said = { text: string } | { audio: Blob }
 interface Props {
   state: DayState
   commit: Day['commit']
-  /** A sentence sent from elsewhere on the page. A new id sends it. */
-  request?: { id: number; text: string } | null
+  /** Changes each time the person asks for a plan. */
+  planId?: number
 }
 
-export function TellMeYourDay({ state, commit, request }: Props) {
+export function TellMeYourDay({ state, commit, planId = 0 }: Props) {
   const [help, setHelp] = useState(false)
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -76,7 +77,7 @@ export function TellMeYourDay({ state, commit, request }: Props) {
   }
 
   /** `fresh` sends a saved sentence on its own, even if a question is on screen. */
-  async function send(said: Said, fresh = false, worthKeeping = true) {
+  async function send(said: Said, fresh = false) {
     if (sending.current) return
     sending.current = true
     setBusy(true)
@@ -113,7 +114,7 @@ export function TellMeYourDay({ state, commit, request }: Props) {
       if (!(error instanceof InterpretError)) setProblem(saveProblem(error))
       else {
         setProblem(interpretProblem(error.reason, spoken))
-        if (error.reason === 'ai_unavailable' && !spoken && worthKeeping) await keep(answer(said.text))
+        if (error.reason === 'ai_unavailable' && !spoken) await keep(answer(said.text))
       }
     } finally {
       sending.current = false
@@ -121,11 +122,32 @@ export function TellMeYourDay({ state, commit, request }: Props) {
     }
   }
 
-  const sent = useRef(0)
+  async function plan() {
+    if (sending.current) return
+    sending.current = true
+    setBusy(true)
+    setProblem('')
+    setResult(null)
+    try {
+      const { actions } = await interpret({ text: planSentence(state, new Date()) }, state).catch((error: unknown) => {
+        if (!(error instanceof InterpretError) || error.reason !== 'ai_unavailable') throw error
+        setProblem('The AI isn’t answering, so your tasks went into the first free times.')
+        return { actions: [] }
+      })
+      const changes = await commit((s) => planDay(s, actions, new Date(), () => crypto.randomUUID()))
+      setResult({ heard: '', lines: landed(changes, state.date), changes })
+    } catch (error) {
+      setProblem(error instanceof InterpretError ? interpretProblem(error.reason) : saveProblem(error))
+    } finally {
+      sending.current = false
+      setBusy(false)
+    }
+  }
+  const planned = useRef(planId)
   useEffect(() => {
-    if (!request || request.id === sent.current) return
-    sent.current = request.id
-    void send({ text: request.text }, true, false)
+    if (planId === planned.current) return
+    planned.current = planId
+    void plan()
   })
 
   function micFailed(error: unknown) {

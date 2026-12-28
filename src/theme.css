@@ -289,7 +289,9 @@ li[data-done='true'] .bead::after { opacity: 0.45; }
 
 .signin { display: grid; gap: 24px; align-content: center; min-height: 100dvh; padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
 .signin h1 { font-size: 2.5rem; }
-.welcome { background: #151117 var(--scene) bottom center / min(100%, 560px) auto no-repeat; }
+/* The hill's own colour closes the picture and carries on below it, whatever the screen. */
+.welcome { --hill: #55304f; background: linear-gradient(to top, var(--hill), transparent 70px), var(--scene) bottom center / min(100%, 560px) auto no-repeat, #151117; }
+@media (max-width: 959px) { html:has(.welcome) { background: linear-gradient(#151117 50%, #55304f 50%) fixed, #55304f; } }
 .welcome::before { position: absolute; z-index: auto; inset: auto 0 0; height: calc(1.26 * min(100vw, 560px)); background: linear-gradient(#151117, transparent 55%); }
 .welcome .signin { position: relative; align-content: start; padding-top: calc(env(safe-area-inset-top) + 9vh); }
 
@@ -322,3 +324,14 @@ li[data-done='true'] .bead::after { opacity: 0.45; }
 @media (min-width: 1180px) { .gauges { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } .drink { grid-template-columns: 96px minmax(0, 1fr); } .glass { width: 96px; height: 112px; } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* Installed on an iPhone, dvh can leave out the status bar; there is no browser bar, so vh is the whole screen. */
+@media (display-mode: standalone) {
+  .shell, .signin { min-height: 100vh; min-height: 100lvh; }
+  .shell::before { inset: 0 0 auto; height: 100lvh; }
+  .welcome::before { inset: auto 0 0; height: calc(1.26 * min(100vw, 560px)); }
+}
+@media (display-mode: standalone) and (min-width: 960px) {
+  .welcome::before { inset: 0; height: auto; }
+  .welcome .signin { min-height: 0; }
+}

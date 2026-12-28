@@ -1,4 +1,4 @@
-# Planner
+# Mothly
 
 Planner pessoal, instalado como app no celular e no computador. Uma frase falada ou digitada, em português ou inglês, organiza o dia, e tudo pode ser desfeito. A interface é em inglês.
 

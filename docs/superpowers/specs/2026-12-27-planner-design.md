@@ -1,4 +1,4 @@
-# Planner 2027, documento do projeto
+# Mothly, documento do projeto
 
 27 de dez. de 2026
 
@@ -96,6 +96,6 @@ Estas decisões são propostas minhas e você pode mudar qualquer uma.
 - A quantidade de medalhas começa pequena, por categoria, e cresce depois (o Yanny anuncia 235)
 - Coaches dão apoio de organização, sem orientação médica, alimentar ou financeira
 - O plano gratuito do Gemini permite à Google usar o que você envia para melhorar os produtos dela, então evite dados delicados
-- O mascote é a mariposa da lua, escolhida em 27/12/2026 depois de ver as duas opções no app. O nome ainda será escolhido
+- O mascote é a mariposa da lua, escolhida em 27/12/2026 depois de ver as duas opções no app. O nome dela é Lumi, e o app se chama Mothly
 
 A etapa 1 é a prioridade para o começo de janeiro. As outras vêm em seguida, sem data fixada.

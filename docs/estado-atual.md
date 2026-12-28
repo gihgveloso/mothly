@@ -1,4 +1,4 @@
-# Estado do projeto em 27/12/2026
+# Mothly, estado do projeto em 27/12/2026
 
 Leia também a spec e o plano em `docs/superpowers`. Onde divergirem, vale este arquivo.
 
@@ -17,7 +17,8 @@ A etapa está encerrada em código. Estes itens não foram feitos ou confirmados
 6. Trocar o e-mail provisório dos commits (`planner@localhost`) antes do push, se ela quiser.
 
 ## Decisões de visual
-- Mascote: mariposa da lua, ainda sem nome. Aparece em um lugar por tela, sobre luz clara. A nuvem foi descartada.
+- Nome do app: Mothly (moth com monthly), definido em `src/config.ts`. A pasta continua `planner`.
+- Mascote: Lumi, a mariposa da lua. Aparece em um lugar por tela, sobre luz clara. A nuvem foi descartada.
 - Vidro, gradientes desfocados e fundo quase preto. Letra Outfit, números em Doto. Tema azul em índigo violeta.
 - Navegação com ícones em quadradinhos de vidro. O ativo brilha em lilás e rosa, nunca em amarelo. Barra lateral com gradiente bem leve.
 - Humor com ícones de clima. Sono em arco de risquinhos com lua (Short, Almost, Good, Long). Anéis de pérolas pequenas com luz por dentro. Pedras grandes e irregulares foram recusadas. Pontos da linha do tempo também com luz.

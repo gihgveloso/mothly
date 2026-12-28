@@ -77,7 +77,7 @@ Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, al
 **bloco-meds-par.png**, para cada remédio, eu faço as outras cores
 
 ```
-Two slim capsules crossed like a soft X, each half pearl white and half pale lilac.
+Two separate slim capsules lying side by side, both tilted 45 degrees in the same direction, parallel to each other, with a small gap between them. The second one is slightly lower and slightly smaller. They do not touch, cross or overlap. Each capsule is half pearl white and half pale lilac, with the lilac half at the bottom. Long slender pill proportions, about three times longer than wide.
 
 Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, filling 70 percent of the image height, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
 ```

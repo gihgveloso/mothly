@@ -54,3 +54,8 @@ A etapa está encerrada em código. Estes itens não foram feitos ou confirmados
 Etapa 2 (My week, Notes, Goals, lembretes, livros, passos, suplementos, ciclo) precisa de plano próprio antes do código. Há prints do Yanny web de My week, Notes e Coaches só na conversa anterior, então a Giovanna reenvia.
 
 Para depois, sem etapa definida: o app todo em português, com opção de idioma na aba Me (detalhes na spec).
+
+## Celular antes de publicar
+
+- `npm run phone` abre o app em `https://<IP do computador>:5174`, com certificado local. No `http://` da rede o navegador bloqueia o microfone e o `crypto.randomUUID`, então nada novo é criado. `npm run dev` continua para o computador.
+- Me: cada rotina é uma linha que abre em folha própria e salva na hora. Choose blocks: chaves de mostrar, e a ordem fica atrás de "Change the order".

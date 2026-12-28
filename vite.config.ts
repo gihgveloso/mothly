@@ -4,13 +4,15 @@ import { defineConfig } from 'vitest/config'
 import { devApi } from './dev-api.ts'
 import { APP_NAME } from './src/config.ts'
 
-export default defineConfig({
+export default defineConfig(async ({ mode }) => ({
   plugins: [
     react(),
+    // Phones only offer the microphone on https, even at home.
+    mode === 'phone' && (await import('@vitejs/plugin-basic-ssl')).default(),
     devApi(),
     {
       name: 'app-name',
-      transformIndexHtml: (html) => html.replaceAll('%APP_NAME%', APP_NAME),
+      transformIndexHtml: (html: string) => html.replaceAll('%APP_NAME%', APP_NAME),
     },
     VitePWA({
       registerType: 'autoUpdate',
@@ -43,4 +45,4 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.ts'],
     restoreMocks: true,
   },
-})
+}))

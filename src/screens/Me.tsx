@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { RoutineEditor, cleanRoutines } from '../components/RoutineEditor'
+import { RoutineEditor } from '../components/RoutineEditor'
 import { Stepper } from '../components/Stepper'
 import { joinDay } from '../core/starter'
 import { loadRoutines, saveChanges, saveProfile, saveRoutines, type Profile, type Routine } from '../data/day'
@@ -26,7 +26,7 @@ export function Me({ profile, onProfile, today }: Props) {
       <Routines today={today} />
       <WaterGoal profile={profile} onProfile={onProfile} />
       <ThemePicker />
-      <button type="button" className="secondary" onClick={signOut}>
+      <button type="button" className="quiet" onClick={signOut}>
         Sign out
       </button>
     </div>
@@ -42,20 +42,14 @@ async function signOut() {
 }
 
 function Routines({ today }: { today: string }) {
-  const [saved, setSaved] = useState<Routine[] | null>(null)
-  const [draft, setDraft] = useState<Routine[]>([])
-  const [busy, setBusy] = useState(false)
+  const [routines, setRoutines] = useState<Routine[] | null>(null)
   const [message, setMessage] = useState('')
   const [problem, setProblem] = useState('')
 
   useEffect(() => {
     let alive = true
     loadRoutines().then(
-      (routines) => {
-        if (!alive) return
-        setSaved(routines)
-        setDraft(routines)
-      },
+      (loaded) => alive && setRoutines(loaded),
       () => alive && setProblem('Your routines didn’t load. Check your connection and open this tab again.'),
     )
     return () => {
@@ -63,45 +57,31 @@ function Routines({ today }: { today: string }) {
     }
   }, [])
 
-  async function save() {
-    if (!saved) return
-    setBusy(true)
+  async function save(routine: Routine, isNew: boolean) {
+    await saveRoutines([routine], [])
+    setRoutines((all) => (isNew ? [...(all ?? []), routine] : (all ?? []).map((r) => (r.id === routine.id ? routine : r))))
+    setMessage(isNew ? 'Added, and already in today' : 'Saved. It changes from tomorrow')
+    if (!isNew) return
     setProblem('')
     try {
-      const routines = cleanRoutines(draft)
-      const gone = saved.filter((r) => !routines.some((x) => x.id === r.id)).map((r) => r.id)
-      const added = routines.filter((r) => !saved.some((x) => x.id === r.id))
-      await saveRoutines(routines, gone)
-      setSaved(routines)
-      setDraft(routines)
-      if (added.length) await saveChanges(added.map((r) => joinDay(r, today)))
-      setMessage('Routines saved')
-    } catch (error) {
-      setProblem(saveProblem(error))
-    } finally {
-      setBusy(false)
+      await saveChanges([joinDay(routine, today)])
+    } catch {
+      setMessage('')
+      setProblem('The routine is saved, but it couldn’t join today. It starts tomorrow.')
     }
+  }
+
+  async function remove(id: string) {
+    await saveRoutines([], [id])
+    setRoutines((all) => (all ?? []).filter((r) => r.id !== id))
+    setMessage('Removed')
   }
 
   return (
     <section className="card stack">
       <h2>Every day</h2>
-      <p className="soft">New routines join today. Other changes start tomorrow.</p>
-      {saved && (
-        <>
-          <RoutineEditor
-            routines={draft}
-            onChange={(next) => {
-              setDraft(next)
-              setMessage('')
-            }}
-          />
-          <button type="button" className="primary" disabled={busy || draft === saved} onClick={save}>
-            Save routines
-          </button>
-        </>
-      )}
-      <p role="status">{message}</p>
+      {routines && <RoutineEditor routines={routines} onSave={save} onRemove={remove} />}
+      <p role="status" className="soft">{message}</p>
       {problem && <p role="alert" className="notice">{problem}</p>}
     </section>
   )
@@ -121,8 +101,10 @@ function WaterGoal({ profile, onProfile }: Omit<Props, 'today'>) {
   }
   return (
     <section className="card stack">
+      <div className="setting">
       <h2>Water goal</h2>
       <Stepper value={profile.waterGoal} min={1} max={30} noun="glass" onChange={change} />
+      </div>
       {problem && <p role="alert" className="notice">{problem}</p>}
     </section>
   )
@@ -131,10 +113,10 @@ function WaterGoal({ profile, onProfile }: Omit<Props, 'today'>) {
 function ThemePicker() {
   const [theme, setCurrent] = useState(currentTheme)
   return (
-    <fieldset className="card chips">
+    <fieldset className="card themes">
       <legend>Theme</legend>
       {THEMES.map((t) => (
-        <label key={t} className="chip">
+        <label key={t} className="chip" data-theme={t}>
           <input
             type="radio"
             name="theme"

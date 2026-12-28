@@ -74,3 +74,9 @@ test('says why it could not record', async () => {
   seconds = 0.1
   await expect((await startRecording(() => {})).stop()).rejects.toMatchObject({ reason: 'empty' })
 })
+
+test('says so when the address is not secure, where browsers hide the microphone', async () => {
+  Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: undefined })
+  vi.stubGlobal('isSecureContext', false)
+  await expect(startRecording(() => {})).rejects.toMatchObject({ reason: 'insecure' })
+})

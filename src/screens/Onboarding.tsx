@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { RoutineEditor, cleanRoutines, newRoutine } from '../components/RoutineEditor'
+import { RoutineEditor, newRoutine } from '../components/RoutineEditor'
 import { Stepper } from '../components/Stepper'
 import { FOCUS_AREAS, starterRoutines } from '../core/starter'
 import { saveProfile, saveRoutines, type Profile, type Routine } from '../data/day'
@@ -32,7 +32,7 @@ export function Onboarding({ onDone }: { onDone(profile: Profile): void }) {
     try {
       const profile = { focus, dayStart, waterGoal }
       // Routines first: the profile is what marks the questions as answered.
-      await saveRoutines(cleanRoutines(routines), [])
+      await saveRoutines(routines, [])
       await saveProfile(profile)
       onDone(profile)
     } catch (error) {
@@ -85,8 +85,12 @@ export function Onboarding({ onDone }: { onDone(profile: Profile): void }) {
       title: <>What happens <em>every day?</em></>,
       body: (
         <>
-          <p className="soft">Rename these, change the times or add your own. You can edit them later in Me.</p>
-          <RoutineEditor routines={routines} onChange={setRoutines} />
+          <p className="soft">Tap one to change it, or add your own. You can edit them later in Me.</p>
+          <RoutineEditor
+            routines={routines}
+            onSave={(r, isNew) => setRoutines(isNew ? [...routines, r] : routines.map((x) => (x.id === r.id ? r : x)))}
+            onRemove={(id) => setRoutines(routines.filter((x) => x.id !== id))}
+          />
         </>
       ),
     },

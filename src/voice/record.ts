@@ -3,7 +3,7 @@ import { encodeWav } from './wav'
 const LIMIT = 60_000
 const SHORTEST = 0.4
 
-export type RecordingProblem = 'denied' | 'unavailable' | 'empty'
+export type RecordingProblem = 'denied' | 'insecure' | 'unavailable' | 'empty'
 
 export class RecordingError extends Error {
   readonly reason: RecordingProblem
@@ -35,6 +35,8 @@ async function toWav(recorded: Blob): Promise<Blob> {
 
 /** Records for up to a minute. `onTimeUp` runs when the minute ends, and `stop()` then gives the recording. */
 export async function startRecording(onTimeUp: () => void): Promise<Recording> {
+  // Browsers only offer the microphone on https (or on the computer itself).
+  if (!navigator.mediaDevices && !globalThis.isSecureContext) throw new RecordingError('insecure')
   let stream: MediaStream
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true })

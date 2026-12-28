@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { DAY } from '../test/make'
@@ -24,24 +24,55 @@ beforeEach(() => {
   data.signOut.mockReset().mockResolvedValue({ error: null })
 })
 
-test('edits, adds and removes routines, and a new one joins today', async () => {
+test('each routine opens on its own, and what changes is saved right there', async () => {
   const user = userEvent.setup()
   show()
-  const first = await screen.findByRole('textbox', { name: 'Name of routine 1' })
-  await user.clear(first)
-  await user.type(first, 'Remédio da manhã')
-  await user.click(screen.getByRole('button', { name: 'Remove Ler' }))
-  await user.click(screen.getByRole('button', { name: 'Add a routine' }))
-  await user.type(screen.getByRole('textbox', { name: 'Name of routine 2' }), 'Vitamina D')
-  await user.click(screen.getByRole('button', { name: 'Save routines' }))
+  await user.click(await screen.findByRole('button', { name: /Remédios/ }))
+  const sheet = within(screen.getByRole('dialog', { name: 'Edit routine' }))
+  await user.clear(sheet.getByLabelText('Name'))
+  await user.type(sheet.getByLabelText('Name'), 'Remédio da manhã')
+  await user.click(sheet.getByRole('radio', { name: '10 min' }))
+  await user.click(sheet.getByRole('switch', { name: /Never move or skip/ }))
+  await user.click(sheet.getByRole('button', { name: 'Save' }))
+  expect(data.saveRoutines).toHaveBeenCalledWith([{ ...meds, title: 'Remédio da manhã', durationMin: 10, kind: 'fixed' }], [])
+  expect(await screen.findByRole('button', { name: /Remédio da manhã/ })).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).toBeNull()
+  // It was already in today's list.
+  expect(data.saveChanges).not.toHaveBeenCalled()
+})
 
-  expect(await screen.findByText('Routines saved')).toBeInTheDocument()
-  const [saved, removed] = data.saveRoutines.mock.calls[0]
-  expect(saved).toMatchObject([{ id: 'r1', title: 'Remédio da manhã' }, { title: 'Vitamina D', time: null }])
-  expect(removed).toEqual(['r2'])
+test('a new routine joins today, with a time only if it needs one', async () => {
+  const user = userEvent.setup()
+  show()
+  await user.click(await screen.findByRole('button', { name: 'Add a routine' }))
+  const sheet = within(screen.getByRole('dialog', { name: 'New routine' }))
+  expect(sheet.getByRole('button', { name: 'Save' })).toBeDisabled()
+  expect(sheet.queryByLabelText('Time')).toBeNull()
+  await user.type(sheet.getByLabelText('Name'), 'Vitamina D')
+  await user.click(sheet.getByRole('radio', { name: 'At a time' }))
+  fireEvent.change(sheet.getByLabelText('Time'), { target: { value: '09:30' } })
+  await user.click(sheet.getByRole('button', { name: 'Save' }))
+  await waitFor(() => expect(data.saveChanges).toHaveBeenCalled())
+  const [saved] = data.saveRoutines.mock.calls[0][0]
+  expect(saved).toMatchObject({ title: 'Vitamina D', time: '09:30' })
   expect(data.saveChanges).toHaveBeenCalledWith([
-    { table: 'tasks', before: null, after: expect.objectContaining({ title: 'Vitamina D', date: DAY, routineId: saved[1].id }) },
+    { table: 'tasks', before: null, after: expect.objectContaining({ title: 'Vitamina D', date: DAY, routineId: saved.id }) },
   ])
+})
+
+test('removes a routine, and one that was not saved stays open with what was typed', async () => {
+  const user = userEvent.setup()
+  show()
+  await user.click(await screen.findByRole('button', { name: /Ler/ }))
+  data.saveRoutines.mockRejectedValueOnce(new Error('boom'))
+  await user.type(screen.getByLabelText('Name'), ' 20 páginas')
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+  expect(await screen.findByRole('alert')).toBeInTheDocument()
+  expect(screen.getByLabelText('Name')).toHaveValue('Ler 20 páginas')
+
+  await user.click(screen.getByRole('button', { name: 'Remove routine' }))
+  expect(data.saveRoutines).toHaveBeenLastCalledWith([], ['r2'])
+  await waitFor(() => expect(screen.queryByRole('button', { name: /Ler/ })).toBeNull())
 })
 
 test('changes the theme', async () => {

@@ -25,13 +25,15 @@ test('four steps save the profile and the routines, renamed as the person wants'
   await user.click(screen.getByRole('button', { name: 'One glass more' }))
   await next(user)
 
-  const title = screen.getByRole('textbox', { name: 'Name of routine 1' })
-  expect(title).toHaveValue('Take my meds')
-  await user.clear(title)
-  await user.type(title, 'Remédio da manhã')
+  await user.click(screen.getByRole('button', { name: /Take my meds/ }))
+  await user.clear(screen.getByLabelText('Name'))
+  await user.type(screen.getByLabelText('Name'), 'Remédio da manhã')
+  await user.click(screen.getByRole('button', { name: 'Save' }))
   await user.click(screen.getByRole('button', { name: 'Add a routine' }))
-  await user.type(screen.getByRole('textbox', { name: 'Name of routine 2' }), 'Remédio da noite')
-  fireEvent.change(screen.getByLabelText('Time of routine 2'), { target: { value: '22:00' } })
+  await user.type(screen.getByLabelText('Name'), 'Remédio da noite')
+  await user.click(screen.getByRole('radio', { name: 'At a time' }))
+  fireEvent.change(screen.getByLabelText('Time'), { target: { value: '22:00' } })
+  await user.click(screen.getByRole('button', { name: 'Save' }))
   await user.click(screen.getByRole('button', { name: 'Start my day' }))
 
   const profile = { focus: ['health'], dayStart: '06:00', waterGoal: 9 }

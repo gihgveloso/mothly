@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { newRoutine } from '../components/RoutineEditor'
+import { RoutineFields, newRoutine } from '../components/RoutineEditor'
 import { Sheet } from '../components/Sheet'
 import type { Area } from '../core/blocks'
 import { loadRoutines, saveRoutines, type Routine } from '../data/day'
@@ -73,20 +73,9 @@ export function AreaSheet({ area, areas, onAreas, onNew, onClose }: Props) {
           ))}
         </fieldset>
       )}
-      <form className="stack" onSubmit={add}>
+      <form className="stack loose" onSubmit={add}>
         <h3>Add a new one, every day</h3>
-        <label>
-          Name
-          <input maxLength={200} placeholder={WORDS[area].example} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
-        </label>
-        <label>
-          Time
-          <input type="time" value={draft.time ?? ''} onChange={(e) => setDraft({ ...draft, time: e.target.value || null })} />
-        </label>
-        <label className="check">
-          <input type="checkbox" checked={draft.kind === 'fixed'} onChange={(e) => setDraft({ ...draft, kind: e.target.checked ? 'fixed' : 'flexible' })} />
-          Never move or skip it
-        </label>
+        <RoutineFields routine={draft} example={WORDS[area].example} onChange={(change) => setDraft({ ...draft, ...change })} />
         <button className="primary" disabled={busy || !draft.title.trim()}>Add it</button>
       </form>
       {problem && <p role="alert" className="notice">{problem}</p>}

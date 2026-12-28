@@ -185,6 +185,7 @@ test('hides a block, changes the order, and remembers it', async () => {
   expect(screen.getByRole('region', { name: 'Cycle' })).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Choose blocks' }))
   await user.click(screen.getByRole('switch', { name: /Cycle/ }))
+  await user.click(screen.getByRole('button', { name: 'Change the order' }))
   await user.click(screen.getByRole('button', { name: 'Move Water up' }))
   expect(screen.queryByRole('region', { name: 'Cycle' })).toBeNull()
   await waitFor(() => expect(own.saveSettings).toHaveBeenCalledTimes(2))

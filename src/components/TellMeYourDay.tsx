@@ -19,6 +19,7 @@ const EXAMPLES = [
 
 const MIC_PROBLEMS = {
   denied: 'The microphone is blocked. Type here instead, or allow it in your browser or phone settings.',
+  insecure: 'The microphone only works on an address that starts with https. Type here for now.',
   unavailable: 'The microphone didn’t start. Type here instead, or try again in a moment.',
   empty: 'That was too short to hear. Hold on a little longer before you stop.',
 }

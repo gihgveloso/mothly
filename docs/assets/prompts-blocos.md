@@ -85,9 +85,9 @@ Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, al
 **bloco-move.png**, para Move my body
 
 ```
-One slim dumbbell, slightly tilted, pale peach weights and a pearl white handle.
+One dumbbell in a strict flat side view, perfectly horizontal and symmetrical, like a pictogram. On each end, two upright rounded rectangular plates standing side by side, the inner one taller than the outer one, in pale dusty peach. A short, thick, straight pearl white handle joins them in the middle. No perspective, no tilt, no rotation, no visible round faces of the weights. The dumbbell spans 80 percent of the image width.
 
-Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, filling 70 percent of the image height, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
 ```
 
 **bloco-steps.png**, para Steps

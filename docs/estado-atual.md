@@ -8,7 +8,7 @@ Leia também a spec e o plano em `docs/superpowers`. Onde divergirem, vale este 
 - Visual conferido em celular, tablet e computador. Falta a aprovação final da Giovanna na última versão.
 
 ## Falta para fechar a etapa 1
-1. `npm run test:ai` no computador da Giovanna (cinco frases no Gemini real, `gemini-3.8-flash`). O ambiente do Claude não alcança o Gemini.
+1. `npm run test:ai` no computador da Giovanna (cinco frases no Gemini real). O ambiente do Claude não alcança o Gemini. Em 27/12 as cinco falharam por sobrecarga do `gemini-3.8-flash` (503 e demora). Desde então `GEMINI_MODEL` é uma lista, `gemini-3.5-flash-lite,gemini-3.8-flash`, e o app passa para o próximo quando um falha. Falta rodar de novo.
 2. Entrar com o código recebido por e-mail, responder ao questionário e testar a frase principal, digitada e falada, com Undo.
 3. Repositório privado no GitHub e projeto na Vercel. Pedir confirmação antes de cada push ou deploy.
 4. Variáveis na Vercel: as do README, sem `SUPABASE_SECRET_KEY`.

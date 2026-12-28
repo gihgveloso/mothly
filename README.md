@@ -22,7 +22,7 @@ O microfone funciona em `localhost` ou em um endereço `https`. Pelo celular, us
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase > Project Settings > API Keys | sim |
 | `SUPABASE_SECRET_KEY` | Supabase > Project Settings > API Keys | **não**, só para os testes |
 | `GEMINI_API_KEY` | Google AI Studio > API keys | sim |
-| `GEMINI_MODEL` | `gemini-3.8-flash` | sim |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite,gemini-3.8-flash` | sim |
 | `ALLOWED_EMAILS` | e-mails que podem usar a IA, separados por vírgula | sim |
 | `VITE_GOOGLE_SIGNIN` | `true` só se o login com Google estiver ligado no Supabase | opcional |
 

@@ -1,10 +1,10 @@
 import { GoogleGenAI, ThinkingLevel } from '@google/genai'
 import { createClient } from '@supabase/supabase-js'
+import { firstAnswer } from './_models.js'
 import { buildPrompt, type Prompt } from './_prompt.js'
 import { readReply, replyJsonSchema, requestSchema } from './_schema.js'
 
 const MAX_BODY = 4 * 1024 * 1024
-const TIMEOUT = 25_000
 
 interface Services {
   /** The email of the signed-in person, or null when the token is not valid. */
@@ -59,8 +59,8 @@ async function verify(token: string): Promise<string | null> {
 
 export async function askGemini({ system, context, text, audio }: Prompt): Promise<string> {
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! })
-  const response = await ai.models.generateContent({
-    model: process.env.GEMINI_MODEL!,
+  const ask = async (model: string, abortSignal: AbortSignal) => (await ai.models.generateContent({
+    model,
     contents: [
       {
         role: 'user',
@@ -76,10 +76,10 @@ export async function askGemini({ system, context, text, audio }: Prompt): Promi
       responseMimeType: 'application/json',
       responseJsonSchema: replyJsonSchema,
       thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-      abortSignal: AbortSignal.timeout(TIMEOUT),
+      abortSignal,
     },
-  })
-  return response.text ?? ''
+  })).text ?? ''
+  return firstAnswer(process.env.GEMINI_MODEL ?? '', ask)
 }
 
 export const POST = createHandler({ verify, ask: askGemini, allowed: () => process.env.ALLOWED_EMAILS ?? '' })

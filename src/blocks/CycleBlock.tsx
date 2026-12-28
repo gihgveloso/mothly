@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { cycleDay, type Cycle } from '../core/blocks'
+import { Moon } from '../components/Moon'
+import { cycleDay, moonOf, type Cycle, type Energy } from '../core/blocks'
 import { addDays } from '../core/date'
 import { dayAndMonth } from '../core/words'
 import { readLocal, removeLocal, writeLocal } from '../data/storage'
@@ -8,12 +9,19 @@ import { Block } from './Block'
 /** Kept only on this device, one for each person who signs in here. It never goes to the database or the AI. */
 const key = () => `cycle:${readLocal<string>('last-user') ?? ''}`
 
-function phase(day: number, { length, period }: Cycle) {
-  if (day <= period) return { name: 'Period', line: 'A good day to go lighter.' }
-  if (day < length - 16) return { name: 'Rising', line: 'Energy often picks up around now.' }
-  if (day <= length - 12) return { name: 'Bright days', line: 'Many people feel at their most lively.' }
-  return { name: 'Winding down', line: 'Leave some room for rest.' }
+const PARTS = [
+  { name: 'period', tone: 'rose', line: 'A good time to go lighter and ask less of the day.' },
+  { name: 'rising', tone: 'mint', line: 'Energy often picks up around now. Nice for starting things.' },
+  { name: 'bright days', tone: 'gold', line: 'Many people feel at their most lively.' },
+  { name: 'winding down', tone: 'lilac', line: 'Finishing often feels better than starting. Leave room for rest.' },
+] as const
+
+function partOf(day: number, { length, period }: Cycle) {
+  if (day <= period) return PARTS[0]
+  if (day < length - 16) return PARTS[1]
+  return day <= length - 12 ? PARTS[2] : PARTS[3]
 }
+const ENERGY: Energy[] = ['Low', 'Okay', 'Good']
 
 export function CycleBlock({ date }: { date: string }) {
   const [cycle, setCycle] = useState<Cycle | null>(() => readLocal<Cycle>(key()))
@@ -23,7 +31,7 @@ export function CycleBlock({ date }: { date: string }) {
     writeLocal(key(), next)
   }
   const day = cycle && cycleDay(cycle.start, cycle.length, date)
-  const now = cycle && day && phase(day, cycle)
+  const now = cycle && day ? { day, moon: moonOf(day, cycle), part: partOf(day, cycle) } : null
 
   return (
     <Block
@@ -37,40 +45,41 @@ export function CycleBlock({ date }: { date: string }) {
       }
     >
       {cycle && now && !editing && (
-        <div className="moon-ring">
-          <svg viewBox="0 0 120 120" aria-hidden="true">
-            <defs>
-              {(['rose', 'lilac'] as const).map((tone) => (
-                <radialGradient key={tone} id={`cycle-${tone}`} className={tone}>
-                  <stop className="core" offset="0.1" />
-                  <stop className="body" offset="0.62" />
-                  <stop className="rim" offset="1" />
-                </radialGradient>
-              ))}
-            </defs>
-            {Array.from({ length: cycle.length }, (_, i) => {
-              const turn = (i / cycle.length) * 2 * Math.PI
-              const [x, y] = [60 + 52 * Math.sin(turn), 60 - 52 * Math.cos(turn)]
-              const tone = i < cycle.period ? 'rose' : 'lilac'
-              return i + 1 === day ? (
-                <g key={i} className={tone} data-on="true">
-                  <circle cx={x} cy={y} r="6.500" fill={`url(#cycle-${tone})`} />
-                </g>
-              ) : (
-                <circle key={i} className={`${tone} small-bead`} data-past={i + 1 < day!} cx={x} cy={y} r="2.800" />
-              )
-            })}
-          </svg>
-          <p>
-            <small>Day</small>
-            <span className="dots">{day}</span>
-          </p>
-          <div>
-            <h3>{now.name}</h3>
-            <p className="soft">{now.line}</p>
-            <p className="soft">{`Next one around ${dayAndMonth(addDays(date, cycle.length - day! + 1))}`}</p>
+        <>
+          <div className="cycle-now">
+            <div>
+              <Moon {...now.moon} />
+              <div className="cycle-days" aria-hidden="true">
+                {Array.from({ length: Math.ceil(cycle.length / 2) }, (_, i) => (
+                  <i key={i} className={partOf(i * 2 + 1, cycle).tone} data-now={Math.ceil(now.day / 2) === i + 1} />
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="moon-name">{now.moon.name}</p>
+              <p className={`cycle-day ${now.part.tone}`}>{`Day ${now.day}, ${now.part.name}`}</p>
+              <p className="soft">{now.part.line}</p>
+              <p className="soft">{`Next one around ${dayAndMonth(addDays(date, cycle.length - now.day + 1))}`}</p>
+            </div>
           </div>
-        </div>
+          <div className="row" role="group" aria-label="How are you today?">
+            <span className="soft">How are you today?</span>
+            {ENERGY.map((e) => (
+              <button
+                key={e}
+                type="button"
+                className="chip"
+                aria-pressed={cycle.energy?.[date] === e}
+                onClick={() => {
+                  const { [date]: said, ...others } = cycle.energy ?? {}
+                  save({ ...cycle, energy: said === e ? others : { ...others, [date]: e } })
+                }}
+              >
+                {e}
+              </button>
+            ))}
+          </div>
+        </>
       )}
       {cycle && !now && !editing && <p className="soft">This day is before the last start you wrote down.</p>}
       {(!cycle || editing) && (
@@ -80,7 +89,7 @@ export function CycleBlock({ date }: { date: string }) {
             e.preventDefault()
             const form = new FormData(e.currentTarget)
             const number = (name: string, low: number, high: number, or: number) => Math.min(high, Math.max(low, Math.round(Number(form.get(name))) || or))
-            save({ start: String(form.get('start')) || date, length: number('length', 15, 60, 28), period: number('period', 1, 14, 5) })
+            save({ ...cycle, start: String(form.get('start')) || date, length: number('length', 15, 60, 28), period: number('period', 1, 14, 5) })
             setEditing(false)
           }}
         >
@@ -115,11 +124,14 @@ export function CycleBlock({ date }: { date: string }) {
         </form>
       )}
       {cycle && !editing && day !== 1 && (
-        <button type="button" className="secondary small" onClick={() => save({ ...cycle, start: date })}>
-          Period started today
+        <button type="button" className="link" onClick={() => save({ ...cycle, start: date })}>
+          My period started today
         </button>
       )}
-      <small className="soft">An estimate, not medical advice or birth control. It stays on this device.</small>
+      <small className="soft">
+        {cycle && !editing && 'The moon follows your cycle, not the sky. '}
+        An estimate, not medical advice or birth control. It stays on this device.
+      </small>
     </Block>
   )
 }

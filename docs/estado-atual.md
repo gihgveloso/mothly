@@ -11,10 +11,13 @@ Leia também a spec e o plano em `docs/superpowers`. Onde divergirem, vale este 
 Pedido da Giovanna com prints do Yanny, feito antes da etapa 2. Faz parte dos blocos da spec em outras etapas.
 - Em cima: semana, tarefa mais próxima com cronômetro, Your day, Tell me your day com a Lumi como microfone e Day rings. No computador a lista rola dentro do cartão.
 - Embaixo, doze blocos em colunas: Sleep, Water, How do you feel, Meds and supplements, Move my body, Steps, My lists, Goals, Reading, Side quest, Cycle e Your stars. O botão Choose blocks mostra, esconde e ordena.
-- Dados em `supabase/migrations/002_blocks.sql` (settings, day_extras, goals, list_items). **A Giovanna precisa rodar esse SQL.** Sem ele o dia funciona e os blocos avisam.
+- Dados em `supabase/migrations/002_blocks.sql` (settings, day_extras, goals, list_items). Rodado em 27/12, e o isolamento das quatro tabelas passou no projeto real.
 - O ciclo fica só no aparelho. Meds, Move e Sleep mostram rotinas diárias marcadas para o bloco, e marcar ali marca no dia.
 - Ver outro dia da semana não abre o dia, então as rotinas só entram quando ele começa.
-- Imagens pedidas em `docs/assets/prompts-blocos.md`, para `assets-src/blocos`. Recortadas em `src/art/blocos/<bloco>.webp` (sem o prefixo `bloco-`) e `src/art/mariposa/lumi-quest.webp`, entram sozinhas. Até lá aparecem ícones de linha.
+- Botões sempre em vidro (`--glow`), nunca chapados. Ícones discretos: ela achou os primeiros 3D e chamativos demais. Cycle, Goals e My lists não têm ícone.
+- O Cycle é desenhado como fases da lua, a partir do dia do ciclo e não do céu. `src/art/blocos/lua.webp` substitui a lua provisória.
+- Signos em traço claro sobre preto: transformar a luminosidade em transparência e salvar em `src/art/signos/<sign>.webp` (nome em inglês, minúsculo).
+- Imagens pedidas em `docs/assets/prompts-blocos.md`, para `assets-src/blocos`, `assets-src/clima` e `assets-src/signos`. Recortadas em `src/art/blocos/<bloco>.webp` (sem o prefixo `bloco-`) e `src/art/mariposa/lumi-quest.webp`, entram sozinhas. Até lá aparecem ícones de linha.
 - Plan with AI tem teste em `npm run test:ai`, ainda não rodado.
 - Não entraram: Breathe, Edit e os coaches dentro dos blocos.
 

@@ -49,7 +49,7 @@ export function Feel({ mood, minimum, onPick, onMinimum }: Props) {
         <p className="soft">Tap the weather that fits.</p>
       )}
       {!minimum && (
-        <div>
+        <div className="smaller-day">
           {mood === 'stormy' && <p>Keep three small things and what can’t move. The rest can wait.</p>}
           <button type="button" className={mood === 'stormy' ? 'primary' : 'link'} onClick={onMinimum}>
             Make it a minimum day

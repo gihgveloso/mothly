@@ -1,99 +1,225 @@
-# Prompts dos blocos da tela Today
+# Prompts novos, mais discretos
 
-Salve em `assets-src/blocos`. Anexe o `clima-cloudy.png` em todos, menos no último.
+Estes substituem os anteriores.
+
+## 1. Clima, em `assets-src/clima`
+
+Pode salvar por cima dos antigos. Gere primeiro o `clima-cloudy` e anexe ele em todos os outros ícones, inclusive os dos blocos.
+
+**clima-cloudy.png**
+
+```
+One soft cloud, pearl grey at the top fading to pale dusty lilac at the bottom.
+
+Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, filling 70 percent of the image height, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+```
+
+**clima-stormy.png**
+
+```
+One soft cloud, dusty mauve grey fading to muted indigo, with one slim pale cream lightning bolt under it.
+
+Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, filling 70 percent of the image height, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+```
+
+**clima-rainy.png**
+
+```
+One soft cloud, pale blue grey fading to muted slate, with three slim pale blue raindrops under it.
+
+Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, filling 70 percent of the image height, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+```
+
+**clima-partly.png**
+
+```
+One soft pearl grey and pale lilac cloud in front of a small pale peach sun, half hidden behind its upper right side, with a few slim short rays.
+
+Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, filling 70 percent of the image height, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+```
+
+**clima-sunny.png**
+
+```
+One small round sun, pale cream fading to muted peach, with ten slim short rays.
+
+Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, filling 70 percent of the image height, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+```
+
+## 2. Blocos, em `assets-src/blocos`
+
+Só estes blocos têm imagem ao lado do nome. Cycle, Goals e My lists ficam só com o texto.
 
 **bloco-sleep.png**, para Sleep
 
 ```
-A plump crescent moon, gently tilted, with a gradient from pearl lilac to soft violet.
+One slim crescent moon, gently tilted, pale lilac fading to dusty violet.
 
-Soft 3D icon for a dark glassmorphism planner app. Same material, light and finish as the attached cloud icon. Smooth frosted glass and satin material, rounded inflated shapes, pearly highlights, gentle inner glow, soft gradient shading, light from the upper left. No face, no character, no text, no letters, no frame, no cast shadow. Single icon, perfectly centered, filling exactly 70 percent of the image height, very simple silhouette readable at 40 pixels, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, filling 70 percent of the image height, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
 ```
 
 **bloco-water.png**, para Water
 
 ```
-One plump water drop, front view, with a gradient from pearl white at the top to clear sky blue at the bottom and one soft highlight.
+One slim water drop, pearl white fading to pale muted blue.
 
-Soft 3D icon for a dark glassmorphism planner app. Same material, light and finish as the attached cloud icon. Smooth frosted glass and satin material, rounded inflated shapes, pearly highlights, gentle inner glow, soft gradient shading, light from the upper left. No face, no character, no text, no letters, no frame, no cast shadow. Single icon, perfectly centered, filling exactly 70 percent of the image height, very simple silhouette readable at 40 pixels, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, filling 70 percent of the image height, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
 ```
 
 **bloco-meds.png**, para título de Meds
 
 ```
-One chubby capsule tilted 45 degrees, half pearl white and half dusty rose, with a glossy highlight along it.
+One slim capsule tilted 45 degrees, half pearl white and half dusty rose.
 
-Soft 3D icon for a dark glassmorphism planner app. Same material, light and finish as the attached cloud icon. Smooth frosted glass and satin material, rounded inflated shapes, pearly highlights, gentle inner glow, soft gradient shading, light from the upper left. No face, no character, no text, no letters, no frame, no cast shadow. Single icon, perfectly centered, filling exactly 70 percent of the image height, very simple silhouette readable at 40 pixels, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, filling 70 percent of the image height, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
 ```
 
-**bloco-meds-par.png**, para cada remédio (eu faço as outras cores a partir deste)
+**bloco-meds-par.png**, para cada remédio, eu faço as outras cores
 
 ```
-Two chubby capsules crossed over each other like a soft X, both half pearl white and half lilac.
+Two slim capsules crossed like a soft X, each half pearl white and half pale lilac.
 
-Soft 3D icon for a dark glassmorphism planner app. Same material, light and finish as the attached cloud icon. Smooth frosted glass and satin material, rounded inflated shapes, pearly highlights, gentle inner glow, soft gradient shading, light from the upper left. No face, no character, no text, no letters, no frame, no cast shadow. Single icon, perfectly centered, filling exactly 70 percent of the image height, very simple silhouette readable at 40 pixels, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, filling 70 percent of the image height, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
 ```
 
 **bloco-move.png**, para Move my body
 
 ```
-A short chubby dumbbell, slightly tilted, with rounded peach and rose weights and a pearl white handle.
+One slim dumbbell, slightly tilted, pale peach weights and a pearl white handle.
 
-Soft 3D icon for a dark glassmorphism planner app. Same material, light and finish as the attached cloud icon. Smooth frosted glass and satin material, rounded inflated shapes, pearly highlights, gentle inner glow, soft gradient shading, light from the upper left. No face, no character, no text, no letters, no frame, no cast shadow. Single icon, perfectly centered, filling exactly 70 percent of the image height, very simple silhouette readable at 40 pixels, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, filling 70 percent of the image height, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
 ```
 
 **bloco-steps.png**, para Steps
 
 ```
-One chubby low sneaker in side view pointing right, pearl white and pale lilac, with a thick rounded rose sole. No logo.
+One simple low sneaker in side view pointing right, pearl white with a pale lilac sole. No logo.
 
-Soft 3D icon for a dark glassmorphism planner app. Same material, light and finish as the attached cloud icon. Smooth frosted glass and satin material, rounded inflated shapes, pearly highlights, gentle inner glow, soft gradient shading, light from the upper left. No face, no character, no text, no letters, no frame, no cast shadow. Single icon, perfectly centered, filling exactly 70 percent of the image height, very simple silhouette readable at 40 pixels, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, filling 70 percent of the image height, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
 ```
 
 **bloco-reading.png**, para Reading
 
 ```
-A thick open book seen slightly from above, creamy pearl pages with soft curves and a dusty rose cover. The pages are blank.
+One open book seen slightly from above, pale cream blank pages and a thin dusty rose cover.
 
-Soft 3D icon for a dark glassmorphism planner app. Same material, light and finish as the attached cloud icon. Smooth frosted glass and satin material, rounded inflated shapes, pearly highlights, gentle inner glow, soft gradient shading, light from the upper left. No face, no character, no text, no letters, no frame, no cast shadow. Single icon, perfectly centered, filling exactly 70 percent of the image height, very simple silhouette readable at 40 pixels, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, filling 70 percent of the image height, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
 ```
 
-**bloco-lists.png**, para My lists
+**lua.png**, para o Cycle. As fases eu faço no código a partir desta lua cheia.
 
 ```
-A chubby rounded notepad, slightly tilted, pearl white page with three thick soft lilac lines, and one small rounded rose check mark on the corner.
+A full moon, perfectly round, seen from the front, evenly lit over the whole surface with no dark side. Pearl white and very pale lilac and peach, with soft watercolor craters in slightly darker mauve grey, delicate and natural, low contrast.
 
-Soft 3D icon for a dark glassmorphism planner app. Same material, light and finish as the attached cloud icon. Smooth frosted glass and satin material, rounded inflated shapes, pearly highlights, gentle inner glow, soft gradient shading, light from the upper left. No face, no character, no text, no letters, no frame, no cast shadow. Single icon, perfectly centered, filling exactly 70 percent of the image height, very simple silhouette readable at 40 pixels, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+Dreamy, realistic but gentle. No face, no stars, no clouds, no halo, no glow, no text. The disc is perfectly centered and fills exactly 90 percent of the image height, with a clean sharp edge, on a perfectly flat solid green #00FF00 background. No green on the moon. Square image.
 ```
 
-**bloco-goals.png**, para Goals
+## 3. Signos, em `assets-src/signos`
+
+O fundo aqui é preto, não verde. Gere o primeiro e anexe ele nos outros, para o traço sair igual.
+
+**aries.png**
 
 ```
-A chubby rounded mountain with a gradient from violet at the base to pearl at the top, and one small rounded rose flag on its peak.
+The head of a ram in profile, with one large horn curling into an elegant spiral.
 
-Soft 3D icon for a dark glassmorphism planner app. Same material, light and finish as the attached cloud icon. Smooth frosted glass and satin material, rounded inflated shapes, pearly highlights, gentle inner glow, soft gradient shading, light from the upper left. No face, no character, no text, no letters, no frame, no cast shadow. Single icon, perfectly centered, filling exactly 70 percent of the image height, very simple silhouette readable at 40 pixels, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+Delicate celestial line illustration, like a fine engraving on a luxury tarot card. Thin elegant pearl white lines with a few touches of pale gold, two or three tiny stars and a faint constellation line woven into the drawing. Airy, refined, graceful, with plenty of empty space and very little detail, so it still reads clearly at 90 pixels. Slightly thicker lines on the main silhouette, thinner lines inside. Only light lines on a perfectly flat pure black #000000 background. No filled areas, no shading, no gradient, no frame, no circle, no border, no text, no letters, no zodiac symbol. Perfectly centered, fitting inside the middle 80 percent of the image. Square image.
 ```
 
-**bloco-cycle.png**, para Cycle
+**taurus.png**
 
 ```
-A flower with five plump rounded petals seen from the front, petals with a gradient from dusty rose to lilac, and a small pearl crescent moon in its center.
+The head of a bull seen from the front, calm eyes closed, with long curved horns that open upward like a crescent moon.
 
-Soft 3D icon for a dark glassmorphism planner app. Same material, light and finish as the attached cloud icon. Smooth frosted glass and satin material, rounded inflated shapes, pearly highlights, gentle inner glow, soft gradient shading, light from the upper left. No face, no character, no text, no letters, no frame, no cast shadow. Single icon, perfectly centered, filling exactly 70 percent of the image height, very simple silhouette readable at 40 pixels, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+Delicate celestial line illustration, like a fine engraving on a luxury tarot card. Thin elegant pearl white lines with a few touches of pale gold, two or three tiny stars and a faint constellation line woven into the drawing. Airy, refined, graceful, with plenty of empty space and very little detail, so it still reads clearly at 90 pixels. Slightly thicker lines on the main silhouette, thinner lines inside. Only light lines on a perfectly flat pure black #000000 background. No filled areas, no shading, no gradient, no frame, no circle, no border, no text, no letters, no zodiac symbol. Perfectly centered, fitting inside the middle 80 percent of the image. Square image.
 ```
 
-**bloco-stars.png**, para Your stars (eu ponho o símbolo do signo por cima)
+**gemini.png**
 
 ```
-A smooth crystal ball with swirling iridescent lilac, rose and pale peach light inside, a thin pearly rim and two tiny four pointed sparkles beside it. The center of the ball is calm and empty.
+Two twin women in profile facing each other, foreheads almost touching, their long flowing hair joining into one shape between them.
 
-Soft 3D icon for a dark glassmorphism planner app. Same material, light and finish as the attached cloud icon. Smooth frosted glass and satin material, rounded inflated shapes, pearly highlights, gentle inner glow, soft gradient shading, light from the upper left. No face, no character, no text, no letters, no frame, no cast shadow. Single icon, perfectly centered, filling exactly 70 percent of the image height, very simple silhouette readable at 40 pixels, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+Delicate celestial line illustration, like a fine engraving on a luxury tarot card. Thin elegant pearl white lines with a few touches of pale gold, two or three tiny stars and a faint constellation line woven into the drawing. Airy, refined, graceful, with plenty of empty space and very little detail, so it still reads clearly at 90 pixels. Slightly thicker lines on the main silhouette, thinner lines inside. Only light lines on a perfectly flat pure black #000000 background. No filled areas, no shading, no gradient, no frame, no circle, no border, no text, no letters, no zodiac symbol. Perfectly centered, fitting inside the middle 80 percent of the image. Square image.
 ```
 
-**lumi-quest.png**, para Side quest. Anexe o `mascote.png` da mariposa.
+**cancer.png**
 
 ```
-The exact same moth character as in the attached reference image, with the same proportions, plum body, cream fluffy collar, two feathery lilac antennae and crescent moon wings. She stands facing the viewer, holding a small unfolded pearl paper map with both hands and looking curious, with one small golden sparkle above her head. The map has only a soft dotted line, no text.
+A graceful crab seen from above, with its two claws raised around a small crescent moon.
+
+Delicate celestial line illustration, like a fine engraving on a luxury tarot card. Thin elegant pearl white lines with a few touches of pale gold, two or three tiny stars and a faint constellation line woven into the drawing. Airy, refined, graceful, with plenty of empty space and very little detail, so it still reads clearly at 90 pixels. Slightly thicker lines on the main silhouette, thinner lines inside. Only light lines on a perfectly flat pure black #000000 background. No filled areas, no shading, no gradient, no frame, no circle, no border, no text, no letters, no zodiac symbol. Perfectly centered, fitting inside the middle 80 percent of the image. Square image.
+```
+
+**leo.png**
+
+```
+The face of a lioness seen from the front, serene, with a mane made of long flowing rays like the sun.
+
+Delicate celestial line illustration, like a fine engraving on a luxury tarot card. Thin elegant pearl white lines with a few touches of pale gold, two or three tiny stars and a faint constellation line woven into the drawing. Airy, refined, graceful, with plenty of empty space and very little detail, so it still reads clearly at 90 pixels. Slightly thicker lines on the main silhouette, thinner lines inside. Only light lines on a perfectly flat pure black #000000 background. No filled areas, no shading, no gradient, no frame, no circle, no border, no text, no letters, no zodiac symbol. Perfectly centered, fitting inside the middle 80 percent of the image. Square image.
+```
+
+**virgo.png**
+
+```
+A young woman in profile with eyes closed, holding a slender ear of wheat, with small flowers in her hair.
+
+Delicate celestial line illustration, like a fine engraving on a luxury tarot card. Thin elegant pearl white lines with a few touches of pale gold, two or three tiny stars and a faint constellation line woven into the drawing. Airy, refined, graceful, with plenty of empty space and very little detail, so it still reads clearly at 90 pixels. Slightly thicker lines on the main silhouette, thinner lines inside. Only light lines on a perfectly flat pure black #000000 background. No filled areas, no shading, no gradient, no frame, no circle, no border, no text, no letters, no zodiac symbol. Perfectly centered, fitting inside the middle 80 percent of the image. Square image.
+```
+
+**libra.png**
+
+```
+A pair of fine balanced scales hanging from a thin crescent moon, with a tiny star resting on each plate.
+
+Delicate celestial line illustration, like a fine engraving on a luxury tarot card. Thin elegant pearl white lines with a few touches of pale gold, two or three tiny stars and a faint constellation line woven into the drawing. Airy, refined, graceful, with plenty of empty space and very little detail, so it still reads clearly at 90 pixels. Slightly thicker lines on the main silhouette, thinner lines inside. Only light lines on a perfectly flat pure black #000000 background. No filled areas, no shading, no gradient, no frame, no circle, no border, no text, no letters, no zodiac symbol. Perfectly centered, fitting inside the middle 80 percent of the image. Square image.
+```
+
+**scorpio.png**
+
+```
+A scorpion seen from above, with its long tail rising in an elegant curve that ends in a small star.
+
+Delicate celestial line illustration, like a fine engraving on a luxury tarot card. Thin elegant pearl white lines with a few touches of pale gold, two or three tiny stars and a faint constellation line woven into the drawing. Airy, refined, graceful, with plenty of empty space and very little detail, so it still reads clearly at 90 pixels. Slightly thicker lines on the main silhouette, thinner lines inside. Only light lines on a perfectly flat pure black #000000 background. No filled areas, no shading, no gradient, no frame, no circle, no border, no text, no letters, no zodiac symbol. Perfectly centered, fitting inside the middle 80 percent of the image. Square image.
+```
+
+**sagittarius.png**
+
+```
+A slender drawn bow with an arrow pointing to the upper right, the tip of the arrow becoming a star.
+
+Delicate celestial line illustration, like a fine engraving on a luxury tarot card. Thin elegant pearl white lines with a few touches of pale gold, two or three tiny stars and a faint constellation line woven into the drawing. Airy, refined, graceful, with plenty of empty space and very little detail, so it still reads clearly at 90 pixels. Slightly thicker lines on the main silhouette, thinner lines inside. Only light lines on a perfectly flat pure black #000000 background. No filled areas, no shading, no gradient, no frame, no circle, no border, no text, no letters, no zodiac symbol. Perfectly centered, fitting inside the middle 80 percent of the image. Square image.
+```
+
+**capricorn.png**
+
+```
+A sea goat, the front half a mountain goat with long curved horns, the back half a graceful curling fish tail.
+
+Delicate celestial line illustration, like a fine engraving on a luxury tarot card. Thin elegant pearl white lines with a few touches of pale gold, two or three tiny stars and a faint constellation line woven into the drawing. Airy, refined, graceful, with plenty of empty space and very little detail, so it still reads clearly at 90 pixels. Slightly thicker lines on the main silhouette, thinner lines inside. Only light lines on a perfectly flat pure black #000000 background. No filled areas, no shading, no gradient, no frame, no circle, no border, no text, no letters, no zodiac symbol. Perfectly centered, fitting inside the middle 80 percent of the image. Square image.
+```
+
+**aquarius.png**
+
+```
+A slender tilted urn pouring a flowing ribbon of water that turns into tiny stars.
+
+Delicate celestial line illustration, like a fine engraving on a luxury tarot card. Thin elegant pearl white lines with a few touches of pale gold, two or three tiny stars and a faint constellation line woven into the drawing. Airy, refined, graceful, with plenty of empty space and very little detail, so it still reads clearly at 90 pixels. Slightly thicker lines on the main silhouette, thinner lines inside. Only light lines on a perfectly flat pure black #000000 background. No filled areas, no shading, no gradient, no frame, no circle, no border, no text, no letters, no zodiac symbol. Perfectly centered, fitting inside the middle 80 percent of the image. Square image.
+```
+
+**pisces.png**
+
+```
+Two koi fish swimming in a circle, one following the other, with long flowing fins.
+
+Delicate celestial line illustration, like a fine engraving on a luxury tarot card. Thin elegant pearl white lines with a few touches of pale gold, two or three tiny stars and a faint constellation line woven into the drawing. Airy, refined, graceful, with plenty of empty space and very little detail, so it still reads clearly at 90 pixels. Slightly thicker lines on the main silhouette, thinner lines inside. Only light lines on a perfectly flat pure black #000000 background. No filled areas, no shading, no gradient, no frame, no circle, no border, no text, no letters, no zodiac symbol. Perfectly centered, fitting inside the middle 80 percent of the image. Square image.
+```
+
+## 4. Lumi, em `assets-src/blocos`
+
+**lumi-quest.png**, para o Side quest. Anexe o `mascote.png` da mariposa.
+
+```
+The exact same moth character as in the attached reference image, with the same proportions, plum body, cream fluffy collar, two feathery lilac antennae and crescent moon wings. She stands facing the viewer, holding a small unfolded pearl paper map with both hands and looking curious. The map has only a soft dotted line, no text.
 
 Soft 3D render, felt and satin texture, warm gentle light from the upper left, full body, perfectly centered, filling 85 percent of the image height, no floor, no cast shadow, on a perfectly flat solid green #00FF00 background. No green on the character. Square image.
 ```

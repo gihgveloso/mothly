@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { DEFAULTS, arrange, cycleDay, level, pick, readSettings, sleptBetween, weekOf } from './blocks'
+import { DEFAULTS, arrange, cycleDay, level, moonOf, pick, readSettings, sleptBetween, weekOf } from './blocks'
 
 test('the week goes from Monday to Sunday, across a month', () => {
   expect(weekOf('2026-12-27')).toEqual(['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'])
@@ -45,4 +45,16 @@ test('the same day always picks the same thing', () => {
   expect(pick('2026-12-27', 30)).toBe(pick('2026-12-27', 30))
   const seen = new Set(Array.from({ length: 28 }, (_, i) => pick(`2027-01-${String(i + 1).padStart(2, '0')}`, 30)))
   expect(seen.size).toBeGreaterThan(12)
+})
+
+test('the moon is new during the period, full in the middle, and wanes to the end', () => {
+  const cycle = { start: '2026-12-01', length: 28, period: 5 }
+  expect(moonOf(1, cycle)).toMatchObject({ name: 'New moon', lit: 0 })
+  expect(moonOf(5, cycle).name).toBe('New moon')
+  expect(moonOf(9, cycle)).toMatchObject({ name: 'Waxing moon', waxing: true })
+  expect(moonOf(15, cycle)).toMatchObject({ name: 'Full moon', lit: 1 })
+  const waning = moonOf(20, cycle)
+  expect(waning).toMatchObject({ name: 'Waning moon', waxing: false })
+  expect(waning.lit).toBeGreaterThan(0.5)
+  expect(moonOf(28, cycle).lit).toBeLessThan(0.1)
 })

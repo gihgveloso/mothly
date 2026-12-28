@@ -101,10 +101,13 @@ export function level(days: number[], goal: number): string | null {
 
 export const sleptBetween = (bed: string, up: string) => (toMinutes(up) - toMinutes(bed) + 1440) % 1440
 
+export type Energy = 'Low' | 'Okay' | 'Good'
 export interface Cycle {
   start: string
   length: number
   period: number
+  /** How the person said they felt, by date. */
+  energy?: Record<string, Energy>
 }
 
 /** Day of the cycle, from 1, or null before it began. */
@@ -118,6 +121,21 @@ export function pick(seed: string, from: number): number {
   let n = 7
   for (const letter of seed) n = (n * 31 + letter.charCodeAt(0)) >>> 0
   return ((n ^ (n >>> 13)) >>> 0) % from
+}
+
+export interface MoonPhase {
+  name: 'New moon' | 'Waxing moon' | 'Full moon' | 'Waning moon'
+  /** How much of it is lit, from 0 to 1. */
+  lit: number
+  waxing: boolean
+}
+
+/** The cycle drawn as a moon: new when it starts, full halfway. It follows the person, not the sky. */
+export function moonOf(day: number, { length, period }: Cycle): MoonPhase {
+  const turn = (day - 1) / length
+  const lit = Math.round(((1 - Math.cos(turn * 2 * Math.PI)) / 2) * 100) / 100
+  const name = day <= period ? 'New moon' : lit >= 0.93 ? 'Full moon' : turn < 0.5 ? 'Waxing moon' : 'Waning moon'
+  return { name, lit, waxing: turn < 0.5 }
 }
 
 export const QUESTS = [

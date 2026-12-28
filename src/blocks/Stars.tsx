@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BLOCK_ART } from '../art'
+import { SIGN_ART } from '../art'
 import { Icon } from '../components/Icon'
 import { SIGNS, STARS, glyph, pick, type Sign } from '../core/blocks'
 import { Block } from './Block'
@@ -34,8 +34,8 @@ export function Stars({ date, sign, onSign }: { date: string; sign: Sign | null;
     <Block
       id="stars"
       side={
-        <span className="crystal" style={BLOCK_ART('stars') ? { backgroundImage: `url(${BLOCK_ART('stars')})` } : undefined} aria-hidden="true">
-          {glyph(sign)}
+        <span className="crystal" aria-hidden="true">
+          {SIGN_ART(sign) ? <i style={{ maskImage: `url(${SIGN_ART(sign)})`, WebkitMaskImage: `url(${SIGN_ART(sign)})` }} /> : glyph(sign)}
         </span>
       }
     >

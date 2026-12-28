@@ -9,6 +9,9 @@ export function BlockIcon({ id }: { id: BlockId }) {
   return picture ? <img className="block-icon" src={picture} alt="" /> : <span className="block-icon"><Icon name={id as IconName} /></span>
 }
 
+/** These speak for themselves: the name is enough. */
+const PLAIN: BlockId[] = ['cycle', 'goals', 'lists']
+
 interface Props {
   id: BlockId
   /** What the block is called on screen, when it isn't its usual name. */
@@ -21,7 +24,7 @@ export function Block({ id, label = BLOCKS[id], side, children }: Props) {
   return (
     <section className={`card block block-${id}`} id={`block-${id}`} aria-label={label}>
       <header>
-        <BlockIcon id={id} />
+        {!PLAIN.includes(id) && <BlockIcon id={id} />}
         <h2>{label}</h2>
         {side && <div className="block-side">{side}</div>}
       </header>

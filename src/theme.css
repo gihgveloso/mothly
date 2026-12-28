@@ -2,6 +2,7 @@
 :root, [data-theme='plum'] {
   --bg: #151117;
   --top: #695661;
+  --browser: #3a2f3c;
   --base: #563d6e;
   --lamp-1: rgb(226 214 226 / 0.55);
   --lamp-2: rgb(236 140 172 / 0.55);
@@ -36,6 +37,7 @@
 [data-theme='light'] {
   --bg: #e9e4f0;
   --top: #f6e9f1;
+  --browser: #f1e6f1;
   --base: #e6d7ec;
   --lamp-1: rgb(255 255 255 / 0.95);
   --lamp-2: rgb(255 176 200 / 0.60);
@@ -65,6 +67,7 @@
 [data-theme='blue'] {
   --bg: #13122a;
   --top: #594c6f;
+  --browser: #342e50;
   --base: #4a3f84;
   --lamp-1: rgb(206 200 255 / 0.50);
   --lamp-2: rgb(232 142 196 / 0.46);
@@ -734,6 +737,21 @@ li[data-done='true'] .bead::after { opacity: 0.45; box-shadow: none; }
   .rail { width: 236px; }
   .top { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
   .rings-body { grid-template-columns: minmax(0, 218px) minmax(0, 250px); justify-content: center; gap: 44px; }
+}
+
+/* In a tab the browser paints its two bars with one flat colour. The lamps fade into it, so no edge shows. */
+@media (display-mode: browser) and (max-width: 959px) {
+  html:not(:has(.welcome)) { background: var(--browser); }
+  .shell:not(.welcome)::before {
+    background:
+      linear-gradient(var(--browser), transparent 150px),
+      linear-gradient(to top, var(--browser), transparent 170px),
+      radial-gradient(52vmax 34vmax at 38% -8%, var(--lamp-1), transparent 72%),
+      radial-gradient(38vmax 40vmax at 92% 6%, var(--lamp-2), transparent 70%),
+      radial-gradient(60vmax 46vmax at -8% 104%, var(--lamp-3), transparent 72%),
+      radial-gradient(44vmax 38vmax at 62% 58%, color-mix(in srgb, var(--lamp-2) 38%, transparent), transparent 74%),
+      var(--bg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

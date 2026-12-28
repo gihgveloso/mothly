@@ -16,3 +16,10 @@ test('what passes behind the clock of the phone is blurred, without a band of an
   expect(rule('.shell::after')).toMatch(/-webkit-backdrop-filter: blur/)
   expect(rule('.shell::after')).not.toMatch(/background/)
 })
+
+test('the bars of the browser have the colour the page fades into, in every theme', () => {
+  const bars = [...css.matchAll(/--browser: (#[0-9a-f]{6})/g)].map(([, colour]) => colour)
+  const code = readFileSync('src/theme.ts', 'utf8')
+  expect(bars).toHaveLength(3)
+  for (const colour of bars) expect(code).toContain(colour)
+})

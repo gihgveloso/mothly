@@ -4,9 +4,11 @@ import { Icon, type IconName } from '../components/Icon'
 import { BLOCKS, type BlockId } from '../core/blocks'
 import type { Task } from '../core/types'
 
-export function BlockIcon({ id }: { id: BlockId }) {
+const LINE = { rings: 'Rings' } as Record<string, IconName>
+
+export function BlockIcon({ id }: { id: BlockId | 'rings' }) {
   const picture = id === 'feel' ? WEATHER('partly') : BLOCK_ART(id)
-  return picture ? <img className="block-icon" src={picture} alt="" /> : <span className="block-icon"><Icon name={id as IconName} /></span>
+  return picture ? <img className="block-icon" src={picture} alt="" /> : <span className="block-icon"><Icon name={LINE[id] ?? (id as IconName)} /></span>
 }
 
 /** These speak for themselves: the name is enough. */

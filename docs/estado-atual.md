@@ -21,7 +21,9 @@ Pedido da Giovanna com prints do Yanny, feito antes da etapa 2. Faz parte dos bl
 - O signo aparece solto, sem círculo em volta, que ela achou estranho.
 - Signos em traço claro sobre preto: transformar a luminosidade em transparência e salvar em `src/art/signos/<sign>.webp` (nome em inglês, minúsculo).
 - Imagens: prompts em `docs/assets/prompts-blocos.md`, originais em `assets-src/{clima,blocos,signos}`. `python3 scripts/cortar-imagens.py assets-src src/art` recorta tudo, e as novas entram sozinhas no app.
-- Prontas em 27/12: sleep, water, meds, meds-par, move, steps, reading, lua, aries e taurus. **Faltam** os cinco climas no estilo discreto (os de hoje são os antigos), `bloco-stars`, `bloco-quest`, `lumi-quest` e dez signos, de gemini a pisces. O limite de geração dela acabou.
+- Imagens em 28/12: todas recortadas em `src/art`, com os doze signos, os ícones de todos os blocos e a Lumi em três poses novas (`lumi-quest`, `minimum` e `sem-conexao`). **Falta só o clima** no estilo discreto: os cinco `clima-*` em `assets-src/clima` ainda são os antigos. `assets-src/mariposa/folha-cozy.png` tem quatro poses aconchegantes; a dos livros pode servir à estante (Task 8), depois de gerada sozinha.
+- Ela quer a Lumi em poses bem diferentes em cada situação, porque antes pareciam a mesma imagem.
+- No menu Choose blocks todos os blocos têm imagem, padronizados. Na Today, Cycle, Goals e My lists continuam sem.
 - Plan with AI: o modelo às vezes esquece uma tarefa, então `src/core/plan.ts` confere o plano, corrige choques e completa o que faltou. Funciona também sem a IA.
 - Não entraram: Breathe, Edit e os coaches dentro dos blocos.
 
@@ -62,7 +64,8 @@ Entrega B publicada em 28/12, com `004_calendar.sql`, e conferida por ela no iPh
 - Também pedido dela: "Every day" virou "Routines", e cada rotina ou tarefa escolhe seus dias (todos, dias de semana, fim de semana ou um a um). Frases que repetem também funcionam.
 - Chips embaixo do Day rings com as cores do tema e espaço para o brilho, aprovados por ela. Tocar num chip leva o bloco ao meio da tela.
 - Pedido dela, publicado em 28/12: arrastar tarefas na My week para outro dia e horário, de 15 em 15 minutos, com Undo. No celular é preciso segurar antes de arrastar, a lista muda só o dia e a visão nova **Hours** (três dias) muda também o horário. O que se repete move só aquela vez, e aniversário não se arrasta. Lógica em `src/components/useDrag.ts`, sem SQL novo.
-- Pedido dela, na pasta em 28/12 e sem commit: sem faixa escura no topo do iPhone (atrás do relógio só há desfoque, sem cor própria, e `--top` e `--base` continuam o degradê em volta da página), e todas as folhas (`Sheet`) com título e X fixos, só o conteúdo rola. `TaskSheet` agora usa `Sheet`.
+- Na aba do navegador, as duas barras têm uma cor só (`--browser`, igual à de `src/theme.ts`), e o degradê termina nela. No app instalado o degradê vai até a borda, aprovado por ela.
+- Pedido dela, publicado em 28/12: sem faixa escura no topo do iPhone (atrás do relógio só há desfoque, sem cor própria, e `--top` e `--base` continuam o degradê em volta da página), e todas as folhas (`Sheet`) com título e X fixos, só o conteúdo rola. `TaskSheet` agora usa `Sheet`.
 
 Os prints do Yanny chegaram em 28/12, e o que importa de My week e Notes está descrito no plano.
 

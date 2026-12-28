@@ -48,7 +48,7 @@ Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, al
 
 ## 2. Blocos, em `assets-src/blocos`
 
-Só estes blocos têm imagem ao lado do nome. Cycle, Goals e My lists ficam só com o texto.
+No menu Choose blocks todos têm imagem. Na tela Today, Cycle, Goals e My lists ficam só com o texto.
 
 **bloco-sleep.png**, para Sleep
 
@@ -118,6 +118,38 @@ Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, al
 
 ```
 One round compass in a strict flat front view, a thin pearl white rim, a pale dusty lilac face with nothing written on it, and one slim diamond shaped needle pointing to the upper right, half dusty rose and half pearl white. No letters, no numbers, no tick marks.
+
+Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, filling 70 percent of the image height, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+```
+
+**bloco-rings.png**, para Day rings, só no menu
+
+```
+Three concentric rings in a strict flat front view, evenly spaced, each a slim rounded band with a small opening at a different place, like three progress rings almost complete. The outer ring is pale lilac, the middle one dusty rose, the inner one pale champagne cream. The center and the gaps between the rings show the green background.
+
+Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, filling 70 percent of the image height, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+```
+
+**bloco-cycle.png**, para Cycle, só no menu
+
+```
+One small open blossom in a strict flat front view, with five wide rounded petals in pale dusty rose fading to pale lilac at the tips, and a small round champagne cream center. No stem, no leaves.
+
+Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, filling 70 percent of the image height, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+```
+
+**bloco-lists.png**, para My lists, só no menu
+
+```
+One small upright sheet of paper with rounded corners, pearl white, seen in a strict flat front view. On it, three thick short horizontal bars in pale lilac, each with one small dusty rose dot to its left. The bars are plain shapes, not writing.
+
+Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, filling 70 percent of the image height, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+```
+
+**bloco-goals.png**, para Goals, só no menu
+
+```
+Two smooth simple mountain peaks side by side, the taller one in pale lilac with a pearl white tip, the lower one in front in dusty violet, and one small dusty rose flag on a slim pearl white pole at the top of the taller peak. Wide rounded base.
 
 Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, filling 70 percent of the image height, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
 ```
@@ -232,10 +264,38 @@ Delicate celestial line illustration, like a fine engraving on a luxury tarot ca
 
 ## 4. Lumi, em `assets-src/blocos`
 
-**lumi-quest.png**, para o Side quest. Anexe o `mascote.png` da mariposa.
+**lumi-quest.png**, para o Side quest. Anexe o `mascote.png` da mariposa. A primeira versão, com mapa, foi recusada.
 
 ```
-The exact same moth character as in the attached reference image, with the same proportions, plum body, cream fluffy collar, two feathery lilac antennae and crescent moon wings. She stands facing the viewer, holding a small unfolded pearl paper map with both hands and looking curious. The map has only a soft dotted line, no text.
+The attached image is only a reference for who the character is: plum felt body, cream fluffy collar, two feathery lilac antennae, dark round eyes, plum wings with a pink crescent moon on each. Keep her design and proportions, but do not copy her pose, her angle or the object she holds.
 
-Soft 3D render, felt and satin texture, warm gentle light from the upper left, full body, perfectly centered, filling 85 percent of the image height, no floor, no cast shadow, on a perfectly flat solid green #00FF00 background. No green on the character. Square image.
+New pose: seen straight from the front, face and body turned to the viewer, symmetrical wings fully open and spread wide to both sides so both crescent moons are visible. She is caught in a happy little hop, one foot on tiptoe and the other lifted to the side, her left arm raised high in a cheerful wave, her right hand holding a tiny pearl white compass against her side. Bright curious eyes, like someone inviting a friend on a small adventure. Empty raised hand, no map, no egg, no glowing object.
+
+Soft 3D render, felt and satin texture, warm gentle light from the upper left, the whole body visible from the tips of the antennae to the feet, nothing cropped, perfectly centered, filling 85 percent of the image, no floor, no cast shadow, on a perfectly flat solid green #00FF00 background. No green on the character. Square image.
+```
+
+## 5. Lumi em outras poses, em `assets-src/mariposa`
+
+Substituem as atuais, que se pareciam demais. Anexe o `mascote.png`, menos onde diz outra coisa.
+
+**minimum.png**, para o dia mais leve. Escolhida em 28/12 de uma folha com quatro poses. Anexe a folha em vez do mascote.
+
+```
+Recreate only the character from the top right of the attached image, alone, as a single large detailed illustration. Same character, same pose and same mood: a plum felt moth with a cream fluffy collar, two feathery lilac antennae and plum wings with a pink crescent moon, sitting in a gentle three quarter view with her legs stretched forward, hugging a small terracotta pot with one little white daisy, her cheek leaning softly toward the flower, eyes closed, tiny content smile.
+
+Keep the pot small and round, a little smaller than her tummy, held close with both arms. The daisy has a warm yellow center and two tiny leaves in very muted greyish sage, almost grey, never bright green. Both antennae are complete and gently curved. Her wing rests relaxed behind her with the crescent moon clearly visible. Cozy, tender and unhurried, like a slow Sunday morning.
+
+Only one character in the image. No other poses, no blanket, no mug, no books, no scarf, no glowing object, no egg, no text, no frame.
+
+Soft 3D render, felt and satin texture, fine wool detail on the collar, warm gentle light from the upper left, the whole body visible from the tips of the antennae to the feet, nothing cropped, perfectly centered, filling 85 percent of the image, clear compact silhouette that still reads at 64 pixels, solid clean edges, no floor, no cast shadow, on a perfectly flat solid green #00FF00 background. No green light or green reflections on the character. Square image.
+```
+
+**sem-conexao.png**, para quando não há internet
+
+```
+The attached image is only a reference for who the character is: plum felt body, cream fluffy collar, two feathery lilac antennae, dark round eyes, plum wings with a pink crescent moon on each. Keep her design and proportions, but do not copy her pose, her angle or the object she holds.
+
+New pose: full side profile, facing left, sitting with her legs stretched out in front of her. She holds a small pearl white tin can telephone to the side of her head with one hand, listening. Its thin dusty rose string hangs down loose in a soft curl and ends in the air, connected to nothing. Her folded wing falls behind her back with one crescent moon visible, and her antennae lean forward, curious. Calm and patient, never sad or worried. No glowing object, no egg, no stones, no text.
+
+Soft 3D render, felt and satin texture, warm gentle light from the upper left, the whole body visible from the tips of the antennae to the feet, nothing cropped, perfectly centered, filling 85 percent of the image, clear compact silhouette that still reads at 64 pixels, no floor, no cast shadow, on a perfectly flat solid green #00FF00 background. No green on the character. Square image.
 ```

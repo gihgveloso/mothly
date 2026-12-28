@@ -34,7 +34,7 @@ export function CustomizeSheet({ settings, onChange, onClose }: { settings: Sett
         {!ordering && (
           <li>
             <label>
-              <span className="block-icon"><Icon name="Rings" /></span>
+              <BlockIcon id="rings" />
               Day rings
               <input type="checkbox" role="switch" checked={rings} onChange={() => onChange({ rings: !rings })} />
             </label>

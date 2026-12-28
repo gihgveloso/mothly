@@ -1,4 +1,5 @@
 import { DEFAULTS, readSettings, type Settings } from '../core/blocks'
+import type { Mood } from '../core/types'
 import { DataError, toDataError } from './errors'
 import { supabase } from './supabase'
 
@@ -30,6 +31,7 @@ export interface DayGlance {
   date: string
   water: number
   sleep: number | null
+  mood: Mood | null
   tasks: number
   open: number
 }
@@ -45,18 +47,18 @@ async function ask<T>(request: PromiseLike<Reply>): Promise<T> {
 /** A few numbers for each day that has something in it. */
 export async function loadGlances(from: string, to: string): Promise<DayGlance[]> {
   const [logs, tasks] = await Promise.all([
-    ask<{ date: string; water_glasses: number; sleep_min: number | null }[]>(
-      supabase.from('day_logs').select('date, water_glasses, sleep_min').gte('date', from).lte('date', to),
+    ask<{ date: string; water_glasses: number; sleep_min: number | null; mood: Mood | null }[]>(
+      supabase.from('day_logs').select('date, water_glasses, sleep_min, mood').gte('date', from).lte('date', to),
     ),
     ask<{ date: string; done: boolean }[]>(supabase.from('tasks').select('date, done').gte('date', from).lte('date', to)),
   ])
   const days = new Map<string, DayGlance>()
   const at = (date: string) => {
-    const day = days.get(date) ?? { date, water: 0, sleep: null, tasks: 0, open: 0 }
+    const day = days.get(date) ?? { date, water: 0, sleep: null, mood: null, tasks: 0, open: 0 }
     days.set(date, day)
     return day
   }
-  for (const l of logs) Object.assign(at(l.date), { water: l.water_glasses, sleep: l.sleep_min })
+  for (const l of logs) Object.assign(at(l.date), { water: l.water_glasses, sleep: l.sleep_min, mood: l.mood })
   for (const t of tasks) {
     at(t.date).tasks++
     if (!t.done) at(t.date).open++

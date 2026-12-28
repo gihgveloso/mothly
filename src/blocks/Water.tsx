@@ -5,6 +5,7 @@ import { Stepper } from '../components/Stepper'
 import { useWater } from '../components/useWater'
 import { level } from '../core/blocks'
 import { Badge, Block } from './Block'
+import { Bars } from './LastDays'
 
 const GLASS_L = 0.25
 const litres = (glasses: number) => String(Math.round(glasses * GLASS_L * 100) / 100)
@@ -12,8 +13,8 @@ const litres = (glasses: number) => String(Math.round(glasses * GLASS_L * 100) /
 interface Props {
   glasses: number
   goal: number
-  /** Glasses on the last days that had any. */
-  days: number[]
+  /** The last seven days, this one at the end. */
+  days: { date: string; amount: number }[]
   onAdd(glasses: number): void
   onGoal(goal: number): void
 }
@@ -23,7 +24,7 @@ export function Water({ glasses, goal, days, onAdd, onGoal }: Props) {
   /** What was added from here, so Undo takes back the same amount. */
   const [added, setAdded] = useState<number[]>([])
   const [open, setOpen] = useState<'goal' | 'help' | null>(null)
-  const [badge, left] = [level(days, goal), goal - glasses]
+  const [badge, left] = [level(days.map((d) => d.amount).filter((n) => n > 0), goal), goal - glasses]
 
   function add(n: number) {
     setAdded([...added, n])
@@ -74,6 +75,7 @@ export function Water({ glasses, goal, days, onAdd, onGoal }: Props) {
       </div>
       {open === 'goal' && <Stepper value={goal} min={1} max={30} noun="glass" onChange={onGoal} />}
       {open === 'help' && <p className="notice">A glass here is 250 ml and a bottle is 500 ml. Pick the goal that suits you, it’s yours to change.</p>}
+      <Bars label="Water in the last seven days" unit="glass" many="glasses" goal={goal} days={days} />
       <div className="row pour">
         <button type="button" className="chip" aria-label="One more glass" onClick={() => add(1)}>
           <Icon name="Plus" /> glass

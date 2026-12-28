@@ -55,6 +55,6 @@ test('a glance at the week, and looking at another day does not start it', async
   const today = await loadDay(DAY)
   await saveChanges([{ table: 'day_logs', before: today.log, after: { ...today.log, waterGlasses: 3 } }])
   expect(await loadDay(NEXT, false)).toEqual({ date: NEXT, tasks: [], log: { date: NEXT, waterGlasses: 0, sleepMin: null, mood: null, minimum: false } })
-  expect(await blocks.loadGlances(DAY, NEXT)).toEqual([{ date: DAY, water: 3, sleep: null, tasks: 1, open: 1 }])
+  expect(await blocks.loadGlances(DAY, NEXT)).toEqual([{ date: DAY, water: 3, sleep: null, mood: null, tasks: 1, open: 1 }])
   expect((await loadDay(NEXT)).tasks).toHaveLength(1)
 })

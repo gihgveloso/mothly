@@ -79,6 +79,7 @@ export function Steps({ steps, goal, onChange, onGoal }: Props) {
           </p>
         </div>
         <div className="stack">
+          <p>{shown < goal ? <><b>{words(goal - shown)}</b> to go</> : 'You got there today'}</p>
           <button type="button" className="chip" disabled={steps >= MOST} onClick={() => onChange(steps + 1000)}>
             <Icon name="Plus" /> 1,000
           </button>

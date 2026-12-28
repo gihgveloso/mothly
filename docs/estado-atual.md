@@ -15,6 +15,8 @@ Pedido da Giovanna com prints do Yanny, feito antes da etapa 2. Faz parte dos bl
 - O ciclo fica só no aparelho. Meds, Move e Sleep mostram rotinas diárias marcadas para o bloco, e marcar ali marca no dia.
 - Ver outro dia da semana não abre o dia, então as rotinas só entram quando ele começa.
 - Botões sempre em vidro (`--glow`), nunca chapados. Ícones discretos: ela achou os primeiros 3D e chamativos demais. Cycle, Goals e My lists não têm ícone.
+- Blocos em fileiras de mesma altura (`BlockGrid`), três por linha a partir de 1500 px, dois a partir de 960 e um no celular. A última fileira nunca fica com buraco. A ordem sugerida junta alturas parecidas. **Arrange** troca dois blocos de lugar arrastando ou pelas setas, e Choose blocks volta à ordem sugerida.
+- Vazio dentro do cartão se preenche com algo útil, como os últimos sete dias em Water, How do you feel e Reading.
 - O Cycle é desenhado como fases da lua, a partir do dia do ciclo e não do céu. `src/art/blocos/lua.webp` substitui a lua provisória.
 - Signos em traço claro sobre preto: transformar a luminosidade em transparência e salvar em `src/art/signos/<sign>.webp` (nome em inglês, minúsculo).
 - Imagens pedidas em `docs/assets/prompts-blocos.md`, para `assets-src/blocos`, `assets-src/clima` e `assets-src/signos`. Recortadas em `src/art/blocos/<bloco>.webp` (sem o prefixo `bloco-`) e `src/art/mariposa/lumi-quest.webp`, entram sozinhas. Até lá aparecem ícones de linha.

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Icon } from '../components/Icon'
 import { Block } from './Block'
+import { Bars } from './LastDays'
 
 const MOST = 5000
 
-export function Reading({ pages, goal, onChange, onGoal }: { pages: number; goal: number; onChange(pages: number): void; onGoal(goal: number): void }) {
+export function Reading({ pages, goal, days, onChange, onGoal }: { pages: number; goal: number; days: { date: string; amount: number }[]; onChange(pages: number): void; onGoal(goal: number): void }) {
   const [draft, setDraft] = useState<number | null>(null)
   const [editing, setEditing] = useState(false)
   const held = useRef<{ value: number; timer?: ReturnType<typeof setTimeout> } | null>(null)
@@ -58,6 +59,7 @@ export function Reading({ pages, goal, onChange, onGoal }: { pages: number; goal
         </button>
       </div>
       <progress value={Math.min(shown, goal)} max={goal} aria-label="Pages read" />
+      <Bars label="Pages in the last seven days" unit="page" many="pages" goal={goal} days={days} />
       <div className="row between">
         <button type="button" className="link" aria-expanded={editing} onClick={() => setEditing(!editing)}>
           {`Goal: ${goal} pages`}

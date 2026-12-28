@@ -1,5 +1,5 @@
 import { BlockIcon } from '../blocks/Block'
-import { BLOCKS, type BlockId, type Settings } from '../core/blocks'
+import { BLOCKS, DEFAULTS, type BlockId, type Settings } from '../core/blocks'
 import { Icon } from './Icon'
 import { Sheet } from './Sheet'
 
@@ -48,6 +48,9 @@ export function CustomizeSheet({ settings, onChange, onClose }: { settings: Sett
           </li>
         ))}
       </ul>
+      <button type="button" className="link" disabled={order.join() === DEFAULTS.order.join()} onClick={() => onChange({ order: DEFAULTS.order })}>
+        Go back to the suggested order
+      </button>
       <button type="button" className="primary" onClick={onClose}>
         Done
       </button>

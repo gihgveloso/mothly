@@ -3,6 +3,7 @@ import { WEATHER } from '../art'
 import { MOODS, type Mood } from '../core/types'
 import { MOOD_NAMES } from '../core/words'
 import { Block } from './Block'
+import { DayStrip } from './LastDays'
 
 const LINES: Record<Mood, string> = {
   stormy: 'A lot is going on. Go gently today.',
@@ -15,11 +16,13 @@ const LINES: Record<Mood, string> = {
 interface Props {
   mood: Mood | null
   minimum: boolean
+  /** The last seven days, this one at the end. */
+  days: { date: string; mood: Mood | null }[]
   onPick(mood: Mood): void
   onMinimum(): void
 }
 
-export function Feel({ mood, minimum, onPick, onMinimum }: Props) {
+export function Feel({ mood, minimum, days, onPick, onMinimum }: Props) {
   const [help, setHelp] = useState(false)
   return (
     <Block
@@ -48,6 +51,14 @@ export function Feel({ mood, minimum, onPick, onMinimum }: Props) {
       ) : (
         <p className="soft">Tap the weather that fits.</p>
       )}
+      <DayStrip
+        label="Weather of the last seven days"
+        days={days.map((d) => ({
+          date: d.date,
+          said: d.mood ? MOOD_NAMES[d.mood] : 'nothing noted',
+          mark: d.mood ? <img src={WEATHER(d.mood)} alt="" /> : <i className="blank" />,
+        }))}
+      />
       {!minimum && (
         <div className="smaller-day">
           {mood === 'stormy' && <p>Keep three small things and what can’t move. The rest can wait.</p>}

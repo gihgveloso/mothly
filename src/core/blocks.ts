@@ -39,9 +39,19 @@ export interface Settings {
   areas: Record<string, Area>
 }
 
+/** The suggested page. Each row of three brings together blocks of about the same height. */
+const SUGGESTED: BlockId[] = [
+  'sleep', 'water', 'feel',
+  'cycle', 'move', 'lists',
+  'meds', 'steps', 'reading',
+  'goals', 'quest', 'stars',
+]
+/** The first suggestion, before the rows. Whoever still has it never chose an order. */
+const FIRST = Object.keys(BLOCKS).join()
+
 export const DEFAULTS: Settings = {
   name: '',
-  order: Object.keys(BLOCKS) as BlockId[],
+  order: SUGGESTED,
   hidden: [],
   rings: true,
   stepGoal: 10000,
@@ -57,7 +67,8 @@ const amount = (n: unknown, otherwise: number) => (typeof n === 'number' && n > 
 /** What was saved, made whole: unknown blocks leave and new ones come in at the end. */
 export function readSettings(saved: unknown): Settings {
   const s = (saved ?? {}) as Partial<Record<keyof Settings, unknown>>
-  const known = [...new Set((Array.isArray(s.order) ? s.order : []).filter(isBlock))]
+  const chosen = Array.isArray(s.order) && s.order.join() !== FIRST ? s.order : []
+  const known = [...new Set(chosen.filter(isBlock))]
   return {
     name: typeof s.name === 'string' ? s.name : '',
     order: [...known, ...DEFAULTS.order.filter((id) => !known.includes(id))],
@@ -71,20 +82,18 @@ export function readSettings(saved: unknown): Settings {
   }
 }
 
-/** Roughly how tall each block is, to keep the columns even. */
-const HEIGHT: Record<BlockId, number> = {
-  sleep: 44, water: 32, feel: 27, meds: 28, move: 30, steps: 24, lists: 36, goals: 24, reading: 20, quest: 20, cycle: 36, stars: 20,
+/** Out of six tracks, how many each block takes, so that the last row has no hole. */
+export function spansFor(count: number, columns: number): number[] {
+  const normal = 6 / columns
+  const spans = Array.from({ length: count }, () => normal)
+  const over = count % columns
+  if (!over) return spans
+  // One block alone at the end of rows of three borrows from the row before: two and two.
+  const last = columns === 3 && over === 1 && count > 3 ? 4 : over
+  return spans.fill(last === 1 ? 6 : 3, count - last)
 }
 
-export function arrange(ids: BlockId[], columns: number): BlockId[][] {
-  const out = Array.from({ length: columns }, () => ({ ids: [] as BlockId[], height: 0 }))
-  for (const id of ids) {
-    const shortest = out.reduce((a, b) => (b.height < a.height ? b : a))
-    shortest.ids.push(id)
-    shortest.height += HEIGHT[id]
-  }
-  return out.map((c) => c.ids)
-}
+export const swapped = <T,>(order: T[], a: T, b: T): T[] => order.map((id) => (id === a ? b : id === b ? a : id))
 
 export function weekOf(date: string): string[] {
   const monday = addDays(date, -((parseDate(date).getDay() + 6) % 7))

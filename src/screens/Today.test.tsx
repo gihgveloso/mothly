@@ -184,6 +184,18 @@ test('hides a block, changes the order, and remembers it', async () => {
   expect(own.saveSettings.mock.lastCall![0].order.slice(0, 2)).toEqual(['water', 'sleep'])
 })
 
+test('blocks trade places on the page itself, and one can be hidden there', async () => {
+  const user = await open()
+  await user.click(screen.getByRole('button', { name: 'Arrange' }))
+  screen.getByRole('button', { name: /^Move Sleep/ }).focus()
+  await user.keyboard('{ArrowRight}')
+  await waitFor(() => expect(own.saveSettings.mock.lastCall![0].order.slice(0, 3)).toEqual(['water', 'sleep', 'feel']))
+  await user.click(screen.getByRole('button', { name: 'Hide Reading' }))
+  expect(screen.queryByRole('region', { name: 'Reading' })).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'Done' }))
+  expect(screen.queryByRole('button', { name: /^Move Sleep/ })).toBeNull()
+})
+
 test('a routine chosen for Meds shows there, and ticking it ticks the day', async () => {
   saved = day([task({ id: 'pill', title: 'Remédio da noite', time: '20:00', routineId: 'r1' })])
   own.loadSettings.mockResolvedValue({ ...DEFAULTS, areas: { r1: 'meds' } })
@@ -210,4 +222,14 @@ test('without the new tables the day still works, and it says what is missing', 
   await open()
   expect(await screen.findByText(/002_blocks.sql/)).toBeInTheDocument()
   expect(screen.getByRole('checkbox', { name: 'Gym' })).toBeEnabled()
+})
+
+test('the last days show next to today', async () => {
+  own.loadGlances.mockResolvedValue([{ date: '2026-12-27', water: 6, sleep: 420, mood: 'rainy', tasks: 2, open: 0 }])
+  const user = await open()
+  await user.click(screen.getByRole('button', { name: 'One more glass' }))
+  const water = within(screen.getByRole('list', { name: 'Water in the last seven days' }))
+  expect(await water.findByRole('listitem', { name: 'Sunday, 6 glasses' })).toBeInTheDocument()
+  expect(water.getByRole('listitem', { name: 'Monday, 1 glass' })).toBeInTheDocument()
+  expect(screen.getByRole('listitem', { name: 'Sunday, Rainy' })).toBeInTheDocument()
 })

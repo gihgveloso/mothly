@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Icon } from '../components/Icon'
 import { Sheet } from '../components/Sheet'
 import type { Goal } from '../data/blocks'
 import { AddButton, Block } from './Block'
@@ -25,17 +26,33 @@ export function Goals({ goals, onSave, onRemove }: Props) {
                   …
                 </button>
               </div>
-              {g.why && <p className="soft">{`Why: ${g.why}`}</p>}
+              {g.why ? (
+                <p className="soft">{`Why: ${g.why}`}</p>
+              ) : (
+                <button type="button" className="link" onClick={() => setEditing(g)}>
+                  Why does it matter to you?
+                </button>
+              )}
               {g.ifText && g.thenText && (
                 <p>
                   <b>If</b> {g.ifText}, <b>then</b> {g.thenText}
                 </p>
               )}
+              {!(g.ifText && g.thenText) && g.why && (
+                <button type="button" className="link" onClick={() => setEditing(g)}>
+                  Make a plan for the hard days
+                </button>
+              )}
             </li>
           ))}
         </ul>
       ) : (
-        <p className="soft">Something you want this year, why it matters, and what you’ll do when it gets hard.</p>
+        <>
+          <p className="soft">Something you want this year, why it matters, and what you’ll do when it gets hard.</p>
+          <button type="button" className="secondary small" onClick={() => setEditing(blank())}>
+            <Icon name="Plus" /> Write the first one
+          </button>
+        </>
       )}
       {editing && (
         <GoalSheet

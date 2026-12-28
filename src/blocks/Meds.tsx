@@ -24,7 +24,12 @@ export function Meds({ tasks, onToggle, onAdd }: { tasks: Task[]; onToggle(task:
           <progress value={done} max={tasks.length} aria-label={`${done} of ${tasks.length} taken`} />
         </>
       ) : (
-        <p className="soft">Tap + and pick which of your daily routines belong here. Ticking one here ticks it in your day too.</p>
+        <>
+          <p className="soft">Pick which of your daily routines belong here. Ticking one here ticks it in your day too.</p>
+          <button type="button" className="secondary small" onClick={onAdd}>
+            <Icon name="Plus" /> Choose from my routines
+          </button>
+        </>
       )}
     </Block>
   )

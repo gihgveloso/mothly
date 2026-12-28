@@ -28,7 +28,7 @@ export function Block({ id, label = BLOCKS[id], side, children }: Props) {
         <h2>{label}</h2>
         {side && <div className="block-side">{side}</div>}
       </header>
-      {children}
+      <div className="block-body">{children}</div>
     </section>
   )
 }

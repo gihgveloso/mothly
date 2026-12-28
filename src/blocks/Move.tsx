@@ -4,11 +4,13 @@ import { Icon } from '../components/Icon'
 import { level } from '../core/blocks'
 import type { Task } from '../core/types'
 import { AddButton, Badge, Block, Checklist } from './Block'
+import { DayStrip } from './LastDays'
 
 interface Props {
+  date: string
   done: boolean
-  /** Workouts in the week on screen, this day included. */
-  week: number
+  /** The week on screen, from Monday. */
+  days: { date: string; workout: boolean }[]
   goal: number
   tasks: Task[]
   onDone(done: boolean): void
@@ -17,8 +19,9 @@ interface Props {
   onAdd(): void
 }
 
-export function Move({ done, week, goal, tasks, onDone, onGoal, onToggle, onAdd }: Props) {
+export function Move({ date, done, days, goal, tasks, onDone, onGoal, onToggle, onAdd }: Props) {
   const [editing, setEditing] = useState(false)
+  const week = days.filter((d) => d.workout).length
   const badge = level(week ? [week] : [], goal)
   return (
     <Block id="move" side={<AddButton label="Choose what moves you" onClick={onAdd} />}>
@@ -35,6 +38,11 @@ export function Move({ done, week, goal, tasks, onDone, onGoal, onToggle, onAdd 
           <button type="button" aria-label="One workout more" disabled={goal >= 14} onClick={() => onGoal(goal + 1)}>+</button>
         </div>
       )}
+      <DayStrip
+        label="Workouts this week"
+        now={date}
+        days={days.map((d) => ({ date: d.date, said: d.workout ? 'workout done' : 'no workout', mark: <i className="tick-day" data-on={d.workout}>{d.workout && <Icon name="Check" />}</i> }))}
+      />
       <div className="row between">
         <span className="dots workout">Workout</span>
         {done && (

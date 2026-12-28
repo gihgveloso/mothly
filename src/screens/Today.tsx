@@ -12,6 +12,7 @@ import { Reading } from '../blocks/Reading'
 import { Stars } from '../blocks/Stars'
 import { Steps } from '../blocks/Steps'
 import { Water } from '../blocks/Water'
+import { BlockGrid } from '../components/BlockGrid'
 import { CustomizeSheet } from '../components/CustomizeSheet'
 import { DayRings } from '../components/DayRings'
 import { Icon } from '../components/Icon'
@@ -25,7 +26,7 @@ import { Timeline } from '../components/Timeline'
 import { WeekStrip } from '../components/WeekStrip'
 import { useColumns } from '../components/useColumns'
 import { applyActions, undoChanges } from '../core/apply'
-import { arrange, weekOf, type Area, type BlockId } from '../core/blocks'
+import { swapped, weekOf, type Area, type BlockId } from '../core/blocks'
 import { addDays, localDate, localTime, toMinutes } from '../core/date'
 import { dayScore, leaveTheRest } from '../core/rules'
 import { joinDay } from '../core/starter'
@@ -79,6 +80,7 @@ export function Today({ profile, onProfile }: Props) {
   const columns = useColumns()
   const [sheet, setSheet] = useState<{ task: Task; isNew: boolean } | null>(null)
   const [open, setOpen] = useState<'customize' | 'review' | Area | null>(null)
+  const [arranging, setArranging] = useState(false)
   const [shifting, setShifting] = useState(false)
   const [plan, setPlan] = useState<{ id: number; text: string } | null>(null)
   const [focus, setFocus] = useState<Focus | null>(() => readLocal<Focus>(FOCUS))
@@ -154,14 +156,15 @@ export function Today({ profile, onProfile }: Props) {
 
   // Lately, with what is on screen in place of what was loaded.
   const lately = blocks.glances.filter((g) => g.date !== state.date && g.date >= addDays(state.date, -6) && g.date < state.date)
-  const waters = [...lately.map((g) => g.water), log.waterGlasses].filter((n) => n > 0)
+  const lastWeek = Array.from({ length: 7 }, (_, i) => addDays(state.date, i - 6))
+  const onDay = (d: string) => blocks.glances.find((g) => g.date === d)
   const nights = [...lately.map((g) => g.sleep), log.sleepMin].filter((n) => n !== null)
   const week = weekOf(date)
   const complete = [
     ...blocks.glances.filter((g) => g.date !== state.date && g.tasks > 0 && !g.open).map((g) => g.date),
     ...(tasks.length > 0 && tasks.every((t) => t.done) ? [state.date] : []),
   ]
-  const workouts = blocks.days.filter((d) => d.workout && week.includes(d.date)).length
+  const workoutOn = (d: string) => blocks.days.some((x) => x.date === d && x.workout)
   const inArea = (area: Area) => tasks.filter((t) => t.routineId && settings.areas[t.routineId] === area).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
   const meds = inArea('meds')
 
@@ -178,14 +181,15 @@ export function Today({ profile, onProfile }: Props) {
       />
     ),
     water: () => (
-      <Water glasses={log.waterGlasses} goal={profile.waterGoal} days={waters} onAdd={(glasses) => act({ type: 'add_water', glasses })} onGoal={changeWaterGoal} />
+      <Water glasses={log.waterGlasses} goal={profile.waterGoal} days={lastWeek.map((d) => ({ date: d, amount: d === state.date ? log.waterGlasses : (onDay(d)?.water ?? 0) }))} onAdd={(glasses) => act({ type: 'add_water', glasses })} onGoal={changeWaterGoal} />
     ),
-    feel: () => <Feel mood={log.mood} minimum={log.minimum} onPick={(mood) => act({ type: 'set_mood', mood })} onMinimum={minimumDay} />,
+    feel: () => <Feel mood={log.mood} minimum={log.minimum} days={lastWeek.map((d) => ({ date: d, mood: d === state.date ? log.mood : (onDay(d)?.mood ?? null) }))} onPick={(mood) => act({ type: 'set_mood', mood })} onMinimum={minimumDay} />,
     meds: () => <Meds tasks={meds} onToggle={toggle} onAdd={() => setOpen('meds')} />,
     move: () => (
       <Move
+        date={state.date}
         done={extras.workout}
-        week={workouts}
+        days={week.map((d) => ({ date: d, workout: workoutOn(d) }))}
         goal={settings.workoutGoal}
         tasks={inArea('move')}
         onDone={(workout) => changeExtras({ workout })}
@@ -197,7 +201,7 @@ export function Today({ profile, onProfile }: Props) {
     steps: () => <Steps steps={extras.steps} goal={settings.stepGoal} onChange={(steps) => changeExtras({ steps })} onGoal={(stepGoal) => changeSettings({ stepGoal })} />,
     lists: () => <Lists items={blocks.items} state={state} onSave={blocks.saveItem} onRemove={blocks.removeItem} />,
     goals: () => <Goals goals={blocks.goals} onSave={blocks.saveGoal} onRemove={blocks.removeGoal} />,
-    reading: () => <Reading pages={extras.pages} goal={settings.pageGoal} onChange={(pages) => changeExtras({ pages })} onGoal={(pageGoal) => changeSettings({ pageGoal })} />,
+    reading: () => <Reading pages={extras.pages} goal={settings.pageGoal} days={lastWeek.map((d) => ({ date: d, amount: blocks.days.find((x) => x.date === d)?.pages ?? 0 }))} onChange={(pages) => changeExtras({ pages })} onGoal={(pageGoal) => changeSettings({ pageGoal })} />,
     quest: () => <Quest key={state.date} date={state.date} quest={extras.quest} done={extras.questDone} onChange={changeExtras} />,
     cycle: () => <CycleBlock date={state.date} />,
     stars: () => <Stars date={state.date} sign={settings.sign} onSign={(sign) => changeSettings({ sign })} />,
@@ -341,24 +345,29 @@ export function Today({ profile, onProfile }: Props) {
       )}
 
       <div className="row between blocks-head">
-        <h2>Your blocks</h2>
-        <button type="button" className="secondary small" onClick={() => setOpen('customize')}>
-          <Icon name="Sliders" />
-          Choose blocks
-        </button>
+        <h2>{arranging ? 'Drag a block onto another' : 'Your blocks'}</h2>
+        <div className="row">
+          <button type="button" className={arranging ? 'primary small' : 'secondary small'} aria-pressed={arranging} onClick={() => setArranging(!arranging)}>
+            <Icon name={arranging ? 'Check' : 'Move'} />
+            {arranging ? 'Done' : 'Arrange'}
+          </button>
+          <button type="button" className="secondary small" onClick={() => setOpen('customize')}>
+            <Icon name="Sliders" />
+            Choose blocks
+          </button>
+        </div>
       </div>
       {blocks.needsSetup && (
         <p className="notice">One step left for steps, lists, goals and reading to be saved: run supabase/migrations/002_blocks.sql in the Supabase SQL Editor, then reload.</p>
       )}
-      <div className="blocks" style={{ '--columns': columns } as React.CSSProperties}>
-        {arrange(visible, columns).map((ids, i) => (
-          <div key={i}>
-            {ids.map((id) => (
-              <div key={id}>{content[id]()}</div>
-            ))}
-          </div>
-        ))}
-      </div>
+      <BlockGrid
+        ids={visible}
+        columns={columns}
+        arranging={arranging}
+        render={(id) => content[id]()}
+        onSwap={(a, b) => changeSettings({ order: swapped(settings.order, a, b) })}
+        onHide={(id) => changeSettings({ hidden: [...settings.hidden, id] })}
+      />
 
       <div className="toast-area">
         {(problem || blocks.problem) && <p role="alert" className="toast">{problem || blocks.problem}</p>}

@@ -1,6 +1,8 @@
 /* Tokens. The background is smoke lit by soft lamps, so the mauve moth stands out from it. */
 :root, [data-theme='plum'] {
   --bg: #151117;
+  --top: #695661;
+  --base: #563d6e;
   --lamp-1: rgb(226 214 226 / 0.55);
   --lamp-2: rgb(236 140 172 / 0.55);
   --lamp-3: rgb(118 86 204 / 0.60);
@@ -33,6 +35,8 @@
 }
 [data-theme='light'] {
   --bg: #e9e4f0;
+  --top: #f6e9f1;
+  --base: #e6d7ec;
   --lamp-1: rgb(255 255 255 / 0.95);
   --lamp-2: rgb(255 176 200 / 0.60);
   --lamp-3: rgb(176 156 245 / 0.55);
@@ -60,6 +64,8 @@
 }
 [data-theme='blue'] {
   --bg: #13122a;
+  --top: #594c6f;
+  --base: #4a3f84;
   --lamp-1: rgb(206 200 255 / 0.50);
   --lamp-2: rgb(232 142 196 / 0.46);
   --lamp-3: rgb(84 88 224 / 0.62);
@@ -69,7 +75,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+/* What Safari shows around the page is a continuation of the lamps, not a dark edge. */
+html { background: linear-gradient(var(--top), var(--bg) 45%, var(--base)) fixed, var(--top); -webkit-text-size-adjust: 100%; }
 body { margin: 0; color: var(--ink); font: 400 1rem/1.42 var(--sans); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: 2.1rem; font-weight: 300; line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
@@ -92,8 +99,10 @@ button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-colo
 }
 /* In the installed app the page scrolls under the clock of the phone. */
 .shell::after {
-  content: ''; position: fixed; z-index: 2; inset: 0 0 auto; height: env(safe-area-inset-top); pointer-events: none;
-  background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  content: ''; position: fixed; z-index: 2; inset: 0 0 auto; height: calc(env(safe-area-inset-top) * 1.25); pointer-events: none;
+  /* Only a blur, without a colour of its own: a tinted strip looked like a black band. */
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent);
 }
 .shell:has([data-mood='stormy']) { --lamp-1: rgb(120 108 160 / 0.42); --lamp-2: rgb(98 82 160 / 0.45); }
 .shell:has([data-mood='rainy']) { --lamp-2: rgb(98 148 215 / 0.42); }
@@ -535,7 +544,10 @@ li[data-done='true'] .bead::after { opacity: 0.45; box-shadow: none; }
 .moods label:has(:focus-visible) { outline: 3px solid var(--lilac); }
 .mood-name { font-size: 1.3rem; font-weight: 400; }
 
-.sheet { width: min(100%, 560px); max-width: none; max-height: 92dvh; margin: auto auto 0; padding: 22px 18px calc(env(safe-area-inset-bottom) + 18px); border: 1px solid var(--edge); border-bottom: 0; border-radius: 32px 32px 0 0; background: var(--glass), var(--sheet); color: var(--ink); overflow: auto; }
+.sheet { width: min(100%, 560px); max-width: none; max-height: 92dvh; margin: auto auto 0; padding: 0; border: 1px solid var(--edge); border-bottom: 0; border-radius: 32px 32px 0 0; background: var(--glass), var(--sheet); color: var(--ink); overflow: hidden; }
+.sheet[open] { display: flex; flex-direction: column; }
+.sheet > header { flex: none; padding: 16px 18px 12px; }
+.sheet-body { min-height: 0; padding: 4px 18px calc(env(safe-area-inset-bottom) + 18px); overflow: hidden auto; overscroll-behavior: contain; }
 .sheet::backdrop { background: rgb(10 5 14 / 0.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .toast-area { position: fixed; z-index: 3; inset: auto 0 calc(env(safe-area-inset-bottom) + 92px); max-width: 560px; margin: 0 auto; padding: 0 14px; pointer-events: none; }
 .toast { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 4px 8px 4px 18px; border-radius: 26px; background: var(--glass-up), var(--sheet); pointer-events: auto; }

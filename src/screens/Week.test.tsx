@@ -170,7 +170,7 @@ test('only the one dragged moves when it repeats, and a small slip is still a cl
   fireEvent.pointerMove(window, { ...mouse, clientX: 152, clientY: 1001 })
   fireEvent.pointerUp(window, mouse)
   fireEvent.click(french)
-  await userEvent.click(within(screen.getByRole('dialog', { name: 'Edit task' })).getByRole('button', { name: 'Cancel' }))
+  await userEvent.click(within(screen.getByRole('dialog', { name: 'Edit task' })).getByRole('button', { name: 'Close' }))
 
   fireEvent.pointerDown(french, { ...mouse, clientX: 150, clientY: 1000 })
   fireEvent.pointerMove(window, { ...mouse, clientX: 250, clientY: 1300 })

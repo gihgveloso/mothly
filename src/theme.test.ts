@@ -11,6 +11,8 @@ test.each(['.rings-body svg', '.walk-ring svg', '.dial svg'])('drawings have a w
   expect(rule(selector)).toMatch(/height: auto/)
 })
 
-test('nothing shows behind the clock of the phone', () => {
-  expect(rule('.shell::after')).toMatch(/height: env\(safe-area-inset-top\)/)
+test('what passes behind the clock of the phone is blurred, without a band of another colour', () => {
+  expect(rule('.shell::after')).toMatch(/env\(safe-area-inset-top\)/)
+  expect(rule('.shell::after')).toMatch(/-webkit-backdrop-filter: blur/)
+  expect(rule('.shell::after')).not.toMatch(/background/)
 })

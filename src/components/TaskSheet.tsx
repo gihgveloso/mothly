@@ -3,6 +3,7 @@ import { weekdayOf, type Repeat, type Scope } from '../core/series'
 import type { Series, Task } from '../core/types'
 import { LifePicker } from './LifePicker'
 import { RepeatFields } from './RepeatFields'
+import { Sheet } from './Sheet'
 
 export const newTask = (date: string): Task => ({
   id: crypto.randomUUID(), date, title: '', time: null, durationMin: 30, kind: 'flexible',
@@ -26,15 +27,14 @@ export function TaskSheet({ task, isNew, series, onSave, onDelete, onClose }: Pr
   const [repeat, setRepeat] = useState(() => repeatOf(series))
   /** Something that repeats: only this one, or the next ones too? */
   const [asking, setAsking] = useState<'save' | 'delete' | null>(null)
-  const box = useRef<HTMLDialogElement>(null)
+  const what = useRef<HTMLInputElement>(null)
   const edit = (change: Partial<Task>) => setDraft({ ...draft, ...change })
   const title = isNew ? 'New task' : 'Edit task'
   const birthday = repeat?.birthday ?? false
 
   useEffect(() => {
-    const dialog = box.current
-    if (dialog && !dialog.open) dialog.showModal()
-  }, [])
+    if (isNew) what.current?.focus()
+  }, [isNew])
 
   function changeDate(date: string) {
     if (!date) return
@@ -66,12 +66,11 @@ export function TaskSheet({ task, isNew, series, onSave, onDelete, onClose }: Pr
   }
 
   return (
-    <dialog ref={box} className="sheet" aria-label={title} onClose={onClose}>
+    <Sheet title={title} onClose={onClose}>
       <form className="stack" onSubmit={submit}>
-        <h2>{title}</h2>
         <label>
           What
-          <input value={draft.title} maxLength={200} required onChange={(e) => edit({ title: e.target.value })} />
+          <input ref={what} value={draft.title} maxLength={200} required onChange={(e) => edit({ title: e.target.value })} />
         </label>
         <div className="pair">
           <label>
@@ -145,19 +144,14 @@ export function TaskSheet({ task, isNew, series, onSave, onDelete, onClose }: Pr
         ) : (
           <>
             <button className="primary">{isNew ? 'Add task' : 'Save changes'}</button>
-            <div className="row between">
-              <button type="button" className="quiet" onClick={onClose}>
-                Cancel
+            {!isNew && (
+              <button type="button" className="quiet" onClick={() => (series ? setAsking('delete') : onDelete('one'))}>
+                Delete task
               </button>
-              {!isNew && (
-                <button type="button" className="quiet" onClick={() => (series ? setAsking('delete') : onDelete('one'))}>
-                  Delete task
-                </button>
-              )}
-            </div>
+            )}
           </>
         )}
       </form>
-    </dialog>
+    </Sheet>
   )
 }

@@ -48,19 +48,21 @@ A etapa está encerrada em código. Estes itens não foram feitos ou confirmados
 - Originais das imagens em `assets-src` (fora do git), recortadas em `src/art` como webp. Prompts em `docs/assets`.
 - Os humores e o sono da mariposa ficaram em `assets-src/mariposa` e podem servir aos coaches.
 - `npm test` usa o Supabase real se houver `.env.local` e apaga as contas temporárias no fim.
-- `node_modules` na pasta é do Windows. Um ambiente Linux deve trabalhar em um clone e trazer os commits com `git pull --ff-only`.
+- `node_modules` na pasta é do Windows. Um ambiente Linux deve trabalhar em um clone do GitHub público, testar lá e só então copiar os arquivos mudados para a pasta, depois de conferir que ela está limpa e no mesmo commit. Nunca mexer no git da pasta.
+- O Safari não pode ser testado fora do iPhone dela. No Chrome, `Emulation.setSafeAreaInsetsOverride` simula a área do relógio.
 
 ## Depois
 O plano da etapa 2 está em `docs/superpowers/plans/2026-12-28-planner-etapa-2.md` e foi aprovado em 28/12, na ordem A, B, C e D.
 
 Entrega A publicada e conferida por ela no iPhone em 28/12: anéis, faixa do topo, abertura sem internet, e frases que alcançam Reading, Steps e My lists com Undo. `003_phrase.sql` já rodou. Sem internet, o microfone e o adicionar não funcionam, como na spec, e ela disse que não precisa mudar. Nos lembretes, o nome do remédio aparece na tela bloqueada, por escolha dela.
 
-Entrega B publicada em 28/12, com `004_calendar.sql`. Falta ela conferir no iPhone.
+Entrega B publicada em 28/12, com `004_calendar.sql`, e conferida por ela no iPhone, junto com o arrasto. **A próxima é a entrega C** (Notes, Goals e livros, Tasks 6, 7 e 8, `005_notes_goals_books.sql`).
 - My week com semana, mês, áreas, repetições, aniversários, ciclo lido do aparelho e importação de .ics.
 - Pedido dela em 28/12: as rotinas aparecem nos dias à frente e podem ser arrumadas antes. O que é só previsto tem id `<rotina ou série>:<data>` e é escrito no banco quando alguém mexe nele (`writeFirst` em `src/core/series.ts`).
 - Também pedido dela: "Every day" virou "Routines", e cada rotina ou tarefa escolhe seus dias (todos, dias de semana, fim de semana ou um a um). Frases que repetem também funcionam.
-- Chips embaixo do Day rings com as cores do tema e espaço para o brilho, aprovados por ela. Tocar num chip leva o bloco ao meio da tela (na pasta, sem commit).
-- Pedido dela, na pasta em 28/12 e sem commit: arrastar tarefas na My week para outro dia e horário, de 15 em 15 minutos, com Undo. No celular é preciso segurar antes de arrastar, a lista muda só o dia e a visão nova **Hours** (três dias) muda também o horário. O que se repete move só aquela vez, e aniversário não se arrasta. Lógica em `src/components/useDrag.ts`, sem SQL novo.
+- Chips embaixo do Day rings com as cores do tema e espaço para o brilho, aprovados por ela. Tocar num chip leva o bloco ao meio da tela.
+- Pedido dela, publicado em 28/12: arrastar tarefas na My week para outro dia e horário, de 15 em 15 minutos, com Undo. No celular é preciso segurar antes de arrastar, a lista muda só o dia e a visão nova **Hours** (três dias) muda também o horário. O que se repete move só aquela vez, e aniversário não se arrasta. Lógica em `src/components/useDrag.ts`, sem SQL novo.
+- Pedido dela, na pasta em 28/12 e sem commit: sem faixa escura no topo do iPhone (atrás do relógio só há desfoque, sem cor própria, e `--top` e `--base` continuam o degradê em volta da página), e todas as folhas (`Sheet`) com título e X fixos, só o conteúdo rola. `TaskSheet` agora usa `Sheet`.
 
 Os prints do Yanny chegaram em 28/12, e o que importa de My week e Notes está descrito no plano.
 

@@ -2,7 +2,8 @@ export const THEMES = ['plum', 'light', 'blue'] as const
 export type Theme = (typeof THEMES)[number]
 
 const KEY = 'theme'
-const BAR: Record<Theme, string> = { plum: '#151117', light: '#e9e4f0', blue: '#0d1424' }
+/** The same as --top in theme.css: the bar of the browser goes on with the page. */
+const BAR: Record<Theme, string> = { plum: '#695661', light: '#f6e9f1', blue: '#594c6f' }
 
 function show(theme: Theme) {
   document.documentElement.dataset.theme = theme

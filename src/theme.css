@@ -317,6 +317,7 @@ li[data-done='true'] .bead::after { opacity: 0.45; }
   .welcome { display: grid; grid-template-columns: 1fr minmax(0, 480px); align-items: center; padding: 24px 9vw 14vh 24px; background: radial-gradient(46vmax 30vmax at 74% -6%, rgb(226 214 226 / 0.30), transparent 72%), radial-gradient(34vmax 34vmax at 104% 22%, rgb(236 140 172 / 0.34), transparent 70%), var(--scene-wide) left bottom / cover no-repeat, #151117; }
   .welcome::before { content: none; }
   .welcome .signin { grid-column: 2; }
+  @media (max-width: 1279px) { .welcome { grid-template-columns: 1fr 420px; padding-right: 5vw; background-position: 0 0, 0 0, 45% 100%; } }
   .welcome .signin { width: 100%; max-width: 480px; min-height: 0; margin: 0 auto; padding: 0; }
   .signin h1 { font-size: 3.2rem; }
 }

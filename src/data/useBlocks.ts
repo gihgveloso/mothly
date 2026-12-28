@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { readSettings, weekOf, type Settings } from '../core/blocks'
 import { addDays } from '../core/date'
+import type { Extras, ListItem } from '../core/types'
 import * as api from './blocks'
-import type { DayGlance, Extras, Goal, ListItem } from './blocks'
+import type { DayGlance, Goal } from './blocks'
 import { DataError, saveProblem } from './errors'
 import { readLocal, writeLocal } from './storage'
 
 export const SETTINGS = 'settings'
 
-/** Everything the blocks need for one day. Changes show at once and go back if they could not be saved. */
+/** What the blocks need besides the day itself, which useDay keeps. Changes show at once and go back if they could not be saved. */
 export function useBlocks(date: string) {
   const [settings, setSettings] = useState<Settings>(() => readSettings(readLocal(SETTINGS)))
   const [glances, setGlances] = useState<DayGlance[]>([])
@@ -18,8 +19,8 @@ export function useBlocks(date: string) {
   /** The tables of 002_blocks.sql are not in the project yet. */
   const [needsSetup, setNeedsSetup] = useState(false)
   const [problem, setProblem] = useState('')
-  const latest = useRef({ settings, days })
-  latest.current = { settings, days }
+  const latest = useRef({ settings })
+  latest.current = { settings }
   const queue = useRef<Promise<unknown>>(Promise.resolve())
 
   useEffect(() => {
@@ -83,16 +84,6 @@ export function useBlocks(date: string) {
     )
   }
 
-  const extras = days.find((d) => d.date === date) ?? api.noExtras(date)
-  const changeExtras = (edit: Partial<Extras>) => {
-    const before = latest.current.days
-    const after = { ...(before.find((d) => d.date === date) ?? api.noExtras(date)), ...edit }
-    const next = [...before.filter((d) => d.date !== date), after]
-    latest.current.days = next
-    setDays(next)
-    return attempt(() => api.saveExtras(after), () => setDays(before))
-  }
-
   const saveGoal = (goal: Goal) => {
     const before = goals
     setGoals(before.some((g) => g.id === goal.id) ? before.map((g) => (g.id === goal.id ? goal : g)) : [...before, goal])
@@ -112,13 +103,17 @@ export function useBlocks(date: string) {
       () => setItems((all) => (old ? all.map((i) => (i.id === item.id ? old : i)) : all.filter((i) => i.id !== item.id))),
     )
   }
+  /** After a sentence, or its undo, changed the lists in the database. */
+  const reloadItems = () => {
+    queue.current = queue.current.then(api.loadItems).then(setItems, () => {})
+  }
   const removeItem = (item: ListItem) => {
     setItems((all) => all.filter((i) => i.id !== item.id))
     return attempt(() => api.removeItem(item.id), () => setItems((all) => [...all, item]))
   }
 
   return {
-    settings, changeSettings, glances, days, extras, changeExtras, goals, saveGoal, removeGoal, items, saveItem, removeItem,
+    settings, changeSettings, glances, days, goals, saveGoal, removeGoal, items, saveItem, removeItem, reloadItems,
     needsSetup, problem, clearProblem: () => setProblem(''),
   }
 }

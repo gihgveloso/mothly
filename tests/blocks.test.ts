@@ -2,6 +2,7 @@
 import type { PGlite } from '@electric-sql/pglite'
 import { beforeAll, expect, test, vi } from 'vitest'
 import { DEFAULTS } from '../src/core/blocks'
+import { noExtras, type Extras } from '../src/core/types'
 import { DAY, NEXT } from '../src/test/make'
 import { A, actAs, openDb } from './helpers/db'
 
@@ -26,10 +27,11 @@ test('the page keeps its choices', async () => {
 })
 
 test('steps, pages and the quest belong to a day', async () => {
-  const today = { ...blocks.noExtras(DAY), steps: 1000 }
-  await blocks.saveExtras(today)
-  await blocks.saveExtras({ ...today, steps: 2000, pages: 12, quest: 3, questDone: true })
-  await blocks.saveExtras({ ...blocks.noExtras(NEXT), workout: true })
+  const save = (before: Extras, after: Extras) => saveChanges([{ table: 'day_extras', before, after }])
+  const today = { ...noExtras(DAY), steps: 1000 }
+  await save(noExtras(DAY), today)
+  await save(today, { ...today, steps: 2000, pages: 12, quest: 3, questDone: true })
+  await save(noExtras(NEXT), { ...noExtras(NEXT), workout: true })
   expect(await blocks.loadExtras(DAY, DAY)).toEqual([{ date: DAY, steps: 2000, pages: 12, workout: false, quest: 3, questDone: true }])
   expect(await blocks.loadExtras(DAY, NEXT)).toHaveLength(2)
 })
@@ -54,7 +56,7 @@ test('a glance at the week, and looking at another day does not start it', async
   await saveRoutines([{ id: crypto.randomUUID(), title: 'Remédios', time: '08:00', durationMin: 5, kind: 'fixed' }], [])
   const today = await loadDay(DAY)
   await saveChanges([{ table: 'day_logs', before: today.log, after: { ...today.log, waterGlasses: 3 } }])
-  expect(await loadDay(NEXT, false)).toEqual({ date: NEXT, tasks: [], log: { date: NEXT, waterGlasses: 0, sleepMin: null, mood: null, minimum: false } })
+  expect(await loadDay(NEXT, false)).toEqual({ date: NEXT, tasks: [], log: { date: NEXT, waterGlasses: 0, sleepMin: null, mood: null, minimum: false }, extras: { ...noExtras(NEXT), workout: true } })
   expect(await blocks.loadGlances(DAY, NEXT)).toEqual([{ date: DAY, water: 3, sleep: null, mood: null, tasks: 1, open: 1 }])
   expect((await loadDay(NEXT)).tasks).toHaveLength(1)
 })

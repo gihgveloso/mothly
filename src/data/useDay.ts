@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { applyChanges, undoChanges } from '../core/apply'
-import type { Change, DayState } from '../core/types'
+import { noExtras, type Change, type DayState } from '../core/types'
 import { loadDay, saveChanges } from './day'
 import { DataError } from './errors'
 import { readLocal, writeLocal } from './storage'
 
 export const LAST_DAY = 'last-day'
+
+/** The day kept on the device. The first version didn't keep the extras with it. */
+function readLastDay(): DayState | null {
+  const saved = readLocal<DayState>(LAST_DAY)
+  return saved && { ...saved, extras: saved.extras ?? noExtras(saved.date) }
+}
 
 type ChangeInput = Change[] | ((state: DayState) => Change[])
 export interface Day {
@@ -21,7 +27,7 @@ export interface Day {
 /** `isToday` opens the day and keeps a copy for when there is no connection; any other day is only looked at. */
 export function useDay(date: string, isToday = true): Day {
   const [state, setState] = useState<DayState | null>(() => {
-    const saved = readLocal<DayState>(LAST_DAY)
+    const saved = readLastDay()
     return saved?.date === date ? saved : null
   })
   const [offline, setOffline] = useState(false)
@@ -48,7 +54,7 @@ export function useDay(date: string, isToday = true): Day {
     } catch (error) {
       isOffline.current = error instanceof DataError && error.kind === 'offline'
       setOffline(isOffline.current)
-      const saved = latest.current ?? readLocal<DayState>(LAST_DAY)
+      const saved = latest.current ?? readLastDay()
       if (saved) show(saved)
       else setFailed(true)
     }

@@ -25,7 +25,7 @@ function toBase64(blob: Blob): Promise<string> {
   })
 }
 
-export async function interpret(input: { text?: string; audio?: Blob }, state: DayState): Promise<InterpretResult> {
+export async function interpret(input: { text?: string; audio?: Blob }, state: DayState, lists: string[] = []): Promise<InterpretResult> {
   const { data } = await supabase.auth.getSession()
   const body = {
     ...(input.text && { text: input.text }),
@@ -33,6 +33,9 @@ export async function interpret(input: { text?: string; audio?: Blob }, state: D
     today: state.date,
     now: localTime(new Date()),
     tasks: state.tasks.map(({ id, title, time, date, done, kind, durationMin }) => ({ id, title, time, date, done, kind, durationMin })),
+    // Also tells the server that this version knows what to do with pages, steps and lists.
+    extras: { pages: state.extras.pages, steps: state.extras.steps },
+    lists: lists.slice(0, 50),
   }
   let response: Response
   try {

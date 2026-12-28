@@ -1,4 +1,4 @@
-import type { Change, DayLog, DayState, Task } from '../core/types'
+import { noExtras, type Change, type DayLog, type DayState, type Extras, type Task } from '../core/types'
 import { DataError, toDataError } from './errors'
 import { supabase } from './supabase'
 
@@ -36,8 +36,18 @@ interface LogRow {
   minimum: boolean
 }
 
+interface ExtrasRow {
+  date: string
+  steps: number
+  pages: number
+  workout: boolean
+  quest: number | null
+  quest_done: boolean
+}
+
 const TASK_COLUMNS = 'id, date, title, time, duration_min, kind, window_start, window_end, done, routine_id'
 const LOG_COLUMNS = 'date, water_glasses, sleep_min, mood, minimum'
+const EXTRAS_COLUMNS = 'date, steps, pages, workout, quest, quest_done'
 
 const toTask = (r: TaskRow): Task => ({
   id: r.id, date: r.date, title: r.title, time: r.time, durationMin: r.duration_min, kind: r.kind,
@@ -53,6 +63,8 @@ const toLog = (r: LogRow): DayLog => ({
 const fromLog = (l: DayLog): LogRow => ({
   date: l.date, water_glasses: l.waterGlasses, sleep_min: l.sleepMin, mood: l.mood, minimum: l.minimum,
 })
+const toExtras = ({ quest_done, ...r }: ExtrasRow): Extras => ({ ...r, questDone: quest_done })
+const fromExtras = ({ questDone, ...e }: Extras): ExtrasRow => ({ ...e, quest_done: questDone })
 
 type Reply = { data: unknown; error: { message: string; code?: string } | null }
 async function ask<T>(request: PromiseLike<Reply>): Promise<T> {
@@ -69,20 +81,26 @@ async function ask<T>(request: PromiseLike<Reply>): Promise<T> {
  */
 export async function loadDay(date: string, open = true): Promise<DayState> {
   if (open) await ask(supabase.rpc('ensure_day', { d: date }))
-  const [tasks, log] = await Promise.all([
+  const [tasks, log, extras] = await Promise.all([
     ask<TaskRow[]>(supabase.from('tasks').select(TASK_COLUMNS).eq('date', date).order('time')),
     ask<LogRow | null>(supabase.from('day_logs').select(LOG_COLUMNS).eq('date', date).maybeSingle()),
+    ask<ExtrasRow | null>(supabase.from('day_extras').select(EXTRAS_COLUMNS).eq('date', date).maybeSingle()).catch((error: unknown) => {
+      // Without the tables of 002_blocks.sql the day itself still works.
+      if (error instanceof DataError && error.kind === 'setup') return null
+      throw error
+    }),
   ])
-  return { date, tasks: tasks.map(toTask), log: log ? toLog(log) : { date, waterGlasses: 0, sleepMin: null, mood: null, minimum: false } }
+  return { date, tasks: tasks.map(toTask), log: log ? toLog(log) : { date, waterGlasses: 0, sleepMin: null, mood: null, minimum: false }, extras: extras ? toExtras(extras) : noExtras(date) }
 }
 
 /** Saves everything or nothing. When undoing, returns how many tasks were left alone because they changed since. */
 export function saveChanges(changes: Change[], { undo = false } = {}): Promise<number> {
-  const rows = changes.map((c) =>
-    c.table === 'tasks'
-      ? { table: c.table, before: c.before && fromTask(c.before), after: c.after && fromTask(c.after) }
-      : { table: c.table, before: fromLog(c.before), after: fromLog(c.after) },
-  )
+  const rows = changes.map((c) => {
+    if (c.table === 'tasks') return { table: c.table, before: c.before && fromTask(c.before), after: c.after && fromTask(c.after) }
+    if (c.table === 'day_logs') return { table: c.table, before: fromLog(c.before), after: fromLog(c.after) }
+    if (c.table === 'day_extras') return { table: c.table, before: fromExtras(c.before), after: fromExtras(c.after) }
+    return c
+  })
   return ask<number>(supabase.rpc('apply_changes', { changes: rows, skip_conflicts: undo }))
 }
 

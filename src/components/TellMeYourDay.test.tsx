@@ -23,6 +23,7 @@ const actions = [
   { type: 'move_task', taskId: 'gym', date: DAY, time: '18:00' },
 ]
 let latest: DayState
+const onItems = vi.fn()
 const wav = new Blob(['wav'], { type: 'audio/wav' })
 
 function Host() {
@@ -31,6 +32,8 @@ function Host() {
   return (
     <TellMeYourDay
       state={state}
+      lists={['Inbox', 'Groceries']}
+      onItems={onItems}
       commit={async (input) => {
         const changes = typeof input === 'function' ? input(latest) : input
         setState(applyChanges(latest, changes))
@@ -41,6 +44,7 @@ function Host() {
 }
 
 beforeEach(() => {
+  onItems.mockReset()
   data.interpret.mockReset().mockResolvedValue({ heard: 'x', actions, question: null })
   data.loadInbox.mockReset().mockResolvedValue([])
   data.addToInbox.mockReset().mockImplementation(async (text: string) => ({ id: 'i1', text }))
@@ -69,6 +73,22 @@ test('shows where each entry landed with Undo', async () => {
   await user.click(screen.getByRole('button', { name: 'Undo' }))
   await waitFor(() => expect(latest).toEqual(start))
   expect(screen.queryByRole('list', { name: 'Where it went' })).toBeNull()
+})
+
+test('pages and a list item show where they landed, and the lists are read again', async () => {
+  data.interpret.mockResolvedValue({
+    heard: 'x', question: null,
+    actions: [{ type: 'add_pages', pages: 20 }, { type: 'add_item', list: 'Groceries', title: 'Leite' }],
+  })
+  const user = await tell('li 20 páginas e põe leite na lista')
+  const list = await screen.findByRole('list', { name: 'Where it went' })
+  expect(within(list).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Reading 20 pages today', 'Leite In Groceries'])
+  expect(latest.extras.pages).toBe(20)
+  expect(onItems).toHaveBeenCalledOnce()
+  expect(data.interpret.mock.calls[0][2]).toEqual(['Inbox', 'Groceries'])
+  await user.click(screen.getByRole('button', { name: 'Undo' }))
+  await waitFor(() => expect(latest).toEqual(start))
+  expect(onItems).toHaveBeenCalledTimes(2)
 })
 
 test('double submit sends once', async () => {
@@ -152,7 +172,7 @@ test('speaking shows what was heard and where it went', async () => {
   const { user } = await speak()
   await user.click(await screen.findByRole('button', { name: 'Stop and send' }))
   expect(await screen.findByText('“tomei meus remédios”')).toBeInTheDocument()
-  expect(data.interpret).toHaveBeenCalledWith({ audio: wav }, start)
+  expect(data.interpret).toHaveBeenCalledWith({ audio: wav }, start, ['Inbox', 'Groceries'])
   expect(screen.getByRole('button', { name: 'Speak' })).toBeInTheDocument()
 })
 

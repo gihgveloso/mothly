@@ -30,11 +30,15 @@ type Said = { text: string } | { audio: Blob }
 interface Props {
   state: DayState
   commit: Day['commit']
+  /** Names of the lists something can go to. */
+  lists: string[]
+  /** The lists changed in the database. */
+  onItems(): void
   /** Changes each time the person asks for a plan. */
   planId?: number
 }
 
-export function TellMeYourDay({ state, commit, planId = 0 }: Props) {
+export function TellMeYourDay({ state, commit, lists, onItems, planId = 0 }: Props) {
   const [help, setHelp] = useState(false)
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -95,6 +99,7 @@ export function TellMeYourDay({ state, commit, planId = 0 }: Props) {
           ? { audio: said.audio, ...(context && { text: `${context}\n(My answer is in the audio.)` }) }
           : { text: answer(said.text) },
         state,
+        lists,
       )
       const clearBox = () => {
         if (!spoken && !fresh) setText('')
@@ -106,6 +111,7 @@ export function TellMeYourDay({ state, commit, planId = 0 }: Props) {
         return
       }
       const changes = await commit((s) => applyActions(s, reply.actions, new Date(), () => crypto.randomUUID()).changes)
+      if (changes.some((c) => c.table === 'list_items')) onItems()
       setResult({ heard: spoken ? reply.heard : '', lines: landed(changes, state.date), changes })
       setAsked(null)
       clearBox()
@@ -198,6 +204,7 @@ export function TellMeYourDay({ state, commit, planId = 0 }: Props) {
     setProblem('')
     try {
       await commit((s) => undoChanges(s, result.changes), { undo: true })
+      if (result.changes.some((c) => c.table === 'list_items')) onItems()
       setResult(null)
     } catch (error) {
       setProblem(saveProblem(error))
@@ -235,6 +242,7 @@ export function TellMeYourDay({ state, commit, planId = 0 }: Props) {
         <ul className="notice plain">
           <li>What you did, like “tomei o remédio e bebi 2 copos de água”</li>
           <li>What’s coming, like “dentist tomorrow at 3”</li>
+          <li>What you read or need, like “li 20 páginas” or “põe leite na lista”</li>
           <li>How it’s going, like “dormi 7 horas” or “I’m running half an hour late”</li>
         </ul>
       )}

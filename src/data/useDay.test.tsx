@@ -30,6 +30,14 @@ test('a change shows at once and is saved', async () => {
   expect(data.saveChanges).toHaveBeenCalledWith(tick(start), { undo: false })
 })
 
+test('a day kept by the previous version opens without connection', async () => {
+  const { extras: _, ...old } = start
+  localStorage.setItem('last-day', JSON.stringify(old))
+  data.loadDay.mockReturnValue(new Promise(() => {}))
+  const { result } = renderHook(() => useDay(DAY))
+  expect(result.current.state).toEqual(start)
+})
+
 test('failed save rolls back the screen', async () => {
   const { result } = await open()
   data.saveChanges.mockRejectedValue(new DataError('other', 'boom'))

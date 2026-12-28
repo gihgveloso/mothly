@@ -10,13 +10,10 @@ import { DAY, NEXT, at, day, task } from '../test/make'
 const data = vi.hoisted(() => ({ loadDay: vi.fn(), saveChanges: vi.fn() }))
 vi.mock('../data/day', () => data)
 const own = vi.hoisted(() => ({
-  loadGlances: vi.fn(), loadExtras: vi.fn(), saveExtras: vi.fn(), loadSettings: vi.fn(), saveSettings: vi.fn(),
+  loadGlances: vi.fn(), loadExtras: vi.fn(), loadSettings: vi.fn(), saveSettings: vi.fn(),
   loadGoals: vi.fn(), saveGoal: vi.fn(), removeGoal: vi.fn(), loadItems: vi.fn(), saveItem: vi.fn(), removeItem: vi.fn(),
 }))
-vi.mock('../data/blocks', () => ({
-  ...own,
-  noExtras: (date: string) => ({ date, steps: 0, pages: 0, workout: false, quest: null, questDone: false }),
-}))
+vi.mock('../data/blocks', () => own)
 vi.mock('../data/inbox', () => ({ loadInbox: async () => [] }))
 const ai = vi.hoisted(() => ({
   interpret: vi.fn(),
@@ -218,12 +215,25 @@ test('a routine chosen for Meds shows there, and ticking it ticks the day', asyn
 test('steps, workout and a list item are saved', async () => {
   const user = await open()
   await user.click(within(screen.getByRole('region', { name: 'Steps' })).getByRole('button', { name: '1,000' }))
-  await waitFor(() => expect(own.saveExtras).toHaveBeenLastCalledWith(expect.objectContaining({ date: DAY, steps: 1000 })))
+  await waitFor(() => expect(saved.extras).toMatchObject({ date: DAY, steps: 1000 }))
   screen.getByRole('button', { name: 'Complete the workout' }).focus()
   await user.keyboard('{Enter}')
-  await waitFor(() => expect(own.saveExtras).toHaveBeenLastCalledWith(expect.objectContaining({ steps: 1000, workout: true })))
+  await waitFor(() => expect(saved.extras).toMatchObject({ steps: 1000, workout: true }))
   await user.type(screen.getByRole('textbox', { name: 'Add to Groceries' }), 'ovos, leite e café{Enter}')
   await waitFor(() => expect(own.saveItem.mock.calls.map(([i]) => i.title)).toEqual(['ovos', 'leite', 'café']))
+})
+
+test('pages said out loud show in the Reading block, with the task ticked', async () => {
+  ai.interpret.mockResolvedValue({ heard: 'x', question: null, actions: [{ type: 'add_pages', pages: 20 }, { type: 'complete_task', taskId: 'read' }] })
+  const user = await open()
+  await user.type(screen.getByRole('textbox', { name: 'Or type it here' }), 'li 20 páginas{Enter}')
+  const reading = within(screen.getByRole('region', { name: 'Reading' }))
+  expect(await reading.findByText('20')).toBeInTheDocument()
+  expect(reading.getByRole('listitem', { name: 'Monday, 20 pages' })).toBeInTheDocument()
+  expect(screen.getByRole('checkbox', { name: 'Read' })).toBeChecked()
+  await user.click(screen.getByRole('button', { name: 'Undo' }))
+  await waitFor(() => expect(saved.extras.pages).toBe(0))
+  expect(screen.getByRole('checkbox', { name: 'Read' })).not.toBeChecked()
 })
 
 test('without the new tables the day still works, and it says what is missing', async () => {

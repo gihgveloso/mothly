@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { addDays, toMinutes } from '../src/core/date.js'
 import type { Action } from '../src/core/types.js'
 
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)
@@ -21,6 +22,9 @@ export const requestSchema = z
       .array(z.object({ id: z.string().max(64), title: z.string().max(200), time: time.nullable(), date, done: z.boolean(),
         kind: z.enum(['fixed', 'flexible']).optional(), durationMin: z.number().int().min(1).max(1440).optional() }))
       .max(200),
+    // Only sent by the versions of the app that know the block actions.
+    extras: z.object({ pages: z.number().int().min(0), steps: z.number().int().min(0) }).optional(),
+    lists: z.array(z.string().min(1).max(40)).max(50).optional(),
   })
   .refine((r) => Boolean(r.text || r.audio))
 export type InterpretRequest = z.infer<typeof requestSchema>
@@ -49,10 +53,11 @@ export const replyJsonSchema = {
             enum: [
               'complete_task', 'uncomplete_task', 'add_task', 'move_task', 'add_water',
               'log_sleep', 'set_mood', 'shift_day', 'minimum_day',
+              'add_pages', 'log_steps', 'add_item',
             ],
           },
           taskId: text('complete_task, uncomplete_task, move_task: an id from the list.'),
-          title: text('add_task: a short title in the language the person used.'),
+          title: text('add_task, add_item: a short title in the language the person used.'),
           date: text('add_task, move_task: YYYY-MM-DD.'),
           time: text('add_task, move_task: HH:mm, 24 hours. null when no time was given.'),
           durationMin: integer('add_task: minutes. A sensible guess when not said.'),
@@ -60,6 +65,9 @@ export const replyJsonSchema = {
           done: { type: ['boolean', 'null'], description: 'add_task: true when it already happened.' },
           glasses: integer('add_water: glasses to add, negative to take back.'),
           minutes: integer('log_sleep: total minutes slept.'),
+          pages: integer('add_pages: pages to add, negative to take back.'),
+          steps: integer('log_steps: total steps of the day.'),
+          list: text('add_item: one of the names in lists.'),
           mood: { type: ['string', 'null'], enum: ['stormy', 'rainy', 'cloudy', 'partly', 'sunny', null] },
           delayMin: integer('shift_day: how many minutes late the person is.'),
         },
@@ -76,6 +84,12 @@ const replySchema = z.object({
   actions: z.array(z.record(z.string(), z.unknown())).catch([]),
   question: z.string().trim().min(1).max(500).nullable().catch(null),
 })
+
+/** The first version of the app, still open on some phone, doesn't know these. */
+const NEWER = new Set<Action['type']>(['add_pages', 'log_steps', 'add_item'])
+
+/** Minutes after its time in which something can still be meant for today. */
+const GRACE = 15
 
 const LOST = 'I didn’t find anything to change there. Can you say it another way?'
 
@@ -104,20 +118,36 @@ export function readReply(raw: string, request: InterpretRequest): InterpretResu
     z.object({ type: z.literal('set_mood'), mood }),
     z.object({ type: z.literal('shift_day'), delayMin: z.number().int().min(1).max(720) }),
     z.object({ type: z.literal('minimum_day') }),
+    z.object({ type: z.literal('add_pages'), pages: z.number().int().min(-5000).max(5000).refine((n) => n !== 0) }),
+    z.object({ type: z.literal('log_steps'), steps: z.number().int().min(0).max(200_000) }),
+    z.object({ type: z.literal('add_item'), title: z.string().trim().min(1).max(300), list: z.string().default('') }),
   ])
+
+  // "At 6", said at 19:00, is tomorrow. The model is told so and still forgets now and then.
+  const nextTime = (day: string, at: string) =>
+    day === request.today && toMinutes(at) + GRACE < toMinutes(request.now) ? addDays(day, 1) : day
+  const finished = new Set(reply.actions.filter((a) => a.type === 'complete_task').map((a) => a.taskId))
 
   const actions = reply.actions.slice(0, 40).flatMap((candidate): Action[] => {
     const said = Object.fromEntries(Object.entries(candidate).filter(([, value]) => value !== null))
     const parsed = actionSchema.safeParse(said)
     if (!parsed.success) return []
     const action = parsed.data
+    if (!request.extras && NEWER.has(action.type)) return []
+    if (action.type === 'add_item') {
+      const list = request.lists?.find((l) => l.toLowerCase() === action.list.trim().toLowerCase())
+      return [{ ...action, list: list ?? 'Inbox' }]
+    }
     if (action.type === 'move_task') {
       const current = byId.get(action.taskId)!
-      return [{ ...action, date: action.date ?? current.date, time: action.time ?? current.time }]
+      const day = action.date ?? current.date
+      const onlyTheDay = day !== current.date && (!action.time || action.time === current.time)
+      const stays = !action.time || onlyTheDay || finished.has(action.taskId)
+      return [{ ...action, date: stays ? day : nextTime(day, action.time!), time: action.time ?? current.time }]
     }
     if (action.type === 'add_task') {
       const { done, ...rest } = action
-      return [done ? { ...rest, done } : rest]
+      return [done ? { ...rest, done } : { ...rest, date: rest.time ? nextTime(rest.date, rest.time) : rest.date }]
     }
     return [action]
   })

@@ -26,12 +26,12 @@ import { Timeline } from '../components/Timeline'
 import { WeekStrip } from '../components/WeekStrip'
 import { useColumns } from '../components/useColumns'
 import { applyActions, undoChanges } from '../core/apply'
-import { swapped, weekOf, type Area, type BlockId, type Settings } from '../core/blocks'
+import { listNames, swapped, weekOf, type Area, type BlockId, type Settings } from '../core/blocks'
 import { addDays, localDate, localTime, toMinutes } from '../core/date'
 import { dayScore, leaveTheRest } from '../core/rules'
 import { joinDay } from '../core/starter'
 import { nextTask } from '../core/timeline'
-import type { Action, Change, DayState, Task } from '../core/types'
+import type { Action, Change, DayState, Extras, Task } from '../core/types'
 import { count, dayAndMonth, weekday } from '../core/words'
 import { saveProfile, type Profile } from '../data/day'
 import { saveProblem } from '../data/errors'
@@ -134,8 +134,9 @@ export function Today({ profile, onProfile }: Props) {
       return before || after ? [{ table: 'tasks', before, after }] : []
     }, message)
 
-  const { tasks, log } = state
-  const { settings, extras, changeSettings, changeExtras } = blocks
+  const { tasks, log, extras } = state
+  const { settings, changeSettings } = blocks
+  const changeExtras = (edit: Partial<Extras>) => save((s) => [{ table: 'day_extras', before: s.extras, after: { ...s.extras, ...edit } }])
   const isToday = state.date === today
   const minimumDay = () => act({ type: 'minimum_day' }, (c) => describeMove(c, state.date))
   const toggle = (t: Task) => {
@@ -179,7 +180,7 @@ export function Today({ profile, onProfile }: Props) {
     ...blocks.glances.filter((g) => g.date !== state.date && g.tasks > 0 && !g.open).map((g) => g.date),
     ...(tasks.length > 0 && tasks.every((t) => t.done) ? [state.date] : []),
   ]
-  const workoutOn = (d: string) => blocks.days.some((x) => x.date === d && x.workout)
+  const workoutOn = (d: string) => (d === state.date ? extras.workout : blocks.days.some((x) => x.date === d && x.workout))
   const inArea = (area: Area) => tasks.filter((t) => t.routineId && settings.areas[t.routineId] === area).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
   const meds = inArea('meds')
 
@@ -216,7 +217,7 @@ export function Today({ profile, onProfile }: Props) {
     steps: () => <Steps steps={extras.steps} goal={settings.stepGoal} onChange={(steps) => changeExtras({ steps })} onGoal={(stepGoal) => changeSettings({ stepGoal })} />,
     lists: () => <Lists items={blocks.items} state={state} onSave={blocks.saveItem} onRemove={blocks.removeItem} />,
     goals: () => <Goals goals={blocks.goals} onSave={blocks.saveGoal} onRemove={blocks.removeGoal} />,
-    reading: () => <Reading pages={extras.pages} goal={settings.pageGoal} days={lastWeek.map((d) => ({ date: d, amount: blocks.days.find((x) => x.date === d)?.pages ?? 0 }))} onChange={(pages) => changeExtras({ pages })} onGoal={(pageGoal) => changeSettings({ pageGoal })} />,
+    reading: () => <Reading pages={extras.pages} goal={settings.pageGoal} days={lastWeek.map((d) => ({ date: d, amount: d === state.date ? extras.pages : (blocks.days.find((x) => x.date === d)?.pages ?? 0) }))} onChange={(pages) => changeExtras({ pages })} onGoal={(pageGoal) => changeSettings({ pageGoal })} />,
     quest: () => <Quest key={state.date} date={state.date} quest={extras.quest} done={extras.questDone} onChange={changeExtras} />,
     cycle: () => <CycleBlock date={state.date} />,
     stars: () => <Stars date={state.date} sign={settings.sign} onSign={(sign) => changeSettings({ sign })} />,
@@ -343,7 +344,7 @@ export function Today({ profile, onProfile }: Props) {
         </section>
 
         <div className="aside">
-          {isToday && <TellMeYourDay state={state} commit={commit} planId={plan} />}
+          {isToday && <TellMeYourDay state={state} commit={commit} lists={listNames(blocks.items)} onItems={blocks.reloadItems} planId={plan} />}
           {settings.rings && <DayRings state={state} waterGoal={profile.waterGoal} />}
         </div>
       </div>

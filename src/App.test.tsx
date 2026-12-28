@@ -10,7 +10,7 @@ const data = vi.hoisted(() => ({
 vi.mock('./data/day', () => data)
 vi.mock('./data/blocks', () => {
   const none = async () => []
-  return { loadGlances: none, loadExtras: none, loadGoals: none, loadItems: none, loadSettings: async () => (await import('./core/blocks')).DEFAULTS, noExtras: (date: string) => ({ date, steps: 0, pages: 0, workout: false, quest: null, questDone: false }) }
+  return { loadGlances: none, loadExtras: none, loadGoals: none, loadItems: none, loadSettings: async () => (await import('./core/blocks')).DEFAULTS }
 })
 vi.mock('./data/inbox', () => ({ loadInbox: async () => [] }))
 vi.mock('./data/supabase', () => ({ configured: true, supabase: { auth: {} } }))

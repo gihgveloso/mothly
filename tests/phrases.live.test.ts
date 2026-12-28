@@ -16,8 +16,8 @@ const tasks = [
   { id: 'meds', title: 'Remédios', time: '08:00', date: DAY, done: false },
   { id: 'gym', title: 'Gym', time: '07:00', date: DAY, done: false },
 ]
-async function say(text: string, now = '09:00', list: InterpretRequest['tasks'] = tasks) {
-  const request: InterpretRequest = { text, today: DAY, now, tasks: list }
+async function say(text: string, now = '09:00', list: InterpretRequest['tasks'] = tasks, more: Partial<InterpretRequest> = {}) {
+  const request: InterpretRequest = { text, today: DAY, now, tasks: list, ...more }
   return readReply(await askGemini(buildPrompt(request)), request)
 }
 
@@ -38,6 +38,25 @@ describe.skipIf(!live)('real phrases', { timeout: 40_000 }, () => {
   })
   test('something done that was not planned', async () => {
     expect((await say('tomei o antibiótico', '09:00', [])).actions).toMatchObject([{ type: 'add_task', done: true, date: DAY }])
+  })
+  const more = { extras: { pages: 0, steps: 0 }, lists: ['Inbox', 'Groceries', 'Home', 'Ideas'] }
+  test('pages read go to Reading, and tick the reading task', async () => {
+    const reading = [{ id: 'read', title: 'Leitura', time: '20:00', date: DAY, done: false }]
+    const { actions } = await say('li 20 páginas', '09:00', reading, more)
+    expect(actions).toHaveLength(2)
+    expect(actions).toEqual(expect.arrayContaining([{ type: 'add_pages', pages: 20 }, { type: 'complete_task', taskId: 'read' }]))
+    expect((await say('li 20 páginas', '09:00', [], more)).actions).toEqual([{ type: 'add_pages', pages: 20 }])
+  })
+  test('pages can be corrected', async () => {
+    const { actions } = await say('na verdade foram só 10 páginas', '09:00', [], { ...more, extras: { pages: 20, steps: 0 } })
+    expect(actions).toEqual([{ type: 'add_pages', pages: -10 }])
+  })
+  test('steps and shopping', async () => {
+    expect((await say('andei 5 mil passos', '09:00', [], more)).actions).toEqual([{ type: 'log_steps', steps: 5000 }])
+    expect((await say('põe leite na lista de compras', '09:00', [], more)).actions).toMatchObject([{ type: 'add_item', list: 'Groceries' }])
+  })
+  test('bedtime with no morning or night is at night', async () => {
+    expect((await say('dormir às 10 e meia', '09:00', [], more)).actions).toMatchObject([{ type: 'add_task', date: DAY, time: '22:30' }])
   })
   test('an unclear request asks instead of guessing', async () => {
     const reply = await say('move it to later')

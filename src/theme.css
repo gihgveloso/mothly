@@ -90,6 +90,11 @@ button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-colo
     radial-gradient(44vmax 38vmax at 106% 96%, color-mix(in srgb, var(--lamp-3) 70%, transparent), transparent 72%),
     var(--bg);
 }
+/* In the installed app the page scrolls under the clock of the phone. */
+.shell::after {
+  content: ''; position: fixed; z-index: 2; inset: 0 0 auto; height: env(safe-area-inset-top); pointer-events: none;
+  background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+}
 .shell:has([data-mood='stormy']) { --lamp-1: rgb(120 108 160 / 0.42); --lamp-2: rgb(98 82 160 / 0.45); }
 .shell:has([data-mood='rainy']) { --lamp-2: rgb(98 148 215 / 0.42); }
 .shell:has([data-mood='cloudy']) { --lamp-2: rgb(180 172 196 / 0.38); }
@@ -324,7 +329,7 @@ h3 { font-size: 1.08rem; font-weight: 500; }
 .walk { display: grid; grid-template-columns: minmax(0, 196px) auto; align-items: center; justify-content: space-evenly; gap: 20px; }
 .walk .stack { justify-items: start; gap: 9px; }
 .walk-ring { position: relative; border-radius: 50%; }
-.walk-ring svg { display: block; touch-action: none; cursor: grab; }
+.walk-ring svg { display: block; width: 100%; height: auto; touch-action: none; cursor: grab; }
 .walk-ring circle { fill: none; stroke-width: 9; stroke-linecap: round; }
 .walk-ring .track { stroke: color-mix(in srgb, var(--ink) 13%, transparent); }
 .walk-ring .fill { stroke: #f0a0bb; transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset 0.6s ease-out; filter: drop-shadow(0 0 5px rgb(246 165 191 / 0.45)); }
@@ -472,7 +477,7 @@ li[data-done='true'] .bead::after { opacity: 0.45; box-shadow: none; }
 [data-theme='light'] .rings .core { stop-color: color-mix(in srgb, var(--tone) 40%, #fff); }
 .rings .body { stop-color: color-mix(in srgb, var(--tone) 62%, #fff4e6); }
 .rings .rim { stop-color: var(--tone); }
-.rings svg { overflow: visible; }
+.rings-body svg { width: 100%; height: auto; overflow: visible; }
 .rings ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .rings li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .rings li div { position: relative; display: grid; padding-left: 20px; }
@@ -499,7 +504,7 @@ li[data-done='true'] .bead::after { opacity: 0.45; box-shadow: none; }
 .segments [data-on='true'] { background: var(--water); }
 
 .dial { container-type: inline-size; position: relative; width: min(100%, 350px); margin: 6px auto 0; border-radius: 24px; }
-.dial svg { display: block; overflow: visible; }
+.dial svg { display: block; width: 100%; height: auto; overflow: visible; }
 .dial line { stroke: color-mix(in srgb, var(--lilac) 38%, transparent); stroke-width: 1.5; stroke-linecap: round; }
 .dial line[data-on='true'] { stroke: color-mix(in srgb, var(--lilac) 70%, var(--ink)); stroke-width: 2; filter: drop-shadow(0 0 3px var(--lilac)); }
 .dial .fan { fill: url(#fan); }

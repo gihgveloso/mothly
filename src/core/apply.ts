@@ -1,5 +1,5 @@
 import { minimumDay, shiftDay } from './rules'
-import type { Action, Change, DayLog, DayState, Task } from './types'
+import { MOST_PAGES, MOST_STEPS, type Action, type Change, type DayLog, type DayState, type Extras, type Task } from './types'
 
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n))
 
@@ -12,6 +12,21 @@ function sameTask(a: Task, b: Task) {
 
 function sameLog(a: DayLog, b: DayLog) {
   return a.waterGlasses === b.waterGlasses && a.sleepMin === b.sleepMin && a.mood === b.mood && a.minimum === b.minimum
+}
+
+const sameExtras = (a: Extras, b: Extras) =>
+  a.pages === b.pages && a.steps === b.steps && a.workout === b.workout && a.quest === b.quest && a.questDone === b.questDone
+
+/** The same merge the database does: pages and steps move by the difference, other fields only if they changed. */
+function mergeExtras(current: Extras, before: Extras, after: Extras): Extras {
+  return {
+    date: current.date,
+    pages: clamp(current.pages + after.pages - before.pages, 0, MOST_PAGES),
+    steps: clamp(current.steps + after.steps - before.steps, 0, MOST_STEPS),
+    workout: after.workout === before.workout ? current.workout : after.workout,
+    quest: after.quest === before.quest ? current.quest : after.quest,
+    questDone: after.questDone === before.questDone ? current.questDone : after.questDone,
+  }
 }
 
 /** The same merge the database does: water moves by the difference, other fields only if they changed. */
@@ -30,6 +45,10 @@ export function applyChanges(state: DayState, changes: Change[]): DayState {
     if (change.table === 'day_logs') {
       return change.after.date === s.date ? { ...s, log: mergeLog(s.log, change.before, change.after) } : s
     }
+    if (change.table === 'day_extras') {
+      return change.after.date === s.date ? { ...s, extras: mergeExtras(s.extras, change.before, change.after) } : s
+    }
+    if (change.table === 'list_items') return s
     const { before, after } = change
     const id = (after ?? before)?.id
     const stays = after !== null && after.date === s.date
@@ -51,6 +70,10 @@ function changesFor(state: DayState, action: Action, now: Date, newId: () => str
   const editLog = (edit: Partial<DayLog>): Change[] => {
     const after = { ...state.log, ...edit }
     return sameLog(state.log, after) ? [] : [{ table: 'day_logs', before: state.log, after }]
+  }
+  const editExtras = (edit: Partial<Extras>): Change[] => {
+    const after = { ...state.extras, ...edit }
+    return sameExtras(state.extras, after) ? [] : [{ table: 'day_extras', before: state.extras, after }]
   }
 
   switch (action.type) {
@@ -84,6 +107,14 @@ function changesFor(state: DayState, action: Action, now: Date, newId: () => str
     }
     case 'add_water':
       return editLog({ waterGlasses: Math.max(0, state.log.waterGlasses + Math.round(action.glasses)) })
+    case 'add_pages':
+      return editExtras({ pages: clamp(state.extras.pages + Math.round(action.pages), 0, MOST_PAGES) })
+    case 'log_steps':
+      return editExtras({ steps: clamp(Math.round(action.steps), 0, MOST_STEPS) })
+    case 'add_item': {
+      const title = action.title.trim()
+      return title ? [{ table: 'list_items', before: null, after: { id: newId(), list: action.list, title, done: false } }] : null
+    }
     case 'log_sleep':
       return editLog({ sleepMin: clamp(Math.round(action.minutes), 0, 1440) })
     case 'set_mood':
@@ -143,6 +174,24 @@ function reverse(state: DayState, change: Change): Change | null {
       minimum: now.minimum === after.minimum ? before.minimum : now.minimum,
     }
     return sameLog(now, restored) ? null : { table: 'day_logs', before: now, after: restored }
+  }
+
+  if (change.table === 'day_extras') {
+    const { before, after } = change
+    const now = state.extras
+    const restored: Extras = {
+      date: now.date,
+      pages: clamp(now.pages - (after.pages - before.pages), 0, MOST_PAGES),
+      steps: clamp(now.steps - (after.steps - before.steps), 0, MOST_STEPS),
+      workout: now.workout === after.workout ? before.workout : now.workout,
+      quest: now.quest === after.quest ? before.quest : now.quest,
+      questDone: now.questDone === after.questDone ? before.questDone : now.questDone,
+    }
+    return sameExtras(now, restored) ? null : { table: 'day_extras', before: now, after: restored }
+  }
+  // The lists are not in `state`, so the database checks the item when saving.
+  if (change.table === 'list_items') {
+    return change.after ? { table: 'list_items', before: change.after, after: null } : { table: 'list_items', before: null, after: change.before }
   }
 
   const { before, after } = change

@@ -1,4 +1,4 @@
-import type { DayLog, DayState, Task } from '../core/types'
+import { noExtras, type DayLog, type DayState, type Extras, type Task } from '../core/types'
 
 export const DAY = '2026-12-28'
 export const NEXT = '2026-12-29'
@@ -25,7 +25,9 @@ export const log = (over: Partial<DayLog> = {}): DayLog => ({
   ...over,
 })
 
-export const day = (tasks: Task[] = [], over: Partial<DayLog> = {}): DayState => ({ date: DAY, tasks, log: log(over) })
+export const extras = (over: Partial<Extras> = {}): Extras => ({ ...noExtras(DAY), ...over })
+
+export const day = (tasks: Task[] = [], over: Partial<DayLog> = {}, more: Partial<Extras> = {}): DayState => ({ date: DAY, tasks, log: log(over), extras: extras(more) })
 
 /** A moment of the test day on the device clock. */
 export const at = (time: string) => new Date(`${DAY}T${time}:00`)

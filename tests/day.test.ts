@@ -75,6 +75,17 @@ test('minimum day survives reopening the app, and undo fetches tasks back from t
   expect(applyChanges(after, []).tasks).toHaveLength(3)
 })
 
+test('pages said out loud are saved with the day, and undo takes them back', async () => {
+  const before = await loadDay(DAY)
+  const { changes } = applyActions(before, [{ type: 'add_pages', pages: 20 }, { type: 'add_item', list: 'Ideas', title: 'Reel' }], at('09:00'), newId)
+  await saveChanges(changes)
+  const after = await loadDay(DAY)
+  expect(after.extras).toMatchObject({ pages: 20, steps: 0 })
+  expect(await saveChanges(undoChanges(after, changes), { undo: true })).toBe(0)
+  expect(await loadDay(DAY)).toEqual(before)
+  expect((await local.db.query('select * from list_items')).rows).toEqual([])
+})
+
 test('a stale edit is reported as a conflict', async () => {
   await expect(saveChanges([{ table: 'tasks', before: task({ id: newId() }), after: null }])).rejects.toMatchObject({ kind: 'conflict' })
 })

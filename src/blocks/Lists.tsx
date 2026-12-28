@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Icon } from '../components/Icon'
-import type { DayState } from '../core/types'
-import type { ListItem } from '../data/blocks'
+import { listNames } from '../core/blocks'
+import type { DayState, ListItem } from '../core/types'
 import { InterpretError, interpret, interpretProblem } from '../data/interpret'
 import { startRecording, type Recording } from '../voice/record'
 import { AddButton, Block } from './Block'
-
-const FIRST = ['Inbox', 'Groceries', 'Home', 'Ideas']
 
 interface Props {
   items: ListItem[]
@@ -23,7 +21,7 @@ export function Lists({ items, state, onSave, onRemove }: Props) {
   const [mic, setMic] = useState<'off' | 'on' | 'reading'>('off')
   const [problem, setProblem] = useState('')
   const recording = useRef<Recording | null>(null)
-  const names = [...new Set([...FIRST, ...items.map((i) => i.list), ...made])]
+  const names = [...new Set([...listNames(items), ...made])]
   const shown = items.filter((i) => i.list === list).sort((a, b) => Number(a.done) - Number(b.done))
 
   useEffect(() => () => recording.current?.cancel(), [])

@@ -1,18 +1,7 @@
 import { DEFAULTS, readSettings, type Settings } from '../core/blocks'
-import type { Mood } from '../core/types'
+import type { Extras, ListItem, Mood } from '../core/types'
 import { DataError, toDataError } from './errors'
 import { supabase } from './supabase'
-
-export interface Extras {
-  date: string
-  steps: number
-  pages: number
-  workout: boolean
-  /** Which side quest is on the card, when it isn't the one of the day. */
-  quest: number | null
-  questDone: boolean
-}
-export const noExtras = (date: string): Extras => ({ date, steps: 0, pages: 0, workout: false, quest: null, questDone: false })
 
 export interface Goal {
   id: string
@@ -20,12 +9,6 @@ export interface Goal {
   why: string
   ifText: string
   thenText: string
-}
-export interface ListItem {
-  id: string
-  list: string
-  title: string
-  done: boolean
 }
 export interface DayGlance {
   date: string
@@ -80,10 +63,6 @@ export async function loadExtras(from: string, to: string): Promise<Extras[]> {
   )
   return rows.map(({ quest_done, ...r }) => ({ ...r, questDone: quest_done }))
 }
-export async function saveExtras({ questDone, ...extras }: Extras): Promise<void> {
-  await ask(supabase.from('day_extras').upsert({ ...extras, quest_done: questDone }, { onConflict: 'user_id,date' }))
-}
-
 export async function loadGoals(): Promise<Goal[]> {
   const rows = await ask<{ id: string; title: string; why: string; if_text: string; then_text: string }[]>(
     supabase.from('goals').select('id, title, why, if_text, then_text').order('created_at'),

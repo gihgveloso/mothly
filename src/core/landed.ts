@@ -27,8 +27,17 @@ export function landed(changes: Change[], today: string): Landed[] {
       if (before?.done && !after.done) return [{ what: after.title, where: 'Not done yet' }]
       return [{ what: after.title, where: when(after, today) }]
     }
-    const { before, after } = change
+    if (change.table === 'list_items') {
+      return change.after ? [{ what: change.after.title, where: `In ${change.after.list}` }] : [{ what: change.before.title, where: `Off ${change.before.list}` }]
+    }
     const lines: Landed[] = []
+    if (change.table === 'day_extras') {
+      const { before, after } = change
+      if (after.pages !== before.pages) lines.push({ what: 'Reading', where: `${count(after.pages, 'page')} today` })
+      if (after.steps !== before.steps) lines.push({ what: 'Steps', where: `${after.steps.toLocaleString('en-US')} today` })
+      return lines
+    }
+    const { before, after } = change
     if (after.waterGlasses !== before.waterGlasses) {
       lines.push({ what: 'Water', where: `${count(after.waterGlasses, 'glass', 'glasses')} so far` })
     }

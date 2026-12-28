@@ -29,10 +29,10 @@ Pedido da Giovanna com prints do Yanny, feito antes da etapa 2. Faz parte dos bl
 A etapa está encerrada em código. Estes itens não foram feitos ou confirmados e podem ser combinados com ela no próximo chat.
 1. Feito em 27/12: `npm run test:ai` passou nas cinco frases, cerca de 1 segundo cada. `GEMINI_MODEL` é uma lista, `gemini-3.5-flash-lite,gemini-3.8-flash`, e o app passa para o próximo quando um falha. O ambiente do Claude não alcança o Gemini.
 2. Login e questionário feitos em 27/12, com dados reais na tela. A frase principal, digitada e falada, com Undo, e o Arrange foram aprovados por ela.
-3. Repositório privado no GitHub e projeto na Vercel. Pedir confirmação antes de cada push ou deploy.
-4. Variáveis na Vercel: as do README, sem `SUPABASE_SECRET_KEY`.
+3. Feito em 28/12: repositório `gihgveloso/mothly` e projeto `mothly` na Vercel, publicado e aberto no iPhone. Cada push no `main` publica sozinho. O git é da Giovanna: o Claude não faz commit, push nem troca de branch, só passa os comandos. O repositório é público por escolha dela, então nada de chaves, dados pessoais ou prints do Yanny no git.
+4. Feito em 28/12: variáveis na Vercel. A integração do Supabase com a Vercel acrescentou outras, entre elas a `SUPABASE_SECRET_KEY`. O app não usa nenhuma, e falta confirmar se ela desconectou.
 5. Roteiro do iPhone, no README. O microfone exige https.
-6. Trocar o e-mail provisório dos commits (`planner@localhost`) antes do push, se ela quiser.
+6. Feito em 28/12: os commits usam o e-mail privado do GitHub dela. Os 50 primeiros ficaram com `planner@localhost`.
 
 ## Decisões de visual
 - Nome do app: Mothly (moth com monthly), definido em `src/config.ts`. A pasta continua `planner`.
@@ -51,7 +51,13 @@ A etapa está encerrada em código. Estes itens não foram feitos ou confirmados
 - `node_modules` na pasta é do Windows. Um ambiente Linux deve trabalhar em um clone e trazer os commits com `git pull --ff-only`.
 
 ## Depois
-Etapa 2 (My week, Notes, Goals, lembretes, livros, passos, suplementos, ciclo) precisa de plano próprio antes do código. Há prints do Yanny web de My week, Notes e Coaches só na conversa anterior, então a Giovanna reenvia.
+O plano da etapa 2 está em `docs/superpowers/plans/2026-12-28-planner-etapa-2.md` e foi aprovado em 28/12, na ordem A, B, C e D.
+
+Entrega A escrita e testada em 28/12, na pasta e sem commit: anéis, faixa do topo, abertura sem internet, e frases que alcançam Reading, Steps e My lists com Undo. `003_phrase.sql` precisa rodar no Supabase antes do push. Falta ela rodar `npm run test:ai`, publicar e conferir no iPhone. Sem internet, o microfone e o adicionar não funcionam, como na spec, e ela disse que não precisa mudar. Nos lembretes, o nome do remédio aparece na tela bloqueada, por escolha dela.
+
+ Os prints do Yanny chegaram em 28/12, e o que importa de My week e Notes está descrito no plano.
+
+Coaches, para a etapa 3: cartões grandes e coloridos, três por linha no computador, cada um com o mascote vestido para o tema, nome e uma frase curta. A conversa tem respostas curtas, sugestões prontas acima do campo (planejar hoje, dia difícil, planejar amanhã), microfone, e um cartão que lista as mudanças propostas com recusar ou aceitar. No Mothly, quem aparece é a Lumi, com textos próprios.
 
 Para depois, sem etapa definida: o app todo em português, com opção de idioma na aba Me (detalhes na spec).
 

@@ -16,6 +16,10 @@ export const BLOCKS = {
 } as const
 export type BlockId = keyof typeof BLOCKS
 
+/** The lists everyone starts with. Another one begins with its first item. */
+export const LISTS = ['Inbox', 'Groceries', 'Home', 'Ideas']
+export const listNames = (items: { list: string }[]) => [...new Set([...LISTS, ...items.map((i) => i.list)])]
+
 /** A daily routine can also show up inside one of these blocks. */
 export type Area = 'meds' | 'move' | 'sleep'
 

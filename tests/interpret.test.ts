@@ -63,6 +63,32 @@ test('invalid action is dropped, valid ones kept', async () => {
   expect((await (await post()).json()).actions).toEqual([{ type: 'add_water', glasses: 1 }])
 })
 
+const spoken = [
+  { type: 'add_pages', pages: 20 },
+  { type: 'log_steps', steps: 5000 },
+  { type: 'add_item', list: 'groceries', title: 'Leite' },
+]
+const lists = ['Inbox', 'Groceries']
+
+test('pages, steps and list items reach the blocks', async () => {
+  reply({ actions: [...spoken, { type: 'add_item', list: 'Nowhere', title: 'Pilha' }] })
+  expect((await (await post({ ...body, extras: { pages: 0, steps: 0 }, lists })).json()).actions).toEqual([
+    spoken[0], spoken[1], { type: 'add_item', list: 'Groceries', title: 'Leite' }, { type: 'add_item', list: 'Inbox', title: 'Pilha' },
+  ])
+  expect(JSON.parse(ask.mock.calls[0][0].context)).toMatchObject({ extras: { pages: 0, steps: 0 }, lists })
+})
+
+// The app already open on a phone would not know what to do with them.
+test('new actions are dropped when the request has no extras', async () => {
+  reply({ actions: [...spoken, { type: 'complete_task', taskId: 'gym' }] })
+  expect((await (await post()).json()).actions).toEqual([{ type: 'complete_task', taskId: 'gym' }])
+})
+
+test('impossible amounts are dropped', async () => {
+  reply({ actions: [{ type: 'add_pages', pages: 5001 }, { type: 'add_pages', pages: 0 }, { type: 'log_steps', steps: -5 }, spoken[0]] })
+  expect((await (await post({ ...body, extras: { pages: 0, steps: 0 }, lists })).json()).actions).toEqual([spoken[0]])
+})
+
 test('taskId outside the list is dropped', async () => {
   reply({ actions: [{ type: 'complete_task', taskId: 'someone-else' }, { type: 'complete_task', taskId: 'gym' }] })
   expect((await (await post()).json()).actions).toEqual([{ type: 'complete_task', taskId: 'gym' }])
@@ -79,6 +105,24 @@ test('what the model leaves out is filled in safely', async () => {
     { type: 'move_task', taskId: 'gym', date: NEXT, time: '07:00' },
     { type: 'add_task', title: 'Remédio da noite', date: DAY, time: null, durationMin: 30, kind: 'flexible', done: true },
   ])
+})
+
+test('a time that has gone by today is tomorrow, whatever the model says', async () => {
+  const at = async (now: string, actions: object[]) => {
+    reply({ actions })
+    return (await (await post({ ...body, now })).json()).actions.map((a: { date?: string }) => a.date)
+  }
+  const six = { type: 'move_task', taskId: 'gym', date: DAY, time: '18:00' }
+  const dentist = { type: 'add_task', title: 'Dentist', date: DAY, time: '15:00' }
+  expect(await at('19:00', [six, dentist])).toEqual([NEXT, NEXT])
+  expect(await at('17:00', [six])).toEqual([DAY])
+  // Just started, already done, or only the day was changed: it stays today.
+  expect(await at('18:10', [six])).toEqual([DAY])
+  expect(await at('19:00', [{ ...dentist, done: true }])).toEqual([DAY])
+  expect(await at('19:00', [six, { type: 'complete_task', taskId: 'gym' }])).toEqual([DAY, undefined])
+  reply({ actions: [{ type: 'move_task', taskId: 'gym', date: DAY, time: '07:00' }] })
+  const later = await post({ ...body, now: '19:00', tasks: [{ ...tasks[1], date: NEXT }] })
+  expect((await later.json()).actions).toMatchObject([{ date: DAY }])
 })
 
 test('a question changes nothing', async () => {

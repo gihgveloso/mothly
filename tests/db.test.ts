@@ -1,5 +1,6 @@
 // @vitest-environment node
 import type { PGlite } from '@electric-sql/pglite'
+import { readFileSync } from 'node:fs'
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { A, B, actAs, openDb } from './helpers/db'
 
@@ -24,6 +25,7 @@ const task = (over: object = {}) => ({
 const log = (over: object = {}) => ({ date: DAY, water_glasses: 0, sleep_min: null, mood: null, minimum: false, ...over })
 const apply = async (changes: object[], skip = false) =>
   (await db.query<{ n: number }>('select apply_changes($1::jsonb, $2) as n', [JSON.stringify(changes), skip])).rows[0].n
+const extras = (over: object = {}) => ({ date: DAY, steps: 0, pages: 0, workout: false, quest: null, quest_done: false, ...over })
 const rows = async (sql: string) => (await db.query<Record<string, unknown>>(sql)).rows
 
 describe('isolation', () => {
@@ -122,6 +124,44 @@ describe('apply_changes', () => {
     await apply([{ table: 'day_logs', before: log({ mood: 'rainy' }), after: log({ mood: 'sunny' }) }])
     await apply([{ table: 'day_logs', before: log({ mood: 'rainy' }), after: log() }], true)
     expect(await rows('select mood, sleep_min from day_logs')).toEqual([{ mood: 'sunny', sleep_min: 420 }])
+  })
+
+  test('adds pages and steps by difference, and other fields only when they changed', async () => {
+    await apply([{ table: 'day_extras', before: extras(), after: extras({ pages: 20, workout: true }) }])
+    await apply([{ table: 'day_extras', before: extras(), after: extras({ pages: 5, steps: 900, quest: 3 }) }])
+    expect(await rows('select pages, steps, workout, quest from day_extras')).toEqual([{ pages: 25, steps: 900, workout: true, quest: 3 }])
+    await apply([{ table: 'day_extras', before: extras({ pages: 90 }), after: extras() }])
+    await apply([{ table: 'day_extras', before: extras(), after: extras({ steps: 199_999 }) }])
+    expect(await rows('select pages, steps from day_extras')).toEqual([{ pages: 0, steps: 200_000 }])
+  })
+
+  test('undoing the quest keeps a newer one', async () => {
+    await apply([{ table: 'day_extras', before: extras(), after: extras({ quest: 1 }) }])
+    await apply([{ table: 'day_extras', before: extras({ quest: 1 }), after: extras({ quest: 2 }) }])
+    await apply([{ table: 'day_extras', before: extras({ quest: 1 }), after: extras() }], true)
+    expect(await rows('select quest from day_extras')).toEqual([{ quest: 2 }])
+  })
+
+  test('a list item is added, and undo removes it unless it changed since', async () => {
+    const milk = { id: T1, list: 'Groceries', title: 'Leite', done: false }
+    await apply([{ table: 'list_items', before: null, after: milk }])
+    await actAs(db, B)
+    expect(await apply([{ table: 'list_items', before: milk, after: null }], true)).toBe(1)
+    await actAs(db, A)
+    await db.exec('update list_items set done = true')
+    expect(await apply([{ table: 'list_items', before: milk, after: null }], true)).toBe(1)
+    await db.exec('update list_items set done = false')
+    expect(await apply([{ table: 'list_items', before: milk, after: null }], true)).toBe(0)
+    expect(await rows('select * from list_items')).toEqual([])
+  })
+
+  test('running the migration again changes nothing', async () => {
+    await db.exec('reset role')
+    await db.exec(readFileSync('supabase/migrations/003_phrase.sql', 'utf8'))
+    await actAs(db, null)
+    await expect(apply([])).rejects.toThrow(/permission denied/)
+    await actAs(db, A)
+    expect(await apply([])).toBe(0)
   })
 
   test('undo works after the routine itself was deleted', async () => {

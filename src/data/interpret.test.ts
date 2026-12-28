@@ -26,6 +26,8 @@ test('sends the sentence with the local time and only what the AI needs about ea
   expect(JSON.parse(init.body)).toEqual({
     text: 'gym at 6', today: DAY, now: '09:05',
     tasks: [{ id: 'g', title: 'Gym', time: '07:00', date: DAY, done: false, kind: 'flexible', durationMin: 30 }],
+    extras: { pages: 0, steps: 0 },
+    lists: [],
   })
 })
 

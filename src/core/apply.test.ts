@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { DAY, NEXT, at, day, ids, task } from '../test/make'
+import { DAY, NEXT, at, day, extras, ids, task } from '../test/make'
 import { applyActions, applyChanges, undoChanges } from './apply'
 import type { Action, DayState } from './types'
 
@@ -42,6 +42,23 @@ describe('applyActions', () => {
 
   test('water never below 0', () => {
     expect(run(day([], { waterGlasses: 1 }), { type: 'add_water', glasses: -3 }).state.log.waterGlasses).toBe(0)
+  })
+
+  test('pages add up, and never go below 0', () => {
+    expect(run(day([], {}, { pages: 12 }), { type: 'add_pages', pages: 20 }).state.extras.pages).toBe(32)
+    expect(run(day([], {}, { pages: 12 }), { type: 'add_pages', pages: -20 }).state.extras.pages).toBe(0)
+  })
+
+  test('steps are the total of the day, and the rest of the blocks stays', () => {
+    const { state } = run(day([], {}, { steps: 3000, workout: true }), { type: 'log_steps', steps: 5000 })
+    expect(state.extras).toEqual(extras({ steps: 5000, workout: true }))
+  })
+
+  test('an item for a list does not touch the day', () => {
+    const start = day()
+    const { state, changes } = run(start, { type: 'add_item', list: 'Groceries', title: ' Leite ' })
+    expect(state).toEqual(start)
+    expect(changes).toEqual([{ table: 'list_items', before: null, after: { id: 'new-1', list: 'Groceries', title: 'Leite', done: false } }])
   })
 
   test('sleep and mood can be corrected', () => {
@@ -97,6 +114,17 @@ describe('undoChanges', () => {
     const { state, changes } = run(day([], { waterGlasses: 1 }), { type: 'add_water', glasses: 2 })
     const later = run(state, { type: 'add_water', glasses: 1 }, { type: 'set_mood', mood: 'sunny' }).state
     expect(undo(later, changes).log).toMatchObject({ waterGlasses: 2, mood: 'sunny' })
+  })
+
+  test('undo takes back only those pages, and leaves the steps logged since', () => {
+    const { state, changes } = run(day(), { type: 'add_pages', pages: 20 })
+    const later = run(state, { type: 'add_pages', pages: 5 }, { type: 'log_steps', steps: 900 }).state
+    expect(undo(later, changes).extras).toEqual(extras({ pages: 5, steps: 900 }))
+  })
+
+  test('undo removes the list item', () => {
+    const { state, changes } = run(day(), { type: 'add_item', list: 'Ideas', title: 'Reel' })
+    expect(undoChanges(state, changes)).toEqual([{ table: 'list_items', before: changes[0].after, after: null }])
   })
 
   test('undo of a mood keeps a newer mood', () => {

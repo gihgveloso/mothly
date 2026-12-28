@@ -57,6 +57,10 @@ Cada etapa termina em um app utilizável. A navegação tem seis abas, Today, My
 - Medalhas em cinco níveis de raridade
 - Respiração guiada e horóscopo do dia
 
+### Para depois, o app todo em português
+
+Pedido em 27/12/2026, ainda sem etapa definida. Uma opção de idioma na aba Me, inglês ou português, muda todos os textos do app, ou seja, telas, avisos, erros, datas, perguntas e respostas da IA, e o e-mail com o código. Os títulos das tarefas continuam no idioma em que foram ditos.
+
 ## Visual
 
 O clima segue as telas do Yanny (celular e web), com fundo de fumaça escura iluminado por gradientes desfocados em pérola, rosa e violeta, cartões de vidro e números pontilhados. A letra é sem serifa, fina nos títulos e mais forte na ênfase. No celular a navegação é uma barra de vidro flutuante, e no computador é um painel lateral, com a tela Today em duas colunas. O mascote aparece em um lugar por tela, sobre uma luz clara para não se camuflar, e o humor usa ícones de clima.

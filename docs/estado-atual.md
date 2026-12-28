@@ -5,9 +5,10 @@ Leia também a spec e o plano em `docs/superpowers`. Onde divergirem, vale este 
 ## Pronto e testado
 - Tasks 1 a 9 da etapa 1, no branch `etapa-1`, sem push e sem deploy.
 - Supabase no projeto real: tabelas, funções, isolamento entre usuárias, login por código e SMTP do Gmail na porta 587.
-- Visual conferido em celular, tablet e computador. Falta a aprovação final da Giovanna na última versão.
+- Visual conferido em celular, tablet e computador. A Giovanna deu a etapa 1 por feita em 27/12.
 
-## Falta para fechar a etapa 1
+## O que ficou da etapa 1 para publicar
+A etapa está encerrada em código. Estes itens não foram feitos ou confirmados e podem ser combinados com ela no próximo chat.
 1. Feito em 27/12: `npm run test:ai` passou nas cinco frases, cerca de 1 segundo cada. `GEMINI_MODEL` é uma lista, `gemini-3.5-flash-lite,gemini-3.8-flash`, e o app passa para o próximo quando um falha. O ambiente do Claude não alcança o Gemini.
 2. Login e questionário feitos em 27/12, com dados reais na tela. Falta confirmar a frase principal, digitada e falada, com Undo.
 3. Repositório privado no GitHub e projeto na Vercel. Pedir confirmação antes de cada push ou deploy.
@@ -32,3 +33,5 @@ Leia também a spec e o plano em `docs/superpowers`. Onde divergirem, vale este 
 
 ## Depois
 Etapa 2 (My week, Notes, Goals, lembretes, livros, passos, suplementos, ciclo) precisa de plano próprio antes do código. Há prints do Yanny web de My week, Notes e Coaches só na conversa anterior, então a Giovanna reenvia.
+
+Para depois, sem etapa definida: o app todo em português, com opção de idioma na aba Me (detalhes na spec).

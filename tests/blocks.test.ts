@@ -2,7 +2,7 @@
 import type { PGlite } from '@electric-sql/pglite'
 import { beforeAll, expect, test, vi } from 'vitest'
 import { DEFAULTS } from '../src/core/blocks'
-import { noExtras, type Extras } from '../src/core/types'
+import { ALL_DAYS, noExtras, type Extras } from '../src/core/types'
 import { DAY, NEXT } from '../src/test/make'
 import { A, actAs, openDb } from './helpers/db'
 
@@ -53,7 +53,7 @@ test('goals and list items are saved, changed and removed', async () => {
 })
 
 test('a glance at the week, and looking at another day does not start it', async () => {
-  await saveRoutines([{ id: crypto.randomUUID(), title: 'Remédios', time: '08:00', durationMin: 5, kind: 'fixed' }], [])
+  await saveRoutines([{ id: crypto.randomUUID(), title: 'Remédios', time: '08:00', durationMin: 5, kind: 'fixed', weekdays: ALL_DAYS }], [])
   const today = await loadDay(DAY)
   await saveChanges([{ table: 'day_logs', before: today.log, after: { ...today.log, waterGlasses: 3 } }])
   expect(await loadDay(NEXT, false)).toEqual({ date: NEXT, tasks: [], log: { date: NEXT, waterGlasses: 0, sleepMin: null, mood: null, minimum: false }, extras: { ...noExtras(NEXT), workout: true } })

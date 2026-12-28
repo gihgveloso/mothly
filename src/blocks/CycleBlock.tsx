@@ -3,11 +3,8 @@ import { Moon } from '../components/Moon'
 import { cycleDay, moonOf, type Cycle, type Energy } from '../core/blocks'
 import { addDays } from '../core/date'
 import { dayAndMonth } from '../core/words'
-import { readLocal, removeLocal, writeLocal } from '../data/storage'
+import { eraseCycle, readCycle, writeCycle } from '../data/cycle'
 import { Block } from './Block'
-
-/** Kept only on this device, one for each person who signs in here. It never goes to the database or the AI. */
-const key = () => `cycle:${readLocal<string>('last-user') ?? ''}`
 
 const PARTS = [
   { name: 'period', tone: 'rose', line: 'A good time to go lighter and ask less of the day.' },
@@ -24,11 +21,11 @@ function partOf(day: number, { length, period }: Cycle) {
 const ENERGY: Energy[] = ['Low', 'Okay', 'Good']
 
 export function CycleBlock({ date }: { date: string }) {
-  const [cycle, setCycle] = useState<Cycle | null>(() => readLocal<Cycle>(key()))
+  const [cycle, setCycle] = useState<Cycle | null>(() => readCycle())
   const [editing, setEditing] = useState(false)
   const save = (next: Cycle) => {
     setCycle(next)
-    writeLocal(key(), next)
+    writeCycle(next)
   }
   const day = cycle && cycleDay(cycle.start, cycle.length, date)
   const now = cycle && day ? { day, moon: moonOf(day, cycle), part: partOf(day, cycle) } : null
@@ -113,7 +110,7 @@ export function CycleBlock({ date }: { date: string }) {
               type="button"
               className="quiet"
               onClick={() => {
-                removeLocal(key())
+                eraseCycle()
                 setCycle(null)
                 setEditing(false)
               }}

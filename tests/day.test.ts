@@ -3,7 +3,8 @@
 import type { PGlite } from '@electric-sql/pglite'
 import { beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import { applyActions, applyChanges, undoChanges } from '../src/core/apply'
-import { DAY, NEXT, at, task } from '../src/test/make'
+import { ALL_DAYS } from '../src/core/types'
+import { DAY, NEXT, at, series, task } from '../src/test/make'
 import { A, actAs, openDb } from './helpers/db'
 
 const local = vi.hoisted(() => ({}) as { db: PGlite })
@@ -12,17 +13,18 @@ vi.mock('../src/data/supabase', async () => {
   return { supabase: fakeSupabase(() => local.db) }
 })
 import { addToInbox, loadInbox, removeFromInbox } from '../src/data/inbox'
+import { loadAhead, loadRange, loadSeries } from '../src/data/calendar'
 import { loadDay, loadProfile, loadRoutines, saveChanges, saveProfile, saveRoutines } from '../src/data/day'
 
 const R = '20000000-0000-4000-8000-000000000001'
-const meds = { id: R, title: 'Remédios', time: '08:00', durationMin: 5, kind: 'flexible' as const }
+const meds = { id: R, title: 'Remédios', time: '08:00', durationMin: 5, kind: 'flexible' as const, weekdays: ALL_DAYS }
 const newId = () => crypto.randomUUID()
 
 beforeAll(async () => {
   local.db = await openDb()
 }, 30_000)
 beforeEach(async () => {
-  await local.db.exec('reset role; truncate profiles, routines, tasks, day_logs, inbox, settings, day_extras, goals, list_items cascade')
+  await local.db.exec('reset role; truncate profiles, routines, tasks, day_logs, inbox, settings, day_extras, goals, list_items, series cascade')
   await actAs(local.db, A)
 })
 
@@ -84,6 +86,26 @@ test('pages said out loud are saved with the day, and undo takes them back', asy
   expect(await saveChanges(undoChanges(after, changes), { undo: true })).toBe(0)
   expect(await loadDay(DAY)).toEqual(before)
   expect((await local.db.query('select * from list_items')).rows).toEqual([])
+})
+
+test('looking ahead shows the routines of that day without beginning it', async () => {
+  await saveRoutines([meds, { ...meds, id: newId(), title: 'Gym', weekdays: [1] }], [])
+  const ahead = await loadAhead(NEXT)
+  expect(ahead.tasks).toMatchObject([{ id: `${R}:${NEXT}`, title: 'Remédios', routineId: R }])
+  expect((await loadDay(NEXT, false)).tasks).toEqual([])
+})
+
+test('a week brings its tasks, what repeats and what was skipped', async () => {
+  const pilates = series({ id: newId(), weekdays: [1, 2] })
+  await saveChanges([{ table: 'series', before: null, after: pilates }])
+  const { tasks } = await loadDay(DAY)
+  expect(tasks).toMatchObject([{ title: 'Pilates', life: 'sport', seriesId: pilates.id }])
+  await saveChanges([{ table: 'tasks', before: tasks[0], after: null }])
+  await saveChanges([{ table: 'tasks', before: null, after: task({ id: newId(), title: 'Prova', date: NEXT, life: 'study', sourceUid: 'u1' }) }])
+  expect(await loadRange(DAY, NEXT)).toMatchObject({
+    tasks: [{ title: 'Prova', life: 'study', sourceUid: 'u1' }], series: [pilates], skips: [{ seriesId: pilates.id, date: DAY }],
+  })
+  expect(await loadSeries()).toEqual([pilates])
 })
 
 test('a stale edit is reported as a conflict', async () => {

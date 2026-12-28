@@ -10,7 +10,7 @@ const isMovable = (t: Task) => t.kind === 'flexible' && !t.done
 
 /** One-off tasks go to tomorrow. A daily routine just leaves today: tomorrow has its own copy. */
 function leaveToday(task: Task): Change {
-  const after = task.routineId ? null : { ...task, date: addDays(task.date, 1) }
+  const after = task.routineId ? null : { ...task, date: addDays(task.date, 1), seriesId: null }
   return { table: 'tasks', before: task, after }
 }
 

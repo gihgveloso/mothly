@@ -6,7 +6,7 @@ import { DayRings } from './DayRings'
 test('shows the plan, the water and the daily routines in words', () => {
   render(<DayRings state={day([task({ id: 'a', done: true }), task({ id: 'b', routineId: 'r' })], { waterGlasses: 10 })} waterGoal={8} />)
   expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-    'Day plan1 of 2 done50%', 'Water10 of 8 glasses100%', 'Every day0 of 1 done0%',
+    'Day plan1 of 2 done50%', 'Water10 of 8 glasses100%', 'Routines0 of 1 done0%',
   ])
 })
 

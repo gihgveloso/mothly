@@ -11,6 +11,7 @@ import { Me } from './screens/Me'
 import { Onboarding } from './screens/Onboarding'
 import { SignIn } from './screens/SignIn'
 import { Today } from './screens/Today'
+import { Week } from './screens/Week'
 
 const TABS = ['Today', 'My week', 'Notes', 'Coaches', 'Goals', 'Me'] as const
 type Tab = (typeof TABS)[number]
@@ -26,7 +27,7 @@ function Screen({ tab, profile, onProfile }: ScreenProps & { tab: Tab }) {
     case 'Today':
       return <Today profile={profile} onProfile={onProfile} />
     case 'My week':
-      return <ComingSoon title="My week" line="Your week and month side by side, with a colour for each part of life." />
+      return <Week />
     case 'Notes':
       return <ComingSoon title="Notes" line="Shopping, home and stray ideas, each in its own list." />
     case 'Coaches':

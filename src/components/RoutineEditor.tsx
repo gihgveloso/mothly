@@ -1,6 +1,9 @@
 import { useId, useState, type FormEvent } from 'react'
 import type { Routine } from '../data/day'
 import { saveProblem } from '../data/errors'
+import { daysInWords } from '../core/series'
+import { ALL_DAYS } from '../core/types'
+import { DayPicker } from './DayPicker'
 import { Icon } from './Icon'
 import { Sheet } from './Sheet'
 
@@ -10,6 +13,7 @@ export const newRoutine = (over: Partial<Routine> = {}): Routine => ({
   time: null,
   durationMin: 10,
   kind: 'flexible',
+  weekdays: ALL_DAYS,
   ...over,
 })
 
@@ -18,7 +22,7 @@ const byTime = (a: Routine, b: Routine) => (a.time ?? '99').localeCompare(b.time
 
 /** The questions about one routine. */
 export function RoutineFields({ routine, example, onChange }: { routine: Routine; example: string; onChange(change: Partial<Routine>): void }) {
-  const { title, time, durationMin, kind } = routine
+  const { title, time, durationMin, kind, weekdays } = routine
   const name = useId()
   return (
     <>
@@ -41,6 +45,10 @@ export function RoutineFields({ routine, example, onChange }: { routine: Routine
         {time !== null && (
           <input type="time" aria-label="Time" required value={time} onChange={(e) => e.target.value && onChange({ time: e.target.value })} />
         )}
+      </fieldset>
+      <fieldset>
+        <legend>Which days</legend>
+        <DayPicker value={weekdays} onChange={(days) => onChange({ weekdays: days })} />
       </fieldset>
       <fieldset>
         <legend>How many minutes</legend>
@@ -70,7 +78,7 @@ interface Props {
   onRemove(id: string): Promise<void> | void
 }
 
-/** The daily routines, one line each. A line opens to be changed. */
+/** The routines, one line each. A line opens to be changed. */
 export function RoutineEditor({ routines, onSave, onRemove }: Props) {
   const [open, setOpen] = useState<{ routine: Routine; isNew: boolean } | null>(null)
   return (
@@ -84,7 +92,7 @@ export function RoutineEditor({ routines, onSave, onRemove }: Props) {
                 <span className="routine-title">
                   {r.title}
                   <small className="soft">
-                    {r.durationMin} min
+                    {daysInWords(r.weekdays)}, {r.durationMin} min
                     {r.kind === 'fixed' && <><Icon name="Lock" /> Stays put</>}
                   </small>
                 </span>

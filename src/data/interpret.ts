@@ -36,6 +36,7 @@ export async function interpret(input: { text?: string; audio?: Blob }, state: D
     // Also tells the server that this version knows what to do with pages, steps and lists.
     extras: { pages: state.extras.pages, steps: state.extras.steps },
     lists: lists.slice(0, 50),
+    repeats: true,
   }
   let response: Response
   try {

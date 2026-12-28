@@ -1,4 +1,5 @@
 import { addDays } from './date'
+import { repeatInWords } from './series'
 import type { Change, Task } from './types'
 import { MOOD_NAMES, count, dayAndMonth, duration, weekday } from './words'
 
@@ -22,6 +23,8 @@ export function landed(changes: Change[], today: string): Landed[] {
   return changes.flatMap((change): Landed[] => {
     if (change.table === 'tasks') {
       const { before, after } = change
+      // The line about the repetition already says it.
+      if (!before && after?.seriesId && changes.some((c) => c.table === 'series' && !c.before && c.after?.id === after.seriesId)) return []
       if (!after) return [{ what: before?.title ?? '', where: 'Off today’s list' }]
       if (after.done && !before?.done) return [{ what: after.title, where: 'Done' }]
       if (before?.done && !after.done) return [{ what: after.title, where: 'Not done yet' }]
@@ -29,6 +32,10 @@ export function landed(changes: Change[], today: string): Landed[] {
     }
     if (change.table === 'list_items') {
       return change.after ? [{ what: change.after.title, where: `In ${change.after.list}` }] : [{ what: change.before.title, where: `Off ${change.before.list}` }]
+    }
+    if (change.table === 'series') {
+      const { before, after } = change
+      return after && !before ? [{ what: after.title, where: after.time ? `${repeatInWords(after)} at ${after.time}` : repeatInWords(after) }] : []
     }
     const lines: Landed[] = []
     if (change.table === 'day_extras') {

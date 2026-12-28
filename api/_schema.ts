@@ -25,6 +25,8 @@ export const requestSchema = z
     // Only sent by the versions of the app that know the block actions.
     extras: z.object({ pages: z.number().int().min(0), steps: z.number().int().min(0) }).optional(),
     lists: z.array(z.string().min(1).max(40)).max(50).optional(),
+    /** This version of the app knows about repetitions. */
+    repeats: z.boolean().optional(),
   })
   .refine((r) => Boolean(r.text || r.audio))
 export type InterpretRequest = z.infer<typeof requestSchema>
@@ -62,6 +64,9 @@ export const replyJsonSchema = {
           time: text('add_task, move_task: HH:mm, 24 hours. null when no time was given.'),
           durationMin: integer('add_task: minutes. A sensible guess when not said.'),
           kind: { type: ['string', 'null'], enum: ['fixed', 'flexible', null], description: 'add_task: fixed for appointments, classes, meetings and medication; otherwise flexible.' },
+          life: { type: ['string', 'null'], enum: ['study', 'work', 'family', 'sport', 'home', 'me', null], description: 'add_task: the part of life it belongs to, only when it is clear.' },
+          every: { type: ['string', 'null'], enum: ['week', 'month', 'year', null], description: 'add_task: only when it repeats.' },
+          weekdays: { type: ['array', 'null'], items: { type: 'integer' }, description: 'add_task with every week: 1 is Monday and 7 is Sunday.' },
           done: { type: ['boolean', 'null'], description: 'add_task: true when it already happened.' },
           glasses: integer('add_water: glasses to add, negative to take back.'),
           minutes: integer('log_sleep: total minutes slept.'),
@@ -111,6 +116,9 @@ export function readReply(raw: string, request: InterpretRequest): InterpretResu
       durationMin: z.number().int().min(1).max(1440).default(30),
       kind: z.enum(['fixed', 'flexible']).default('flexible'),
       done: z.literal(true).optional().catch(undefined),
+      life: z.enum(['study', 'work', 'family', 'sport', 'home', 'me']).optional().catch(undefined),
+      every: z.enum(['week', 'month', 'year']).optional().catch(undefined),
+      weekdays: z.array(z.number().int().min(1).max(7)).default([]).catch([]),
     }),
     z.object({ type: z.literal('move_task'), taskId, date: date.optional(), time: time.optional() }),
     z.object({ type: z.literal('add_water'), glasses: z.number().int().min(-30).max(30).refine((n) => n !== 0) }),
@@ -146,7 +154,12 @@ export function readReply(raw: string, request: InterpretRequest): InterpretResu
       return [{ ...action, date: stays ? day : nextTime(day, action.time!), time: action.time ?? current.time }]
     }
     if (action.type === 'add_task') {
-      const { done, ...rest } = action
+      const { done, every, weekdays, life, ...plain } = action
+      const rest = {
+        ...plain,
+        ...(life && request.repeats && { life }),
+        ...(every && !done && request.repeats && { repeat: { every, weekdays: [...new Set(weekdays)].sort() } }),
+      }
       return [done ? { ...rest, done } : { ...rest, date: rest.time ? nextTime(rest.date, rest.time) : rest.date }]
     }
     return [action]

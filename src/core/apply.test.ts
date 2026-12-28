@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { DAY, NEXT, at, day, extras, ids, task } from '../test/make'
 import { applyActions, applyChanges, undoChanges } from './apply'
+import { landed } from './landed'
 import type { Action, DayState } from './types'
 
 const run = (state: DayState, ...actions: Action[]) => {
@@ -59,6 +60,17 @@ describe('applyActions', () => {
     const { state, changes } = run(start, { type: 'add_item', list: 'Groceries', title: ' Leite ' })
     expect(state).toEqual(start)
     expect(changes).toEqual([{ table: 'list_items', before: null, after: { id: 'new-1', list: 'Groceries', title: 'Leite', done: false } }])
+  })
+
+  test('something said to repeat becomes a series, and joins today when today is one of its days', () => {
+    const say = (weekdays: number[]) => run(day(), {
+      type: 'add_task', title: 'Pilates', date: DAY, time: '19:00', durationMin: 60, kind: 'flexible', life: 'sport', repeat: { every: 'week', weekdays },
+    })
+    const { state, changes } = say([1, 4])
+    expect(changes[0]).toMatchObject({ table: 'series', after: { title: 'Pilates', weekdays: [1, 4], life: 'sport' } })
+    expect(state.tasks).toMatchObject([{ title: 'Pilates', time: '19:00', life: 'sport' }])
+    expect(landed(changes, DAY)).toEqual([{ what: 'Pilates', where: 'Every Mon and Thu at 19:00' }])
+    expect(say([2]).state.tasks).toEqual([])
   })
 
   test('sleep and mood can be corrected', () => {

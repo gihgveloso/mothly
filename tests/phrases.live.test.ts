@@ -55,6 +55,15 @@ describe.skipIf(!live)('real phrases', { timeout: 40_000 }, () => {
     expect((await say('andei 5 mil passos', '09:00', [], more)).actions).toEqual([{ type: 'log_steps', steps: 5000 }])
     expect((await say('põe leite na lista de compras', '09:00', [], more)).actions).toMatchObject([{ type: 'add_item', list: 'Groceries' }])
   })
+  test('something that repeats on some days', async () => {
+    const known = { ...more, repeats: true }
+    expect((await say('pilates terça, quinta e sexta às 9 da manhã', '09:00', [], known)).actions).toMatchObject([
+      { type: 'add_task', time: '09:00', date: NEXT, repeat: { every: 'week', weekdays: [2, 4, 5] } },
+    ])
+    expect((await say('estudar francês todo dia de semana às 19h', '09:00', [], known)).actions).toMatchObject([
+      { type: 'add_task', time: '19:00', repeat: { every: 'week', weekdays: [1, 2, 3, 4, 5] } },
+    ])
+  })
   test('bedtime with no morning or night is at night', async () => {
     expect((await say('dormir às 10 e meia', '09:00', [], more)).actions).toMatchObject([{ type: 'add_task', date: DAY, time: '22:30' }])
   })

@@ -1,4 +1,4 @@
-import { noExtras, type Change, type DayLog, type DayState, type Extras, type Task } from '../core/types'
+import { noExtras, type Change, type DayLog, type DayState, type Extras, type Routine, type Series, type Task } from '../core/types'
 import { DataError, toDataError } from './errors'
 import { supabase } from './supabase'
 
@@ -8,15 +8,9 @@ export interface Profile {
   waterGoal: number
 }
 
-export interface Routine {
-  id: string
-  title: string
-  time: string | null
-  durationMin: number
-  kind: Task['kind']
-}
+export type { Routine }
 
-interface TaskRow {
+export interface TaskRow {
   id: string
   date: string
   title: string
@@ -27,6 +21,9 @@ interface TaskRow {
   window_end: string | null
   done: boolean
   routine_id: string | null
+  life: Task['life']
+  series_id: string | null
+  source_uid: string | null
 }
 interface LogRow {
   date: string
@@ -45,17 +42,19 @@ interface ExtrasRow {
   quest_done: boolean
 }
 
-const TASK_COLUMNS = 'id, date, title, time, duration_min, kind, window_start, window_end, done, routine_id'
+export const TASK_COLUMNS = 'id, date, title, time, duration_min, kind, window_start, window_end, done, routine_id, life, series_id, source_uid'
 const LOG_COLUMNS = 'date, water_glasses, sleep_min, mood, minimum'
 const EXTRAS_COLUMNS = 'date, steps, pages, workout, quest, quest_done'
 
-const toTask = (r: TaskRow): Task => ({
+export const toTask = (r: TaskRow): Task => ({
   id: r.id, date: r.date, title: r.title, time: r.time, durationMin: r.duration_min, kind: r.kind,
   windowStart: r.window_start, windowEnd: r.window_end, done: r.done, routineId: r.routine_id,
+  life: r.life, seriesId: r.series_id, sourceUid: r.source_uid,
 })
 const fromTask = (t: Task): TaskRow => ({
   id: t.id, date: t.date, title: t.title, time: t.time, duration_min: t.durationMin, kind: t.kind,
   window_start: t.windowStart, window_end: t.windowEnd, done: t.done, routine_id: t.routineId,
+  life: t.life, series_id: t.seriesId, source_uid: t.sourceUid,
 })
 const toLog = (r: LogRow): DayLog => ({
   date: r.date, waterGlasses: r.water_glasses, sleepMin: r.sleep_min, mood: r.mood, minimum: r.minimum,
@@ -65,9 +64,13 @@ const fromLog = (l: DayLog): LogRow => ({
 })
 const toExtras = ({ quest_done, ...r }: ExtrasRow): Extras => ({ ...r, questDone: quest_done })
 const fromExtras = ({ questDone, ...e }: Extras): ExtrasRow => ({ ...e, quest_done: questDone })
+const fromSeries = (s: Series) => ({
+  id: s.id, title: s.title, time: s.time, duration_min: s.durationMin, kind: s.kind, life: s.life, every: s.every,
+  weekdays: s.weekdays, starts_on: s.startsOn, ends_on: s.endsOn, birthday: s.birthday,
+})
 
 type Reply = { data: unknown; error: { message: string; code?: string } | null }
-async function ask<T>(request: PromiseLike<Reply>): Promise<T> {
+export async function ask<T>(request: PromiseLike<Reply>): Promise<T> {
   // Otherwise an expired session keeps the client retrying for up to half a minute.
   if (globalThis.navigator?.onLine === false) throw new DataError('offline', 'offline')
   const { data, error } = await request
@@ -99,6 +102,7 @@ export function saveChanges(changes: Change[], { undo = false } = {}): Promise<n
     if (c.table === 'tasks') return { table: c.table, before: c.before && fromTask(c.before), after: c.after && fromTask(c.after) }
     if (c.table === 'day_logs') return { table: c.table, before: fromLog(c.before), after: fromLog(c.after) }
     if (c.table === 'day_extras') return { table: c.table, before: fromExtras(c.before), after: fromExtras(c.after) }
+    if (c.table === 'series') return { table: c.table, before: c.before && fromSeries(c.before), after: c.after && fromSeries(c.after) }
     return c
   })
   return ask<number>(supabase.rpc('apply_changes', { changes: rows, skip_conflicts: undo }))
@@ -117,15 +121,15 @@ export async function saveProfile(p: Profile): Promise<void> {
 }
 
 export async function loadRoutines(): Promise<Routine[]> {
-  const rows = await ask<{ id: string; title: string; time: string | null; duration_min: number; kind: Task['kind'] }[]>(
-    supabase.from('routines').select('id, title, time, duration_min, kind').order('time'),
+  const rows = await ask<{ id: string; title: string; time: string | null; duration_min: number; kind: Task['kind']; weekdays: number[] }[]>(
+    supabase.from('routines').select('id, title, time, duration_min, kind, weekdays').order('time'),
   )
-  return rows.map((r) => ({ id: r.id, title: r.title, time: r.time, durationMin: r.duration_min, kind: r.kind }))
+  return rows.map((r) => ({ id: r.id, title: r.title, time: r.time, durationMin: r.duration_min, kind: r.kind, weekdays: r.weekdays }))
 }
 
 export async function saveRoutines(routines: Routine[], removedIds: string[]): Promise<void> {
   if (routines.length) {
-    const rows = routines.map((r) => ({ id: r.id, title: r.title, time: r.time, duration_min: r.durationMin, kind: r.kind }))
+    const rows = routines.map((r) => ({ id: r.id, title: r.title, time: r.time, duration_min: r.durationMin, kind: r.kind, weekdays: r.weekdays }))
     await ask(supabase.from('routines').upsert(rows))
   }
   if (removedIds.length) await ask(supabase.from('routines').delete().in('id', removedIds))

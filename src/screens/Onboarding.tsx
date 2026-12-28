@@ -21,7 +21,7 @@ export function Onboarding({ onDone }: { onDone(profile: Profile): void }) {
     const answers = `${focus.join()}|${dayStart}`
     if (step === LAST - 1 && suggestedFor.current !== answers) {
       suggestedFor.current = answers
-      setRoutines(starterRoutines(focus, dayStart).map(newRoutine))
+      setRoutines(starterRoutines(focus, dayStart).map((r) => newRoutine(r)))
     }
     setStep(step + 1)
   }
@@ -82,7 +82,7 @@ export function Onboarding({ onDone }: { onDone(profile: Profile): void }) {
       body: <Stepper value={waterGoal} min={1} max={30} noun="glass" onChange={setWaterGoal} />,
     },
     {
-      title: <>What happens <em>every day?</em></>,
+      title: <>What do you do <em>most days?</em></>,
       body: (
         <>
           <p className="soft">Tap one to change it, or add your own. You can edit them later in Me.</p>

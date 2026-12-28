@@ -25,7 +25,7 @@ export function Meds({ tasks, onToggle, onAdd }: { tasks: Task[]; onToggle(task:
         </>
       ) : (
         <>
-          <p className="soft">Pick which of your daily routines belong here. Ticking one here ticks it in your day too.</p>
+          <p className="soft">Pick which of your routines belong here. Ticking one here ticks it in your day too.</p>
           <button type="button" className="secondary small" onClick={onAdd}>
             <Icon name="Plus" /> Choose from my routines
           </button>

@@ -11,8 +11,8 @@ vi.mock('../data/supabase', () => ({ supabase: { auth: { signOut: data.signOut }
 import { Me } from './Me'
 
 const profile = { focus: ['health'], dayStart: '07:00', waterGoal: 8 }
-const meds = { id: 'r1', title: 'Remédios', time: '08:00', durationMin: 5, kind: 'flexible' }
-const read = { id: 'r2', title: 'Ler', time: null, durationMin: 20, kind: 'flexible' }
+const meds = { id: 'r1', title: 'Remédios', time: '08:00', durationMin: 5, kind: 'flexible', weekdays: [1, 2, 3, 4, 5, 6, 7] }
+const read = { id: 'r2', title: 'Ler', time: null, durationMin: 20, kind: 'flexible', weekdays: [1, 2, 3, 4, 5, 6, 7] }
 const show = (onProfile = vi.fn()) => render(<Me profile={profile} onProfile={onProfile} today={DAY} />)
 
 beforeEach(() => {
@@ -58,6 +58,23 @@ test('a new routine joins today, with a time only if it needs one', async () => 
   expect(data.saveChanges).toHaveBeenCalledWith([
     { table: 'tasks', before: null, after: expect.objectContaining({ title: 'Vitamina D', date: DAY, routineId: saved.id }) },
   ])
+})
+
+test('a routine can have its own days, and only joins today on one of them', async () => {
+  const user = userEvent.setup()
+  show()
+  expect(await screen.findByRole('heading', { name: 'Routines' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Add a routine' }))
+  const sheet = within(screen.getByRole('dialog', { name: 'New routine' }))
+  await user.type(sheet.getByLabelText('Name'), 'Francês')
+  await user.click(sheet.getByRole('button', { name: 'Weekdays' }))
+  expect(sheet.getByRole('checkbox', { name: 'Saturday' })).not.toBeChecked()
+  for (const d of ['Monday', 'Wednesday']) await user.click(sheet.getByRole('checkbox', { name: d }))
+  await user.click(sheet.getByRole('button', { name: 'Save' }))
+  await waitFor(() => expect(data.saveRoutines.mock.calls[0][0]).toMatchObject([{ title: 'Francês', weekdays: [2, 4, 5] }]))
+  expect(await screen.findByText('Added. It starts on Tuesday')).toBeInTheDocument()
+  expect(data.saveChanges).not.toHaveBeenCalled()
+  expect(screen.getByRole('button', { name: /Francês/ })).toHaveTextContent('Tue, Thu and Fri')
 })
 
 test('removes a routine, and one that was not saved stays open with what was typed', async () => {

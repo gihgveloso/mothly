@@ -11,7 +11,7 @@ export class DataError extends Error {
 export function toDataError(error: { message: string; code?: string }): DataError {
   if (error.code === 'PT409') return new DataError('conflict', error.message)
   // A table that is not there yet: the newest migration has not been run.
-  if (error.code === '42P01' || error.code === 'PGRST205' || error.message === 'unknown table') return new DataError('setup', error.message)
+  if (error.code === '42P01' || error.code === 'PGRST205' || error.code === '42703' || error.message === 'unknown table') return new DataError('setup', error.message)
   const unreachable = globalThis.navigator?.onLine === false || /failed to fetch|load failed|networkerror|network request/i.test(error.message)
   return new DataError(unreachable && !error.code ? 'offline' : 'other', error.message)
 }

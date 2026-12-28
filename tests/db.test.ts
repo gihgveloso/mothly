@@ -2,6 +2,10 @@
 import type { PGlite } from '@electric-sql/pglite'
 import { readFileSync } from 'node:fs'
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
+import { addDays } from '../src/core/date'
+import { occursOn } from '../src/core/series'
+import type { Series } from '../src/core/types'
+import { series as makeSeries } from '../src/test/make'
 import { A, B, actAs, openDb } from './helpers/db'
 
 const DAY = '2026-12-28'
@@ -14,13 +18,18 @@ beforeAll(async () => {
   db = await openDb()
 }, 30_000)
 beforeEach(async () => {
-  await db.exec('reset role; truncate profiles, routines, tasks, day_logs, inbox, settings, day_extras, goals, list_items cascade')
+  await db.exec('reset role; truncate profiles, routines, tasks, day_logs, inbox, settings, day_extras, goals, list_items, series cascade')
   await actAs(db, A)
 })
 
 const task = (over: object = {}) => ({
   id: T1, date: DAY, title: 'Gym', time: '18:00', duration_min: 60, kind: 'flexible',
   window_start: null, window_end: null, done: false, routine_id: null, ...over,
+})
+const S1 = '30000000-0000-4000-8000-000000000001'
+const weekly = (over: object = {}) => ({
+  id: S1, title: 'Pilates', time: '09:00', duration_min: 60, kind: 'flexible', life: 'sport', every: 'week',
+  weekdays: [1], starts_on: DAY, ends_on: null, birthday: false, ...over,
 })
 const log = (over: object = {}) => ({ date: DAY, water_glasses: 0, sleep_min: null, mood: null, minimum: false, ...over })
 const apply = async (changes: object[], skip = false) =>
@@ -38,10 +47,15 @@ describe('isolation', () => {
     day_extras: `insert into day_extras(user_id, date) values ('${A}', '${DAY}')`,
     goals: `insert into goals(user_id, title) values ('${A}', 'Run 10k')`,
     list_items: `insert into list_items(user_id, list, title) values ('${A}', 'Groceries', 'Eggs')`,
+    series: `insert into series(user_id, title, every, starts_on) values ('${A}', 'Pilates', 'month', '${DAY}')`,
+    series_skips: `insert into series_skips(user_id, series_id, date) values ('${A}', '${S1}', '${DAY}')`,
+    routine_skips: `insert into routine_skips(user_id, routine_id, date) values ('${A}', '${R1}', '${DAY}')`,
     inbox: `insert into inbox(user_id, text) values ('${A}', 'gym at 6')`,
   }
   for (const [table, insert] of Object.entries(inserts)) {
     test(`user B cannot read or write user A rows in ${table}`, async () => {
+      if (table === 'routine_skips') await db.exec(`insert into routines(id, title) values ('${R1}', 'Ler')`)
+      if (table === 'series_skips') await apply([{ table: 'series', before: null, after: weekly() }])
       await db.exec(insert)
       expect(await rows(`select * from ${table}`)).toHaveLength(1)
 
@@ -80,10 +94,123 @@ describe('ensure_day', () => {
     expect(await rows('select * from tasks')).toHaveLength(0)
   })
 
+  test('a routine only joins its own days', async () => {
+    await db.exec("update routines set weekdays = '{2,4}'")
+    await db.query('select ensure_day($1)', [DAY])
+    await db.query('select ensure_day($1)', [NEXT])
+    expect(await rows('select date::text from tasks')).toEqual([{ date: NEXT }])
+  })
+
+  test('a day arranged ahead keeps what was changed, removed or moved', async () => {
+    const R2 = '20000000-0000-4000-8000-000000000002'
+    const R3 = '20000000-0000-4000-8000-000000000003'
+    await db.exec(`insert into routines(id, title, time) values ('${R2}', 'Ler', '20:00'), ('${R3}', 'Gym', '18:00')`)
+    const write = async (id: string, routine_id: string, title: string, time: string, after: object | null) => {
+      const one = task({ id, date: NEXT, title, time, routine_id })
+      await apply([{ table: 'tasks', before: null, after: one }, { table: 'tasks', before: one, after: after && { ...one, ...after } }])
+    }
+    await write(T1, R1, 'Remédios', '08:00', { time: '09:30' })
+    await write('10000000-0000-4000-8000-000000000002', R2, 'Ler', '20:00', null)
+    await write('10000000-0000-4000-8000-000000000003', R3, 'Gym', '18:00', { date: DAY, routine_id: null })
+    await db.query('select ensure_day($1)', [NEXT])
+    expect(await rows('select title, date::text, time from tasks order by date')).toEqual([
+      { title: 'Gym', date: DAY, time: '18:00' }, { title: 'Remédios', date: NEXT, time: '09:30' },
+    ])
+  })
+
   test('deleting a routine keeps the days already lived', async () => {
     await db.query('select ensure_day($1)', [DAY])
     await db.exec('delete from routines')
     expect(await rows('select title, routine_id from tasks')).toEqual([{ title: 'Remédios', routine_id: null }])
+  })
+})
+
+describe('series', () => {
+  const open = (d: string) => db.query('select ensure_day($1)', [d])
+  const add = (over: object = {}) => apply([{ table: 'series', before: null, after: weekly(over) }])
+  const titles = () => rows('select title, date::text, series_id from tasks order by date')
+
+  test('join their day when it begins, even when it had already begun', async () => {
+    await open(DAY)
+    await add()
+    await open(DAY)
+    await open(DAY)
+    await open(NEXT)
+    expect(await rows('select title, time, life, duration_min, series_id from tasks')).toEqual([
+      { title: 'Pilates', time: '09:00', life: 'sport', duration_min: 60, series_id: S1 },
+    ])
+  })
+
+  test('the database and the app agree on every day of 2027 and 2028', async () => {
+    const all = [
+      weekly({ weekdays: [1, 4] }), weekly({ every: 'month', starts_on: '2026-12-31' }), weekly({ every: 'month', starts_on: '2027-01-30', ends_on: '2028-03-01' }),
+      weekly({ every: 'year', starts_on: '2024-02-29' }), weekly({ every: 'year', starts_on: '2027-06-15' }), weekly({ every: 'week', weekdays: [] }),
+    ]
+    for (const s of all) {
+      const inDb = (await rows(`select d::date::text as d from generate_series('2027-01-01'::date, '2028-12-31', '1 day') d
+        where occurs_on(jsonb_populate_record(null::series, '${JSON.stringify(s)}'), d::date)`)).map((r) => r.d)
+      const app = { ...makeSeries(), every: s.every as Series['every'], weekdays: s.weekdays, startsOn: s.starts_on, endsOn: s.ends_on as string | null }
+      const inApp = Array.from({ length: 731 }, (_, i) => addDays('2027-01-01', i)).filter((d) => occursOn(app, d))
+      expect(inDb).toEqual(inApp)
+    }
+  })
+
+  test('a removed occurrence does not come back, and undo brings it back', async () => {
+    await add()
+    await open(DAY)
+    const [{ id }] = await rows('select id from tasks')
+    const one = task({ id, title: 'Pilates', time: '09:00', series_id: S1 })
+    await apply([{ table: 'tasks', before: one, after: null }])
+    await open(DAY)
+    expect(await titles()).toEqual([])
+    await apply([{ table: 'tasks', before: null, after: one }], true)
+    await open(DAY)
+    expect(await titles()).toHaveLength(1)
+    expect(await rows('select * from series_skips')).toEqual([])
+  })
+
+  test('a moved occurrence leaves its old day, also when the app that moved it knows nothing about series', async () => {
+    await add({ weekdays: [1, 2] })
+    await open(DAY)
+    const [{ id }] = await rows('select id from tasks')
+    const one = task({ id, title: 'Pilates', time: '09:00' })
+    await apply([{ table: 'tasks', before: one, after: { ...one, date: NEXT } }])
+    await open(DAY)
+    await open(NEXT)
+    expect(await titles()).toEqual([{ title: 'Pilates', date: NEXT, series_id: null }, { title: 'Pilates', date: NEXT, series_id: S1 }])
+    // Undo from the new app puts it back in the series.
+    await apply([{ table: 'tasks', before: { ...one, date: NEXT, series_id: null }, after: { ...one, series_id: S1 } }], true)
+    await open(DAY)
+    expect((await titles()).map((t) => t.date)).toEqual([DAY, NEXT])
+  })
+
+  test('ticking from the published version keeps the colour and the series', async () => {
+    await add()
+    await open(DAY)
+    const [{ id }] = await rows('select id from tasks')
+    const one = task({ id, title: 'Pilates', time: '09:00' })
+    await apply([{ table: 'tasks', before: one, after: { ...one, done: true } }])
+    expect(await rows('select done, life, series_id from tasks')).toEqual([{ done: true, life: 'sport', series_id: S1 }])
+  })
+
+  test('changing and deleting a series keeps the days already lived', async () => {
+    await add()
+    await open(DAY)
+    await apply([{ table: 'series', before: weekly(), after: weekly({ title: 'Yoga', weekdays: [2, 5] }) }])
+    expect(await rows('select title, weekdays from series')).toEqual([{ title: 'Yoga', weekdays: [2, 5] }])
+    await apply([{ table: 'series', before: weekly(), after: null }])
+    expect(await titles()).toEqual([{ title: 'Pilates', date: DAY, series_id: null }])
+  })
+
+  test('user B cannot touch the series of user A', async () => {
+    await add()
+    await actAs(db, B)
+    await apply([{ table: 'series', before: weekly(), after: weekly({ title: 'Hacked' }) }], true)
+    await apply([{ table: 'series', before: weekly(), after: null }], true)
+    await open(DAY)
+    expect(await titles()).toEqual([])
+    await actAs(db, A)
+    expect(await rows('select title from series')).toEqual([{ title: 'Pilates' }])
   })
 })
 
@@ -157,7 +284,7 @@ describe('apply_changes', () => {
 
   test('running the migration again changes nothing', async () => {
     await db.exec('reset role')
-    await db.exec(readFileSync('supabase/migrations/003_phrase.sql', 'utf8'))
+    await db.exec(readFileSync('supabase/migrations/004_calendar.sql', 'utf8'))
     await actAs(db, null)
     await expect(apply([])).rejects.toThrow(/permission denied/)
     await actAs(db, A)

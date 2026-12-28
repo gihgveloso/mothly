@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { RoutineEditor } from '../components/RoutineEditor'
 import { Stepper } from '../components/Stepper'
+import { addDays } from '../core/date'
+import { weekdayOf } from '../core/series'
 import { joinDay } from '../core/starter'
+import { weekday } from '../core/words'
 import { loadRoutines, saveChanges, saveProfile, saveRoutines, type Profile, type Routine } from '../data/day'
 import { saveProblem } from '../data/errors'
 import { removeLocal } from '../data/storage'
@@ -60,8 +63,9 @@ function Routines({ today }: { today: string }) {
   async function save(routine: Routine, isNew: boolean) {
     await saveRoutines([routine], [])
     setRoutines((all) => (isNew ? [...(all ?? []), routine] : (all ?? []).map((r) => (r.id === routine.id ? routine : r))))
-    setMessage(isNew ? 'Added, and already in today' : 'Saved. It changes from tomorrow')
-    if (!isNew) return
+    const begins = [0, 1, 2, 3, 4, 5, 6].map((n) => addDays(today, n)).find((d) => routine.weekdays.includes(weekdayOf(d))) ?? today
+    setMessage(!isNew ? 'Saved. It changes from tomorrow' : begins === today ? 'Added, and already in today' : `Added. It starts on ${weekday(begins)}`)
+    if (!isNew || begins !== today) return
     setProblem('')
     try {
       await saveChanges([joinDay(routine, today)])
@@ -79,7 +83,7 @@ function Routines({ today }: { today: string }) {
 
   return (
     <section className="card stack">
-      <h2>Every day</h2>
+      <h2>Routines</h2>
       {routines && <RoutineEditor routines={routines} onSave={save} onRemove={remove} />}
       <p role="status" className="soft">{message}</p>
       {problem && <p role="alert" className="notice">{problem}</p>}

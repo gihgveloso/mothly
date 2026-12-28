@@ -84,6 +84,14 @@ test('new actions are dropped when the request has no extras', async () => {
   expect((await (await post()).json()).actions).toEqual([{ type: 'complete_task', taskId: 'gym' }])
 })
 
+test('repetitions and the part of life only go to an app that knows them', async () => {
+  const pilates = { type: 'add_task', title: 'Pilates', date: NEXT, time: '09:00', every: 'week', weekdays: [5, 2, 4, 4], life: 'sport' }
+  reply({ actions: [pilates] })
+  const plain = { type: 'add_task', title: 'Pilates', date: NEXT, time: '09:00', durationMin: 30, kind: 'flexible' }
+  expect((await (await post({ ...body, repeats: true })).json()).actions).toEqual([{ ...plain, life: 'sport', repeat: { every: 'week', weekdays: [2, 4, 5] } }])
+  expect((await (await post()).json()).actions).toEqual([plain])
+})
+
 test('impossible amounts are dropped', async () => {
   reply({ actions: [{ type: 'add_pages', pages: 5001 }, { type: 'add_pages', pages: 0 }, { type: 'log_steps', steps: -5 }, spoken[0]] })
   expect((await (await post({ ...body, extras: { pages: 0, steps: 0 }, lists })).json()).actions).toEqual([spoken[0]])

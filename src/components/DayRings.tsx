@@ -9,7 +9,7 @@ export function DayRings({ state, waterGoal }: { state: DayState; waterGoal: num
   const rings = [
     { name: 'Day plan', have: done(state.tasks), of: state.tasks.length, unit: 'done' },
     { name: 'Water', have: state.log.waterGlasses, of: waterGoal, unit: 'glasses' },
-    { name: 'Every day', have: done(routines), of: routines.length, unit: 'done' },
+    { name: 'Routines', have: done(routines), of: routines.length, unit: 'done' },
   ].map((ring, i) => ({ ...ring, tone: TONES[i], share: ring.of ? Math.min(ring.have / ring.of, 1) : 0 }))
 
   const [copied, setCopied] = useState(false)

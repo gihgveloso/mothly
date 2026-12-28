@@ -28,6 +28,7 @@ test('sends the sentence with the local time and only what the AI needs about ea
     tasks: [{ id: 'g', title: 'Gym', time: '07:00', date: DAY, done: false, kind: 'flexible', durationMin: 30 }],
     extras: { pages: 0, steps: 0 },
     lists: [],
+    repeats: true,
   })
 })
 

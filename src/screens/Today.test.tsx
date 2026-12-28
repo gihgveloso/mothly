@@ -14,6 +14,8 @@ const own = vi.hoisted(() => ({
   loadGoals: vi.fn(), saveGoal: vi.fn(), removeGoal: vi.fn(), loadItems: vi.fn(), saveItem: vi.fn(), removeItem: vi.fn(),
 }))
 vi.mock('../data/blocks', () => own)
+const calendar = vi.hoisted(() => ({ loadAhead: vi.fn(), loadSeries: vi.fn() }))
+vi.mock('../data/calendar', () => calendar)
 vi.mock('../data/inbox', () => ({ loadInbox: async () => [] }))
 const ai = vi.hoisted(() => ({
   interpret: vi.fn(),
@@ -35,6 +37,7 @@ beforeEach(() => {
   for (const mock of Object.values(own)) mock.mockReset().mockResolvedValue(undefined)
   for (const load of [own.loadGlances, own.loadExtras, own.loadGoals, own.loadItems]) load.mockResolvedValue([])
   own.loadSettings.mockResolvedValue(DEFAULTS)
+  calendar.loadSeries.mockReset().mockResolvedValue([])
   saved = day([
     task({ id: 'meds', title: 'Remédios', time: '08:00', done: true, kind: 'fixed' }),
     task({ id: 'gym', title: 'Gym', time: '15:00' }),
@@ -168,13 +171,50 @@ test('the closest task is on top, and starting it runs a timer that finishes it'
 
 test('another day of the week opens without starting it, and there is a way back', async () => {
   const user = await open()
-  data.loadDay.mockImplementation(async (date: string) => (date === DAY ? saved : { ...day([task({ id: 'dentist', title: 'Dentist', date: NEXT })]), date: NEXT }))
+  calendar.loadAhead.mockResolvedValue({ ...day([task({ id: 'dentist', title: 'Dentist', date: NEXT })]), date: NEXT })
   await user.click(screen.getByRole('button', { name: 'Tuesday, 29 December' }))
   expect(await screen.findByRole('checkbox', { name: 'Dentist' })).toBeInTheDocument()
-  expect(data.loadDay).toHaveBeenLastCalledWith(NEXT, false)
+  expect(data.loadDay).not.toHaveBeenCalledWith(NEXT)
   expect(JSON.parse(localStorage.getItem('last-day')!).date).toBe(DAY)
   await user.click(screen.getByRole('button', { name: 'Back to today' }))
   expect(await screen.findByRole('checkbox', { name: 'Gym' })).toBeInTheDocument()
+})
+
+test('tomorrow can be arranged ahead: a routine changed there is written down for that day only', async () => {
+  const user = await open()
+  const pill = task({ id: `r1:${NEXT}`, title: 'Remédio', time: '08:00', date: NEXT, routineId: 'r1' })
+  calendar.loadAhead.mockResolvedValue({ ...day([pill]), date: NEXT })
+  await user.click(screen.getByRole('button', { name: 'Tuesday, 29 December' }))
+  await user.click(await screen.findByRole('button', { name: 'Edit Remédio' }))
+  const sheet = within(screen.getByRole('dialog', { name: 'Edit task' }))
+  expect(sheet.getByText(/comes from your routines/)).toBeInTheDocument()
+  fireEvent.change(sheet.getByLabelText('Time'), { target: { value: '09:30' } })
+  await user.click(sheet.getByRole('button', { name: 'Save changes' }))
+  await waitFor(() => expect(data.saveChanges).toHaveBeenCalled())
+  const [first, second] = data.saveChanges.mock.calls[0][0]
+  expect(first).toMatchObject({ before: null, after: { title: 'Remédio', time: '08:00', routineId: 'r1', date: NEXT } })
+  expect(second).toMatchObject({ before: { id: first.after.id }, after: { id: first.after.id, time: '09:30', routineId: 'r1' } })
+  expect(screen.getAllByRole('button', { name: 'Edit Remédio' })).toHaveLength(1)
+})
+
+test('a task can repeat on chosen days, and asks what to change afterwards', async () => {
+  const user = await open()
+  await user.click(screen.getByRole('button', { name: 'Add a task' }))
+  let sheet = within(screen.getByRole('dialog', { name: 'New task' }))
+  await user.type(sheet.getByLabelText('What'), 'Pilates')
+  await user.click(sheet.getByRole('radio', { name: 'Sport' }))
+  await user.click(sheet.getByRole('radio', { name: 'Weekly' }))
+  await user.click(sheet.getByRole('checkbox', { name: 'Thursday' }))
+  await user.click(sheet.getByRole('button', { name: 'Add task' }))
+  await waitFor(() => expect(data.saveChanges).toHaveBeenCalled())
+  const [made, joined] = data.saveChanges.mock.calls[0][0]
+  expect(made).toMatchObject({ table: 'series', after: { title: 'Pilates', life: 'sport', weekdays: [1, 4], startsOn: DAY } })
+  expect(joined).toMatchObject({ table: 'tasks', after: { title: 'Pilates', seriesId: made.after.id } })
+  expect(await screen.findByText('Pilates, every Mon and Thu')).toBeInTheDocument()
+
+  calendar.loadSeries.mockResolvedValue([made.after])
+  await user.click(screen.getByRole('button', { name: 'Undo' }))
+  await waitFor(() => expect(screen.queryByRole('checkbox', { name: 'Pilates' })).toBeNull())
 })
 
 test('hides a block, changes the order, and remembers it', async () => {

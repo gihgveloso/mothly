@@ -51,10 +51,11 @@ describe.skipIf(!ready)('real project: user B cannot read or write user A rows',
     ['day_extras', { date: '2026-12-28' }],
     ['goals', { title: 'Test' }],
     ['list_items', { list: 'Home', title: 'Test' }],
+    ['series', { title: 'Test', every: 'week', starts_on: '2026-12-28' }],
   ]
   test.each([...samples, ...blocks])('%s', async (table, row) => {
     if ((await a.from(table).select()).error?.code === 'PGRST205') {
-      return console.warn(`${table} is not in the project yet: run supabase/migrations/002_blocks.sql.`)
+      return console.warn(`${table} is not in the project yet: run the newest files of supabase/migrations.`)
     }
     const own = { ...row, user_id: ids[0] }
     expect((await a.from(table).insert(own)).error).toBeNull()

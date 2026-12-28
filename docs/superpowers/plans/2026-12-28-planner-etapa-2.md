@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (ou superpowers:subagent-driven-development) to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** aprovado pela Giovanna em 28/12/2026. Entrega A escrita e testada, falta publicar e conferir no iPhone.
+**Status:** aprovado pela Giovanna em 28/12/2026. Entrega A publicada. Entrega B escrita e testada, falta publicar e conferir no iPhone.
 
 **Goal:** a semana, as notas, as metas, os livros e os lembretes passam a funcionar no Mothly, e uma frase alcança também os blocos.
 
@@ -41,9 +41,10 @@
 2. **Mesma mecânica para passos e listas:** "andei 5 mil passos" e "põe leite na lista" também passam a funcionar.
 3. **Repetições:** aparecem na semana sem ocupar o banco, e só viram tarefa quando o dia começa ou quando são editadas.
 4. **Lembretes com o nome (escolha dela em 28/12):** a tela bloqueada mostra o nome e a hora, como "Remédio da manhã, 08:00". Uma chave em Me esconde os nomes.
-5. **Livros sem capa da internet:** lombadas coloridas com o título, no estilo do app.
-6. **Sem internet:** continua como está na spec. O app abre e mostra o último dia, mas não salva. Ela disse em 28/12 que não precisa guardar mudanças para enviar depois.
-7. **Coaches** continuam na etapa 3. Os prints deles ficam guardados para lá.
+5. **Rotinas (pedido dela em 28/12):** cada uma tem seus dias da semana, aparece nos dias à frente e pode ser mudada, adiada ou tirada de um dia antes de ele começar. No app o nome é Routines, não Every day.
+6. **Livros sem capa da internet:** lombadas coloridas com o título, no estilo do app.
+7. **Sem internet:** continua como está na spec. O app abre e mostra o último dia, mas não salva. Ela disse em 28/12 que não precisa guardar mudanças para enviar depois.
+8. **Coaches** continuam na etapa 3. Os prints deles ficam guardados para lá.
 
 ## Entregas
 

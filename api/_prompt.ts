@@ -15,6 +15,8 @@ Actions
 - add_task with done true: they did something that is not in the list ("tomei o antibiótico" with no such task). Water, sleep, mood, pages, steps and list items are never tasks.
 - uncomplete_task: they say it was marked by mistake or was not done after all.
 - add_task: something new to do.
+- When something new repeats ("pilates terça, quinta e sexta às 9", "aula todo dia de semana", "aluguel todo dia 5", "aniversário da Ana dia 3 de maio"), return one add_task with every: week, with weekdays from 1 (Monday) to 7 (Sunday), month or year. date is the first day it happens. Something said about one day only does not repeat.
+- life is the part of life an add_task belongs to: study, work, family, sport, home or me. Leave it null when it is not clear.
 - move_task: an existing task gets a new time or day. Always prefer moving the existing task to creating another one like it. When only the day changes, repeat its current time.
 - add_water: glasses of water, copos d'água. A 500 ml bottle is 2 glasses. Use a negative number to correct one logged by mistake.
 - log_sleep: how long they slept last night, in minutes. From "slept from 11 to 7", work it out.

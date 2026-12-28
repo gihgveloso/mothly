@@ -1,4 +1,5 @@
 import { minimumDay, shiftDay } from './rules'
+import { planSave, weekdayOf } from './series'
 import { MOST_PAGES, MOST_STEPS, type Action, type Change, type DayLog, type DayState, type Extras, type Task } from './types'
 
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n))
@@ -48,13 +49,14 @@ export function applyChanges(state: DayState, changes: Change[]): DayState {
     if (change.table === 'day_extras') {
       return change.after.date === s.date ? { ...s, extras: mergeExtras(s.extras, change.before, change.after) } : s
     }
-    if (change.table === 'list_items') return s
+    if (change.table === 'list_items' || change.table === 'series') return s
     const { before, after } = change
     const id = (after ?? before)?.id
     const stays = after !== null && after.date === s.date
     const known = s.tasks.some((t) => t.id === id)
     if (stays && known) return { ...s, tasks: s.tasks.map((t) => (t.id === id ? after : t)) }
-    if (stays) return { ...s, tasks: [...s.tasks, after] }
+    // Written down at last, it takes the place of the one that was only planned.
+    if (stays) return { ...s, tasks: [...s.tasks.filter((t) => t.id !== `${after.routineId ?? after.seriesId}:${after.date}`), after] }
     return known ? { ...s, tasks: s.tasks.filter((t) => t.id !== id) } : s
   }, state)
 }
@@ -86,7 +88,7 @@ function changesFor(state: DayState, action: Action, now: Date, newId: () => str
         date: action.date,
         time: action.time,
         // On another day it is a one-off: that day already gets its own copy of the routine.
-        ...(action.date !== state.date && { routineId: null }),
+        ...(action.date !== state.date && { routineId: null, seriesId: null }),
       })
     case 'add_task': {
       const title = action.title.trim()
@@ -102,6 +104,14 @@ function changesFor(state: DayState, action: Action, now: Date, newId: () => str
         windowEnd: null,
         done: action.done ?? false,
         routineId: null,
+        life: action.life ?? null,
+        seriesId: null,
+        sourceUid: null,
+      }
+      if (action.repeat) {
+        const weekdays = action.repeat.every === 'week' && !action.repeat.weekdays.length ? [weekdayOf(after.date)] : action.repeat.weekdays
+        const repeat = { every: action.repeat.every, weekdays, endsOn: null, birthday: false }
+        return planSave({ item: null, after, repeat, today: state.date, newId }).changes
       }
       return [{ table: 'tasks', before: null, after }]
     }
@@ -193,6 +203,8 @@ function reverse(state: DayState, change: Change): Change | null {
   if (change.table === 'list_items') {
     return change.after ? { table: 'list_items', before: change.after, after: null } : { table: 'list_items', before: null, after: change.before }
   }
+
+  if (change.table === 'series') return { table: 'series', before: change.after, after: change.before }
 
   const { before, after } = change
   const now = state.tasks.find((t) => t.id === (after ?? before)?.id)

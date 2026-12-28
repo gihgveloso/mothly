@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { applyChanges, undoChanges } from '../core/apply'
 import { noExtras, type Change, type DayState } from '../core/types'
+import { writeFirst } from '../core/series'
+import { loadAhead } from './calendar'
 import { loadDay, saveChanges } from './day'
 import { DataError } from './errors'
 import { readLocal, writeLocal } from './storage'
@@ -24,8 +26,8 @@ export interface Day {
   reload(): Promise<void>
 }
 
-/** `isToday` opens the day and keeps a copy for when there is no connection; any other day is only looked at. */
-export function useDay(date: string, isToday = true): Day {
+/** `isToday` opens the day and keeps a copy for when there is no connection; any other day is only looked at, with what is planned for it. */
+export function useDay(date: string, isToday = true, isAhead = false): Day {
   const [state, setState] = useState<DayState | null>(() => {
     const saved = readLastDay()
     return saved?.date === date ? saved : null
@@ -45,7 +47,7 @@ export function useDay(date: string, isToday = true): Day {
 
   const fetchDay = useCallback(async () => {
     try {
-      const loaded = await (isToday ? loadDay(date) : loadDay(date, false))
+      const loaded = await (isToday ? loadDay(date) : isAhead ? loadAhead(date) : loadDay(date, false))
       show(pending.current.reduce(applyChanges, loaded))
       if (isToday) writeLocal(LAST_DAY, loaded)
       isOffline.current = false
@@ -58,7 +60,7 @@ export function useDay(date: string, isToday = true): Day {
       if (saved) show(saved)
       else setFailed(true)
     }
-  }, [date, isToday, show])
+  }, [date, isToday, isAhead, show])
 
   // Loads and saves run one at a time, so a reload never overwrites a change on its way.
   const enqueue = useCallback(<T,>(work: () => Promise<T>): Promise<T> => {
@@ -90,27 +92,30 @@ export function useDay(date: string, isToday = true): Day {
   const commit = useCallback(
     async (input: ChangeInput, { undo = false } = {}) => {
       if (!latest.current || isOffline.current) throw new DataError('offline', 'offline')
-      const changes = typeof input === 'function' ? input(latest.current) : input
-      if (!changes.length) return changes
-      show(applyChanges(latest.current, changes))
-      pending.current.push(changes)
+      const wanted = typeof input === 'function' ? input(latest.current) : input
+      if (!wanted.length) return wanted
+      const { first, changes } = writeFirst(wanted, () => crypto.randomUUID())
+      const all = [...first, ...changes]
+      show(applyChanges(latest.current, all))
+      pending.current.push(all)
       const settle = () => {
-        pending.current = pending.current.filter((c) => c !== changes)
+        pending.current = pending.current.filter((c) => c !== all)
       }
 
       await enqueue(async () => {
         try {
-          const leftAlone = await saveChanges(changes, { undo })
+          const leftAlone = await saveChanges(all, { undo })
           settle()
           if (leftAlone) await fetchDay()
           else if (latest.current && isToday) writeLocal(LAST_DAY, latest.current)
         } catch (error) {
           settle()
-          if (latest.current) show(applyChanges(latest.current, undoChanges(latest.current, changes)))
-          if (error instanceof DataError && error.kind === 'conflict') await fetchDay()
+          if (latest.current) show(applyChanges(latest.current, undoChanges(latest.current, all)))
+          if (first.length || (error instanceof DataError && error.kind === 'conflict')) await fetchDay()
           throw error
         }
       })
+      // Without the writing down, so that undo goes back to what was planned instead of removing it.
       return changes
     },
     [enqueue, fetchDay, isToday, show],

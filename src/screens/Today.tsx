@@ -28,6 +28,7 @@ import { useColumns } from '../components/useColumns'
 import { applyActions, undoChanges } from '../core/apply'
 import { listNames, swapped, weekOf, type Area, type BlockId, type Settings } from '../core/blocks'
 import { addDays, localDate, localTime, toMinutes } from '../core/date'
+import { planDelete, planSave, repeatInWords, weekdayOf, type Item } from '../core/series'
 import { dayScore, leaveTheRest } from '../core/rules'
 import { joinDay } from '../core/starter'
 import { nextTask } from '../core/timeline'
@@ -39,6 +40,7 @@ import { readLocal, removeLocal, writeLocal } from '../data/storage'
 import { useBlocks } from '../data/useBlocks'
 import { useDay } from '../data/useDay'
 import { useNow } from '../data/useNow'
+import { useSeries } from '../data/useSeries'
 import { THEMES, currentTheme, setTheme } from '../theme'
 
 const DELAYS = [
@@ -74,8 +76,9 @@ export function Today({ profile, onProfile }: Props) {
   /** Another day of the week, when one is picked. */
   const [picked, setPicked] = useState<string | null>(null)
   const date = picked ?? today
-  const { state, commit, offline, failed, reload } = useDay(date, date === today)
+  const { state, commit, offline, failed, reload } = useDay(date, date === today, date > today)
   const blocks = useBlocks(date)
+  const repeating = useSeries()
   const columns = useColumns()
   const [sheet, setSheet] = useState<{ task: Task; isNew: boolean } | null>(null)
   const [open, setOpen] = useState<'customize' | 'review' | Area | null>(null)
@@ -128,11 +131,13 @@ export function Today({ profile, onProfile }: Props) {
   }
   const act = (action: Action, message?: (changes: Change[]) => string) =>
     save((s) => applyActions(s, [action], now, () => crypto.randomUUID()).changes, message)
-  const saveTask = (id: string, after: Task | null, message?: () => string) =>
-    save((s) => {
-      const before = s.tasks.find((t) => t.id === id) ?? null
-      return before || after ? [{ table: 'tasks', before, after }] : []
-    }, message)
+  const newId = () => crypto.randomUUID()
+  const seriesOf = (task: Task) => repeating.series.find((x) => x.id === task.seriesId) ?? null
+  /** What is only planned is written down when it is saved, so here everything counts as written. */
+  const itemOf = (s: DayState, id: string): Item | null => {
+    const task = s.tasks.find((t) => t.id === id)
+    return task ? { task, virtual: false, series: seriesOf(task) } : null
+  }
 
   const { tasks, log, extras } = state
   const { settings, changeSettings } = blocks
@@ -287,7 +292,7 @@ export function Today({ profile, onProfile }: Props) {
             )
           ) : (
             <div className="next-up">
-              <p>{state.date > today ? 'Your daily routines join when this day begins.' : 'This day has passed, but you can still fix what you logged.'}</p>
+              <p>{state.date > today ? 'You’re looking ahead. Arrange it as you like, and it will be waiting for you.' : 'This day has passed, but you can still fix what you logged.'}</p>
               <button type="button" className="secondary small" onClick={() => setPicked(null)}>
                 Back to today
               </button>
@@ -344,7 +349,10 @@ export function Today({ profile, onProfile }: Props) {
         </section>
 
         <div className="aside">
-          {isToday && <TellMeYourDay state={state} commit={commit} lists={listNames(blocks.items)} onItems={blocks.reloadItems} planId={plan} />}
+          {isToday && <TellMeYourDay state={state} commit={commit} lists={listNames(blocks.items)} onItems={() => {
+            blocks.reloadItems()
+            repeating.reload()
+          }} planId={plan} />}
           {settings.rings && <DayRings state={state} waterGoal={profile.waterGoal} />}
         </div>
       </div>
@@ -433,7 +441,7 @@ export function Today({ profile, onProfile }: Props) {
           area={open}
           areas={settings.areas}
           onAreas={(areas) => changeSettings({ areas })}
-          onNew={(routine) => void save([joinDay(routine, state.date)])}
+          onNew={(routine) => routine.weekdays.includes(weekdayOf(state.date)) && void save([joinDay(routine, state.date)])}
           onClose={() => setOpen(null)}
         />
       )}
@@ -442,13 +450,22 @@ export function Today({ profile, onProfile }: Props) {
           key={sheet.task.id}
           {...sheet}
           onClose={() => setSheet(null)}
-          onSave={(task) => {
+          series={seriesOf(sheet.task)}
+          onSave={(task, repeat, scope) => {
             setSheet(null)
-            void saveTask(task.id, task, task.date === state.date ? undefined : () => `Moved to ${weekday(task.date)}, ${dayAndMonth(task.date)}`)
+            const says = repeat && !sheet.task.seriesId ? `${task.title}, ${repeatInWords(repeat).replace(/^./, (c) => c.toLowerCase())}` : task.date !== state.date ? `${sheet.isNew ? 'Added to' : 'Moved to'} ${weekday(task.date)}, ${dayAndMonth(task.date)}` : ''
+            void save((s) => {
+              const item = sheet.isNew ? null : itemOf(s, task.id)
+              if (!sheet.isNew && !item) return []
+              return planSave({ item, after: task, repeat, scope, today: s.date, newId }).changes
+            }, says ? () => says : undefined).then(repeating.reload)
           }}
-          onDelete={() => {
+          onDelete={(scope) => {
             setSheet(null)
-            void saveTask(sheet.task.id, null, () => `${sheet.task.title} deleted`)
+            void save((s) => {
+              const item = itemOf(s, sheet.task.id)
+              return item ? planDelete({ item, scope, known: s.tasks, newId }).changes : []
+            }, () => `${sheet.task.title} deleted`).then(repeating.reload)
           }}
         />
       )}

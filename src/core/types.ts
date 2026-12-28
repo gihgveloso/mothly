@@ -1,6 +1,10 @@
 export const MOODS = ['stormy', 'rainy', 'cloudy', 'partly', 'sunny'] as const
 export type Mood = (typeof MOODS)[number]
 
+/** The parts of life, each with its colour in My week. */
+export const LIVES = ['study', 'work', 'family', 'sport', 'home', 'me'] as const
+export type Life = (typeof LIVES)[number]
+
 /** Dates are YYYY-MM-DD and times are HH:mm, both on the device clock. */
 export interface Task {
   id: string
@@ -13,6 +17,39 @@ export interface Task {
   windowEnd: string | null
   done: boolean
   routineId: string | null
+  life: Life | null
+  /** The repetition this one belongs to. */
+  seriesId: string | null
+  /** Where it came from, when it was imported from a calendar file. */
+  sourceUid: string | null
+}
+
+export const ALL_DAYS = [1, 2, 3, 4, 5, 6, 7]
+
+/** Part of most days. 1 is Monday and 7 is Sunday. */
+export interface Routine {
+  id: string
+  title: string
+  time: string | null
+  durationMin: number
+  kind: Task['kind']
+  weekdays: number[]
+}
+
+/** Something that repeats. It only becomes a task when its day begins, or when that day is changed. */
+export interface Series {
+  id: string
+  title: string
+  time: string | null
+  durationMin: number
+  kind: Task['kind']
+  life: Life | null
+  every: 'week' | 'month' | 'year'
+  /** For every week: 1 is Monday and 7 is Sunday. */
+  weekdays: number[]
+  startsOn: string
+  endsOn: string | null
+  birthday: boolean
 }
 
 export interface DayLog {
@@ -55,6 +92,7 @@ export type Change =
   | { table: 'tasks'; before: Task | null; after: Task | null }
   | { table: 'day_logs'; before: DayLog; after: DayLog }
   | { table: 'day_extras'; before: Extras; after: Extras }
+  | { table: 'series'; before: Series | null; after: Series | null }
   // The day doesn't hold the lists: these are only added and taken back.
   | { table: 'list_items'; before: null; after: ListItem }
   | { table: 'list_items'; before: ListItem; after: null }
@@ -70,6 +108,9 @@ export type Action =
       durationMin: number
       kind: Task['kind']
       done?: boolean
+      life?: Life | null
+      /** When it is not only once. */
+      repeat?: { every: Series['every']; weekdays: number[] }
     }
   | { type: 'move_task'; taskId: string; date: string; time: string | null }
   | { type: 'add_water'; glasses: number }

@@ -20,7 +20,7 @@ interface Props {
   onClose(): void
 }
 
-/** Which daily routines show up in a block, and a place to add one. */
+/** Which routines show up in a block, and a place to add one. */
 export function AreaSheet({ area, areas, onAreas, onNew, onClose }: Props) {
   const [routines, setRoutines] = useState<Routine[] | null>(null)
   const [draft, setDraft] = useState(() => newRoutine({ kind: WORDS[area].fixed ? 'fixed' : 'flexible' }))
@@ -63,7 +63,7 @@ export function AreaSheet({ area, areas, onAreas, onNew, onClose }: Props) {
     <Sheet title={WORDS[area].title} onClose={onClose}>
       {routines && routines.length > 0 && (
         <fieldset className="pick-list">
-          <legend className="soft">Which of your daily routines belong here?</legend>
+          <legend className="soft">Which of your routines belong here?</legend>
           {routines.map((r) => (
             <label key={r.id} className="check">
               <input type="checkbox" checked={areas[r.id] === area} onChange={(e) => toggle(r.id, e.target.checked)} />
@@ -74,7 +74,7 @@ export function AreaSheet({ area, areas, onAreas, onNew, onClose }: Props) {
         </fieldset>
       )}
       <form className="stack loose" onSubmit={add}>
-        <h3>Add a new one, every day</h3>
+        <h3>Add a new one</h3>
         <RoutineFields routine={draft} example={WORDS[area].example} onChange={(change) => setDraft({ ...draft, ...change })} />
         <button className="primary" disabled={busy || !draft.title.trim()}>Add it</button>
       </form>

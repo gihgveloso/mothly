@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { art } from '../art'
 import { duration } from '../core/words'
 
 const FULL = 12 * 60
 const STEP = 15
 const START = 7 * 60
-const R = 38
-const LENGTH = 2 * Math.PI * R
+const R = 82
+const LENGTH = Math.PI * R
+const ARC = `M${100 - R} 100A${R} ${R} 0 0 1 ${100 + R} 100`
 
 interface Props {
   minutes: number | null
@@ -14,7 +14,7 @@ interface Props {
   onClear(): void
 }
 
-/** A ring where a full turn is 12 hours. Drag along it, or use the arrow keys. */
+/** The night as an arc from 0 to 12 hours. Drag the moon along it, or use the arrow keys. */
 export function SleepDial({ minutes, onChange, onClear }: Props) {
   const [draft, setDraft] = useState<number | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -58,19 +58,17 @@ export function SleepDial({ minutes, onChange, onClear }: Props) {
 
   function follow(event: PointerEvent<SVGElement>) {
     const box = event.currentTarget.ownerSVGElement!.getBoundingClientRect()
-    const x = event.clientX - box.left - box.width / 2
-    const y = event.clientY - box.top - box.height / 2
-    const turn = (Math.atan2(x, -y) / (2 * Math.PI) + 1) % 1
-    const next = Math.round((turn * FULL) / STEP) * STEP
-    // Near the top, stay on the side the finger came from instead of jumping between 0 and 12 h.
-    const from = pending.current ?? next
-    preview(Math.abs(next - from) > FULL / 2 ? (from > FULL / 2 ? FULL : 0) : next)
+    const x = ((event.clientX - box.left) / box.width) * 200 - 100
+    const y = 100 - ((event.clientY - box.top) / box.height) * 112
+    // Below the horizon, stay at the nearer end of the arc.
+    const share = y <= 0 ? (x < 0 ? 0 : 1) : 1 - Math.atan2(y, x) / Math.PI
+    preview(Math.round((share * FULL) / STEP) * STEP)
   }
 
   const shown = Math.min(value ?? 0, FULL)
-  const angle = (shown / FULL) * 2 * Math.PI
+  const angle = (1 - shown / FULL) * Math.PI
   return (
-    <section className="card gauge" aria-label="Sleep log">
+    <section className="card night" aria-label="Sleep log">
       <h2>Sleep</h2>
       <div
         className="dial"
@@ -84,23 +82,23 @@ export function SleepDial({ minutes, onChange, onClear }: Props) {
         onKeyDown={onKeyDown}
         onBlur={settle}
       >
-        <svg viewBox="0 0 100 100" data-dragging={draft !== null}>
-          <circle className="track" cx="50" cy="50" r={R} />
-          <circle
-            className="fill"
-            cx="50"
-            cy="50"
-            r={R}
-            strokeDasharray={LENGTH}
-            strokeDashoffset={LENGTH * (1 - shown / FULL)}
-            opacity={shown ? 1 : 0}
-          />
-          <circle className="knob" cx={50 + R * Math.sin(angle)} cy={50 - R * Math.cos(angle)} r="6.500" />
-          <circle
+        <svg viewBox="0 0 200 112" data-dragging={draft !== null}>
+          <defs>
+            <linearGradient id="night">
+              <stop stopColor="#7f8cff" />
+              <stop offset="0.6" stopColor="#c9abff" />
+              <stop offset="1" stopColor="#ffb3cf" />
+            </linearGradient>
+          </defs>
+          <path className="track" d={ARC} />
+          <path className="fill" d={ARC} strokeDasharray={LENGTH} strokeDashoffset={LENGTH * (1 - shown / FULL)} opacity={shown ? 1 : 0} />
+          <g className="moon" transform={`translate(${100 + R * Math.cos(angle)} ${100 - R * Math.sin(angle)})`}>
+            <circle r="12" />
+            <path d="M3 -6.500A7 7 0 1 0 6.500 3 5.500 5.500 0 0 1 3 -6.500z" />
+          </g>
+          <path
             className="grab"
-            cx="50"
-            cy="50"
-            r={R}
+            d={ARC}
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId)
               follow(e)
@@ -110,14 +108,16 @@ export function SleepDial({ minutes, onChange, onClear }: Props) {
             onPointerCancel={settle}
           />
         </svg>
-        <img src={art('sono')} alt="" draggable={false} />
+        <span className="dots" aria-hidden="true">
+          {value === null ? '-:--' : `${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`}
+        </span>
       </div>
-      <p>
-        {value === null ? 'Drag the ring' : <><span className="dots">{`${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`}</span> last night</>}
-      </p>
-      <button type="button" className="quiet" disabled={minutes === null} onClick={onClear}>
-        Clear sleep
+      <div className="row between">
+        <p className="soft">{value === null ? 'Drag the moon to log last night' : 'hours last night'}</p>
+      <button type="button" className="quiet" aria-label="Clear sleep" disabled={minutes === null} onClick={onClear}>
+        Clear
       </button>
+      </div>
     </section>
   )
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { APP_NAME } from './config'
 import { Icon } from './components/Icon'
 import { localDate } from './core/date'
 import type { Profile } from './data/day'
@@ -44,6 +45,11 @@ function Shell(props: ScreenProps) {
       <main id="screen" role="tabpanel" aria-label={tab}>
         <Screen tab={tab} {...props} />
       </main>
+      <div className="rail">
+      <p className="brand">
+        <img src="/icon-192.png" alt="" />
+        {APP_NAME}
+      </p>
       <nav className="tabs" role="tablist" aria-label="Sections">
         {TABS.map((name) => (
           <button
@@ -59,6 +65,7 @@ function Shell(props: ScreenProps) {
           </button>
         ))}
       </nav>
+      </div>
     </div>
   )
 }

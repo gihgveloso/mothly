@@ -58,7 +58,7 @@ test('tap glass adds 1, and one can be taken back', async () => {
   await user.click(screen.getByRole('button', { name: 'Add a glass of water' }))
   await user.click(screen.getByRole('button', { name: 'Add a glass of water' }))
   await user.click(screen.getByRole('button', { name: 'Take a glass back' }))
-  expect(screen.getByText('1 of 8 glasses')).toBeInTheDocument()
+  expect(screen.getByRole('region', { name: 'Water' })).toHaveTextContent('1 of 8 glasses')
   await waitFor(() => expect(saved.log.waterGlasses).toBe(1))
 })
 

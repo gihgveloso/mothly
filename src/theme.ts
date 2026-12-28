@@ -2,7 +2,7 @@ export const THEMES = ['plum', 'light', 'blue'] as const
 export type Theme = (typeof THEMES)[number]
 
 const KEY = 'theme'
-const BAR: Record<Theme, string> = { plum: '#21111f', light: '#f1e9f5', blue: '#0f1a31' }
+const BAR: Record<Theme, string> = { plum: '#151117', light: '#e9e4f0', blue: '#0d1424' }
 
 function show(theme: Theme) {
   document.documentElement.dataset.theme = theme

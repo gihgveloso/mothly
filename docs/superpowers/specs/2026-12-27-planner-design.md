@@ -59,7 +59,7 @@ Cada etapa termina em um app utilizável. A navegação tem seis abas, Today, My
 
 ## Visual
 
-O clima segue as telas do Yanny, com fundo escuro em tom de ameixa, cartões translúcidos de cantos arredondados e destaques em rosa e lilás. Os títulos usam uma serifa em itálico nos pontos de ênfase, o texto usa uma sem serifa arredondada e os horários aparecem em números pontilhados.
+O clima segue as telas do Yanny (celular e web), com fundo de fumaça escura iluminado por gradientes desfocados em pérola, rosa e violeta, cartões de vidro e números pontilhados. A letra é sem serifa, fina nos títulos e mais forte na ênfase. No celular a navegação é uma barra de vidro flutuante, e no computador é um painel lateral, com a tela Today em duas colunas. O mascote aparece em um lugar por tela, sobre uma luz clara para não se camuflar, e o humor usa ícones de clima.
 
 Haverá também um tema claro e um azul. O mascote será um personagem novo, com uma versão para cada coach. As ilustrações podem ser geradas no Higgsfield, como no Pantry Pop, e eu mostro as opções antes de usar créditos.
 
@@ -92,6 +92,6 @@ Estas decisões são propostas minhas e você pode mudar qualquer uma.
 - A quantidade de medalhas começa pequena, por categoria, e cresce depois (o Yanny anuncia 235)
 - Coaches dão apoio de organização, sem orientação médica, alimentar ou financeira
 - O plano gratuito do Gemini permite à Google usar o que você envia para melhorar os produtos dela, então evite dados delicados
-- O mascote será a nuvenzinha de cachecol lilás ou a mariposa da lua. A escolha sai depois de ver as duas dentro do app, e o nome vem em seguida
+- O mascote é a mariposa da lua, escolhida em 27/12/2026 depois de ver as duas opções no app. O nome ainda será escolhido
 
 A etapa 1 é a prioridade para o começo de janeiro. As outras vêm em seguida, sem data fixada.

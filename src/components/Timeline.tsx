@@ -26,17 +26,18 @@ export function Timeline({ tasks, nextId, onToggle, onOpen }: Props) {
           <h3 id={`part-${group.name}`}>{group.name}</h3>
           <ul aria-labelledby={`part-${group.name}`}>
             {group.tasks.map((task) => (
-              <li key={task.id} data-done={task.done} data-next={task.id === nextId}>
+              <li key={task.id} data-kind={task.kind} data-done={task.done} data-next={task.id === nextId}>
                 <span className="dots when">{task.time ?? ''}</span>
-                <input type="checkbox" className="tick" aria-label={task.title} checked={task.done} onChange={() => onToggle(task)} />
+                <i className="bead" aria-hidden="true" />
                 <button type="button" className="open-task" aria-label={`Edit ${task.title}`} onClick={() => onOpen(task)}>
+                  {task.id === nextId && <span className="next">Next</span>}
                   <span className="title">{task.title}</span>
                   <small>
                     {duration(task.durationMin)}
                     {task.kind === 'fixed' && ', stays put'}
                   </small>
                 </button>
-                {task.id === nextId && <span className="next">Next</span>}
+                <input type="checkbox" className="tick" aria-label={task.title} checked={task.done} onChange={() => onToggle(task)} />
               </li>
             ))}
           </ul>

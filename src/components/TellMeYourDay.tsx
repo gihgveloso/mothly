@@ -11,9 +11,9 @@ import type { Day } from '../data/useDay'
 import { RecordingError, startRecording, type Recording } from '../voice/record'
 
 const EXAMPLES = [
-  'Took my meds and two glasses of water',
-  'Gym at 6 and call mum tomorrow',
-  'Dormi 7 horas e tô meia hora atrasada',
+  'took my meds',
+  'gym at 6',
+  'dormi 7 horas',
 ]
 
 const MIC_PROBLEMS = {
@@ -178,8 +178,15 @@ export function TellMeYourDay({ state, commit }: Props) {
 
   return (
     <section className="card stack tell" aria-label="Tell me your day" aria-busy={busy}>
-      <h2>Tell me your day</h2>
-      <img className="host" src={art(state.log.mood ? `humor-${state.log.mood}` : 'mascote')} alt="" />
+      <div className="tell-head">
+        <span className="orb">
+          <img src={art('mascote')} alt="" />
+        </span>
+        <div>
+          <h2>Tell me your day</h2>
+          <p className="soft">In English ou em português</p>
+        </div>
+      </div>
       {asked && (
         <div className="notice row between" role="status">
           <span>{asked.question}</span>

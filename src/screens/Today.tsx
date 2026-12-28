@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { art } from '../art'
 import { MoodWeather } from '../components/MoodWeather'
+import { DayRings } from '../components/DayRings'
 import { ScoreRing } from '../components/ScoreRing'
 import { SleepDial } from '../components/SleepDial'
 import { TaskSheet, newTask } from '../components/TaskSheet'
@@ -83,7 +84,7 @@ export function Today({ profile }: { profile: Profile }) {
   const next = nextTask(tasks, now)
 
   return (
-    <div className="stack loose" data-mood={log.mood ?? undefined}>
+    <div className="stack loose today" data-mood={log.mood ?? undefined}>
       <header className="today-head">
         <div>
           <p className="soft">{dayAndMonth(state.date)}</p>
@@ -107,9 +108,31 @@ export function Today({ profile }: { profile: Profile }) {
         </div>
       )}
 
+      <div className="columns">
+        <div className="side">
       <TellMeYourDay state={state} commit={commit} />
 
-      <section className="stack" aria-label="Your day">
+          <DayRings state={state} waterGoal={profile.waterGoal} />
+          <div className="stack weather">
+      <MoodWeather mood={log.mood} onPick={(mood) => act({ type: 'set_mood', mood })} />
+      {!log.minimum &&
+        (log.mood === 'stormy' ? (
+          <section className="card stack" aria-label="Rough weather">
+            <h2>Rough weather today</h2>
+            <p>Keep three small things and what can’t move. The rest can wait.</p>
+            <button type="button" className="primary" onClick={minimumDay}>
+              Make it a minimum day
+            </button>
+          </section>
+        ) : (
+          <button type="button" className="quiet" onClick={minimumDay}>
+            Make it a minimum day
+          </button>
+        ))}
+          </div>
+        </div>
+        <div className="main">
+      <section className="card stack your-day" aria-label="Your day">
         <div className="row between">
           <h2>Your day</h2>
           <div className="row">
@@ -126,7 +149,7 @@ export function Today({ profile }: { profile: Profile }) {
           </div>
         </div>
         {shifting && (
-          <div className="card stack" role="group" aria-label="How late are you running?">
+          <div className="stack late" role="group" aria-label="How late are you running?">
             <p>How late are you running?</p>
             <div className="row">
               {DELAYS.map(([delayMin, label]) => (
@@ -152,8 +175,7 @@ export function Today({ profile }: { profile: Profile }) {
           onOpen={(task) => setSheet({ task, isNew: false })}
         />
       </section>
-
-      <div className="pair">
+      <div className="gauges">
         <WaterGlass glasses={log.waterGlasses} goal={profile.waterGoal} onAdd={(glasses) => act({ type: 'add_water', glasses })} />
         <SleepDial
           minutes={log.sleepMin}
@@ -161,23 +183,8 @@ export function Today({ profile }: { profile: Profile }) {
           onClear={() => save((s) => [{ table: 'day_logs', before: s.log, after: { ...s.log, sleepMin: null } }])}
         />
       </div>
-
-      <MoodWeather mood={log.mood} onPick={(mood) => act({ type: 'set_mood', mood })} />
-      {!log.minimum &&
-        (log.mood === 'stormy' ? (
-          <section className="card stack" aria-label="Rough weather">
-            <img className="offer" src={art('minimum')} alt="" />
-            <h2>Rough weather today</h2>
-            <p>Keep three small things and what can’t move. The rest can wait.</p>
-            <button type="button" className="primary" onClick={minimumDay}>
-              Make it a minimum day
-            </button>
-          </section>
-        ) : (
-          <button type="button" className="quiet" onClick={minimumDay}>
-            Make it a minimum day
-          </button>
-        ))}
+        </div>
+      </div>
 
       <div className="toast-area">
         {problem && <p role="alert" className="toast">{problem}</p>}

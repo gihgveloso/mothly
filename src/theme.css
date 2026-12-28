@@ -121,6 +121,16 @@ label { display: grid; gap: 6px; font-weight: 500; }
 input, select, textarea { width: 100%; min-height: 48px; padding: 10px 16px; border: 1px solid var(--edge); border-radius: 18px; background: var(--shade); font-size: 1rem; font-weight: 400; }
 .primary, .secondary, .quiet, .chip { min-height: 48px; padding: 10px 20px; border: 1px solid transparent; border-radius: 999px; font-weight: 550; }
 .primary { background: var(--pearl); color: var(--on-pearl); box-shadow: 0 8px 22px rgb(10 5 14 / 0.25); }
+.glassy {
+  border-color: rgb(255 255 255 / 0.34);
+  background: radial-gradient(70% 130% at 50% -45%, rgb(255 255 255 / 0.55), transparent), linear-gradient(120deg, rgb(203 180 255 / 0.38), rgb(246 165 191 / 0.44));
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.65), inset 0 -8px 16px rgb(255 190 215 / 0.18), 0 10px 30px -8px rgb(240 150 190 / 0.55);
+  text-shadow: 0 1px 2px rgb(40 12 40 / 0.45);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+}
+.glassy:hover:enabled { filter: brightness(1.12); }
 .secondary, .chip { border-color: var(--edge); background: var(--glass-up); box-shadow: inset 0 1px 0 var(--shine); }
 .quiet { padding: 10px 6px; background: none; color: var(--rose); }
 .small { min-height: 44px; padding: 8px 16px; font-size: 0.95rem; }

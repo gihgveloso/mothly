@@ -45,3 +45,15 @@ test('Google stays hidden until it is configured', () => {
   render(<SignIn google />)
   expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeInTheDocument()
 })
+
+test('says it is sending, and explains when the email server fails', async () => {
+  let answer = (_: unknown) => {}
+  auth.signInWithOtp.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+  const user = userEvent.setup()
+  render(<SignIn />)
+  await askForCode(user)
+  expect(screen.getByRole('button', { name: 'Sending…' })).toBeDisabled()
+  answer({ error: { status: 504, message: 'upstream request timeout' } })
+  expect(await screen.findByRole('alert')).toHaveTextContent('The email server didn’t answer.')
+  expect(screen.getByRole('button', { name: 'Email me a code' })).toBeEnabled()
+})

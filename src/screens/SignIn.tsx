@@ -6,9 +6,9 @@ import { configured, supabase } from '../data/supabase'
 const googleOn = import.meta.env.VITE_GOOGLE_SIGNIN === 'true'
 
 function sendProblem(error: { status?: number }) {
-  return error.status === 429
-    ? 'Too many codes for now. Wait a few minutes and try again.'
-    : 'The code wasn’t sent. Check the address and your connection, then try again.'
+  if (error.status === 429) return 'Too many codes for now. Wait a few minutes and try again.'
+  if ((error.status ?? 0) >= 500) return 'The email server didn’t answer. Check the SMTP settings in Supabase, then try again.'
+  return 'The code wasn’t sent. Check the address and your connection, then try again.'
 }
 
 export function SignIn({ google = googleOn }: { google?: boolean }) {
@@ -98,8 +98,8 @@ export function SignIn({ google = googleOn }: { google?: boolean }) {
             </label>
           )}
           {problem && <p role="alert" className="notice">{problem}</p>}
-          <button className="primary" disabled={busy}>
-            {sent ? 'Sign in' : 'Email me a code'}
+          <button className="primary glassy" disabled={busy}>
+            {sent ? (busy ? 'One moment…' : 'Sign in') : busy ? 'Sending…' : 'Email me a code'}
           </button>
           {sent && (
             <div className="row">

@@ -113,3 +113,13 @@ App icon artwork, full bleed square with no rounded corners. The same moon moth 
 
 Style: soft 3D illustration for a calm evening planner app. Rounded, pillowy shapes with a matte clay and velvet finish, gentle subsurface glow, one warm rose key light from the upper right and a cool lilac rim light from the left that clearly separates the dark body from the background. Palette limited to deep plum #21111f, mauve #6b2f63, rose #ff95bd, lilac #c9abff and warm cream #fceff7. Cozy, kind, a little sleepy. No text, no letters, no logo, no frame. Square image.
 ```
+
+## Retrato para o círculo do Tell me your day (sem fundo verde)
+
+`retrato.png`
+
+```
+The same moon moth creature from the reference image, identical face, mauve velvet body, cream fluffy collar and lilac feathery antennae, no mouth. Portrait composed for a circular avatar: a full bleed square image whose important content all fits inside a centered circle touching the four edges. Close-up of the face and collar, front view, head slightly tilted, looking straight at the viewer, the face filling about 60 percent of the circle. Both antennae curve inward along the top edge of the circle, following its shape, completely visible and not cut off. At the bottom of the circle its two hands hold the small glowing cream pebble, lighting the face from below. Background: smooth blurred gradient from pearl white at the upper left through soft lilac #c9abff to dusty rose at the lower right, brighter right behind the head so the dark face stands out. The four corners contain only background.
+
+Style: soft 3D illustration for a dark glassmorphism planner app. Rounded, pillowy shapes with a matte velvet finish, gentle glow, one warm rose key light from the upper right and a cool lilac rim light from the left. Cozy, kind, a little sleepy. No text, no letters, no logo, no frame, no drawn circle border. Square image.
+```

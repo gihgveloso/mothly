@@ -1,5 +1,5 @@
 import '@fontsource-variable/outfit/wght.css'
-import '@fontsource/doto/latin-900.css'
+import '@fontsource-variable/doto/full.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'

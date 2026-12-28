@@ -15,12 +15,23 @@ export function DayRings({ state, waterGoal }: { state: DayState; waterGoal: num
     <section className="card rings" aria-label="Day rings">
       <svg viewBox="0 0 120 120" aria-hidden="true">
         {rings.map(({ name, tone, share }, i) => {
-          const r = 52 - i * 15
-          const length = 2 * Math.PI * r
+          const r = 54 - i * 13
+          const beads = 28 - i * 6
+          // Any progress lights at least one bead, and only a full ring lights them all.
+          const lit = share === 1 ? beads : share ? Math.max(1, Math.min(beads - 1, Math.round(share * beads))) : 0
           return (
-            <g key={name} className={tone} transform="rotate(-90 60 60)">
-              <circle className="track" cx="60" cy="60" r={r} />
-              <circle className="arc" cx="60" cy="60" r={r} strokeDasharray={length} strokeDashoffset={length * (1 - share)} opacity={share ? 1 : 0} />
+            <g key={name} className={tone}>
+              {Array.from({ length: beads }, (_, k) => {
+                const turn = (k / beads) * 2 * Math.PI
+                const x = 60 + r * Math.sin(turn)
+                const y = 60 - r * Math.cos(turn)
+                return (
+                  <g key={k} className="pearl" data-on={k < lit}>
+                    <circle cx={x} cy={y} r="5.200" />
+                    <circle className="glint" cx={x - 1.3} cy={y - 1.5} r="1.300" />
+                  </g>
+                )
+              })}
             </g>
           )
         })}

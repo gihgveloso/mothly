@@ -23,7 +23,7 @@
   --time: #f6e3b4;
   color-scheme: dark;
   --sans: 'Outfit Variable', ui-rounded, system-ui, sans-serif;
-  --dots: 'Doto', ui-monospace, monospace;
+  --dots: 'Doto Variable', 'Doto', ui-monospace, monospace;
 }
 [data-theme='light'] {
   --bg: #e9e4f0;
@@ -48,13 +48,13 @@
   color-scheme: light;
 }
 [data-theme='blue'] {
-  --bg: #0d1424;
-  --lamp-1: rgb(178 200 232 / 0.36);
-  --lamp-2: rgb(108 150 235 / 0.38);
-  --lamp-3: rgb(62 74 178 / 0.48);
-  --sheet: #1a2338;
-  --ink: #f0f5ff;
-  --soft: #b4c1d9;
+  --bg: #13122a;
+  --lamp-1: rgb(206 200 255 / 0.50);
+  --lamp-2: rgb(232 142 196 / 0.46);
+  --lamp-3: rgb(84 88 224 / 0.62);
+  --sheet: #211f3d;
+  --ink: #f6f3ff;
+  --soft: #c0bbdc;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -115,7 +115,7 @@ main { max-width: 600px; margin: 0 auto; padding: calc(env(safe-area-inset-top) 
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .between { justify-content: space-between; }
 .soft { color: var(--soft); }
-.dots { color: var(--time); font: 900 1.35em/1 var(--dots); font-variant-numeric: tabular-nums; }
+.dots { color: var(--time); font: 900 1.35em/1 var(--dots); font-variation-settings: 'ROND' 100; font-variant-numeric: tabular-nums; }
 [role='status']:empty { display: none; }
 label { display: grid; gap: 6px; font-weight: 500; }
 input, select, textarea { width: 100%; min-height: 48px; padding: 10px 16px; border: 1px solid var(--edge); border-radius: 18px; background: var(--shade); font-size: 1rem; font-weight: 400; }
@@ -159,7 +159,7 @@ input[type='time'] { appearance: none; -webkit-appearance: none; min-width: 0; t
 .score { position: relative; flex: none; display: grid; place-items: center; width: 78px; height: 78px; border-radius: 50%; background: var(--glass-up); box-shadow: inset 0 1px 0 var(--shine), 0 0 26px -6px var(--rose); }
 .score svg { position: absolute; inset: 0; }
 .score circle { fill: none; stroke-width: 5; stroke-linecap: round; }
-.score .track, .rings .track, .night .track { stroke: color-mix(in srgb, var(--ink) 13%, transparent); }
+.score .track { stroke: color-mix(in srgb, var(--ink) 13%, transparent); }
 .score .fill { stroke: var(--rose); transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset 0.7s ease-out; }
 .score .dots { color: var(--ink); }
 
@@ -169,8 +169,8 @@ input[type='time'] { appearance: none; -webkit-appearance: none; min-width: 0; t
 .gauges { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 
 .tell-head { display: flex; align-items: center; gap: 14px; }
-.orb { flex: none; display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle at 34% 24%, #fff, #f3e4f3 38%, #b9a5df 100%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.65), inset 0 -10px 18px rgb(110 78 170 / 0.32), 0 0 30px -4px rgb(214 184 255 / 0.55); }
-.orb img { width: 74px; height: 74px; }
+.orb { flex: none; width: 92px; height: 92px; padding: 3px; border-radius: 50%; background: linear-gradient(150deg, #fff, #d9c4ff 55%, #f6a5bf); box-shadow: 0 0 30px -4px rgb(214 184 255 / 0.6); }
+.orb img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .tell form { display: grid; gap: 6px; }
 .send-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .send-row input { border-radius: 999px; }
@@ -217,9 +217,11 @@ li[data-done='true'] .bead::after { opacity: 0.45; }
 .empty img { width: min(270px, 90%); aspect-ratio: 4 / 3; object-fit: cover; border-radius: 40px; background: radial-gradient(closest-side, rgb(238 222 248 / 0.50), transparent); }
 
 .rose { --tone: var(--rose); } .water { --tone: var(--water); } .mint { --tone: var(--mint); }
-.rings { display: grid; grid-template-columns: 128px 1fr; align-items: center; gap: 20px; }
-.rings circle { fill: none; stroke-width: 10; stroke-linecap: round; }
-.rings .arc { stroke: var(--tone); filter: drop-shadow(0 0 4px var(--tone)); transition: stroke-dashoffset 0.7s ease-out; }
+.rings { display: grid; grid-template-columns: 146px 1fr; align-items: center; gap: 18px; }
+.rings .pearl circle { fill: color-mix(in srgb, var(--ink) 11%, transparent); transition: fill 0.4s; }
+.rings .pearl .glint { fill: rgb(255 255 255 / 0.18); }
+.rings [data-on='true'] circle { fill: var(--tone); stroke: color-mix(in srgb, var(--tone) 38%, transparent); stroke-width: 2.6; }
+.rings [data-on='true'] .glint { fill: rgb(255 255 255 / 0.85); stroke: none; }
 .rings svg { overflow: visible; }
 .rings ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .rings li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -245,15 +247,18 @@ li[data-done='true'] .bead::after { opacity: 0.45; }
 .segments [data-on='true'] { background: var(--water); }
 
 .night { display: grid; gap: 4px; }
-.dial { position: relative; width: min(100%, 300px); margin: 6px auto 0; border-radius: 24px; }
+.dial { position: relative; width: min(100%, 330px); margin: 6px auto 0; border-radius: 24px; }
 .dial svg { display: block; overflow: visible; }
-.dial path { fill: none; stroke-width: 9; stroke-linecap: round; }
-.dial .fill { stroke: url(#night); filter: drop-shadow(0 0 6px rgb(190 165 255 / 0.6)); transition: stroke-dashoffset 0.4s ease-out; }
-.dial [data-dragging='true'] .fill { transition: none; }
+.dial line { stroke: color-mix(in srgb, var(--lilac) 38%, transparent); stroke-width: 1.5; stroke-linecap: round; }
+.dial line[data-on='true'] { stroke: color-mix(in srgb, var(--lilac) 70%, var(--ink)); stroke-width: 2; filter: drop-shadow(0 0 3px var(--lilac)); }
+.dial .fan { fill: url(#fan); }
+.dial text { fill: var(--soft); font: 400 8.5px var(--sans); text-anchor: middle; }
+.dial text[data-on='true'] { fill: var(--ink); font-weight: 550; }
 .dial .moon circle { fill: #f3e9ff; filter: drop-shadow(0 0 7px #d9c4ff); }
 .dial .moon path { fill: #6f55b8; }
-.dial .grab { stroke: transparent; stroke-width: 34; pointer-events: stroke; touch-action: none; cursor: grab; }
-.dial .dots { position: absolute; inset: auto 0 6px; font-size: 2.9rem; text-align: center; pointer-events: none; }
+.dial .grab { fill: none; stroke: transparent; stroke-width: 34; pointer-events: stroke; touch-action: none; cursor: grab; }
+.dial .dots small { margin-left: 4px; color: var(--soft); font-size: 1.2rem; }
+.dial .dots { position: absolute; inset: auto 0 10px; font-size: 3rem; text-align: center; pointer-events: none; }
 
 .moods { padding: 18px 10px 12px; }
 .moods.card { border: 1px solid var(--edge); }

@@ -5,8 +5,22 @@ const FULL = 12 * 60
 const STEP = 15
 const START = 7 * 60
 const R = 82
-const LENGTH = Math.PI * R
 const ARC = `M${100 - R} 100A${R} ${R} 0 0 1 ${100 + R} 100`
+
+/** Where each stretch of the arc ends, in minutes. Neutral words: a short night is not a fault. */
+const ZONES = [
+  { name: 'Short', from: 0, to: 6 * 60 },
+  { name: 'Almost', from: 6 * 60, to: 7 * 60 },
+  { name: 'Good', from: 7 * 60, to: 9 * 60 },
+  { name: 'Long', from: 9 * 60, to: FULL },
+]
+const TICKS = Array.from({ length: 49 }, (_, i) => (i * FULL) / 48)
+
+/** A point on the arc: minutes slept, and how far from the centre. */
+function spot(minutes: number, radius: number): [number, number] {
+  const a = (1 - minutes / FULL) * Math.PI
+  return [100 + radius * Math.cos(a), 100 - radius * Math.sin(a)]
+}
 
 interface Props {
   minutes: number | null
@@ -58,15 +72,16 @@ export function SleepDial({ minutes, onChange, onClear }: Props) {
 
   function follow(event: PointerEvent<SVGElement>) {
     const box = event.currentTarget.ownerSVGElement!.getBoundingClientRect()
-    const x = ((event.clientX - box.left) / box.width) * 200 - 100
-    const y = 100 - ((event.clientY - box.top) / box.height) * 112
+    const x = ((event.clientX - box.left) / box.width) * 216 - 108
+    const y = 110 - ((event.clientY - box.top) / box.height) * 122
     // Below the horizon, stay at the nearer end of the arc.
     const share = y <= 0 ? (x < 0 ? 0 : 1) : 1 - Math.atan2(y, x) / Math.PI
     preview(Math.round((share * FULL) / STEP) * STEP)
   }
 
   const shown = Math.min(value ?? 0, FULL)
-  const angle = (1 - shown / FULL) * Math.PI
+  const zone = ZONES.find((z) => shown < z.to) ?? ZONES[3]
+  const [a, b] = [spot(zone.from, 92), spot(zone.to, 92)]
   return (
     <section className="card night" aria-label="Sleep log">
       <h2>Sleep</h2>
@@ -82,19 +97,32 @@ export function SleepDial({ minutes, onChange, onClear }: Props) {
         onKeyDown={onKeyDown}
         onBlur={settle}
       >
-        <svg viewBox="0 0 200 112" data-dragging={draft !== null}>
+        <svg viewBox="-8 -10 216 122" data-dragging={draft !== null}>
           <defs>
-            <linearGradient id="night">
-              <stop stopColor="#7f8cff" />
-              <stop offset="0.6" stopColor="#c9abff" />
-              <stop offset="1" stopColor="#ffb3cf" />
-            </linearGradient>
+            <radialGradient id="fan" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="92">
+              <stop offset="0.1" stopColor="#a58bff" stopOpacity="0" />
+              <stop offset="1" stopColor="#a58bff" stopOpacity="0.6" />
+            </radialGradient>
           </defs>
-          <path className="track" d={ARC} />
-          <path className="fill" d={ARC} strokeDasharray={LENGTH} strokeDashoffset={LENGTH * (1 - shown / FULL)} opacity={shown ? 1 : 0} />
-          <g className="moon" transform={`translate(${100 + R * Math.cos(angle)} ${100 - R * Math.sin(angle)})`}>
-            <circle r="12" />
-            <path d="M3 -6.500A7 7 0 1 0 6.500 3 5.500 5.500 0 0 1 3 -6.500z" />
+          {value !== null && <path className="fan" d={`M100 100L${a}A92 92 0 0 1 ${b}z`} />}
+          {TICKS.map((t) => {
+            const [x1, y1] = spot(t, 76)
+            const [x2, y2] = spot(t, 90)
+            const on = value !== null && t >= zone.from && t <= zone.to
+            return <line key={t} data-on={on} x1={x1} y1={y1} x2={x2} y2={y2} />
+          })}
+          {ZONES.map((z) => {
+            const mid = (z.from + z.to) / 2
+            const [x, y] = spot(mid, 100)
+            return (
+              <text key={z.name} data-on={value !== null && z === zone} transform={`translate(${x} ${y}) rotate(${(mid / FULL) * 180 - 90})`}>
+                {z.name}
+              </text>
+            )
+          })}
+          <g className="moon" transform={`translate(${spot(shown, 83)})`}>
+            <circle r="10" />
+            <path d="M2.500 -5.500A6 6 0 1 0 5.500 2.500 4.700 4.700 0 0 1 2.500 -5.500z" />
           </g>
           <path
             className="grab"
@@ -110,10 +138,11 @@ export function SleepDial({ minutes, onChange, onClear }: Props) {
         </svg>
         <span className="dots" aria-hidden="true">
           {value === null ? '-:--' : `${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`}
+          <small>h</small>
         </span>
       </div>
       <div className="row between">
-        <p className="soft">{value === null ? 'Drag the moon to log last night' : 'hours last night'}</p>
+        <p className="soft">{value === null ? 'Drag the moon to log last night' : 'Last night'}</p>
       <button type="button" className="quiet" aria-label="Clear sleep" disabled={minutes === null} onClick={onClear}>
         Clear
       </button>

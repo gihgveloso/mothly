@@ -180,7 +180,7 @@ export function TellMeYourDay({ state, commit }: Props) {
     <section className="card stack tell" aria-label="Tell me your day" aria-busy={busy}>
       <div className="tell-head">
         <span className="orb">
-          <img src={art('mascote')} alt="" />
+          <img src={art('retrato')} alt="" />
         </span>
         <div>
           <h2>Tell me your day</h2>

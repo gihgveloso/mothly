@@ -8,7 +8,7 @@ Leia também a spec e o plano em `docs/superpowers`. Onde divergirem, vale este 
 - Visual conferido em celular, tablet e computador. Falta a aprovação final da Giovanna na última versão.
 
 ## Falta para fechar a etapa 1
-1. `npm run test:ai` no computador da Giovanna (cinco frases no Gemini real). O ambiente do Claude não alcança o Gemini. Em 27/12 as cinco falharam por sobrecarga do `gemini-3.8-flash` (503 e demora). Desde então `GEMINI_MODEL` é uma lista, `gemini-3.5-flash-lite,gemini-3.8-flash`, e o app passa para o próximo quando um falha. Falta rodar de novo.
+1. Feito em 27/12: `npm run test:ai` passou nas cinco frases, cerca de 1 segundo cada. `GEMINI_MODEL` é uma lista, `gemini-3.5-flash-lite,gemini-3.8-flash`, e o app passa para o próximo quando um falha. O ambiente do Claude não alcança o Gemini.
 2. Entrar com o código recebido por e-mail, responder ao questionário e testar a frase principal, digitada e falada, com Undo.
 3. Repositório privado no GitHub e projeto na Vercel. Pedir confirmação antes de cada push ou deploy.
 4. Variáveis na Vercel: as do README, sem `SUPABASE_SECRET_KEY`.
@@ -19,7 +19,7 @@ Leia também a spec e o plano em `docs/superpowers`. Onde divergirem, vale este 
 - Mascote: mariposa da lua, ainda sem nome. Aparece em um lugar por tela, sobre luz clara. A nuvem foi descartada.
 - Vidro, gradientes desfocados e fundo quase preto. Letra Outfit, números em Doto. Tema azul em índigo violeta.
 - Navegação com ícones em quadradinhos de vidro. O ativo brilha em lilás e rosa, nunca em amarelo. Barra lateral com gradiente bem leve.
-- Humor com ícones de clima. Sono em arco de risquinhos com lua (Short, Almost, Good, Long). Anéis de pedrinhas de luz, iguais à que a mariposa segura.
+- Humor com ícones de clima. Sono em arco de risquinhos com lua (Short, Almost, Good, Long). Anéis de pérolas pequenas com luz por dentro. Pedras grandes e irregulares foram recusadas.
 - Linguagem próxima do Yanny, sem copiar nome, mascote, ilustrações nem textos.
 - Interface em inglês, frases em português ou inglês. Rotinas livres; remédios com "Never move or skip it".
 

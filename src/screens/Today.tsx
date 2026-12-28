@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { art } from '../art'
 import { AreaSheet } from '../blocks/AreaSheet'
 import { CycleBlock } from '../blocks/CycleBlock'
@@ -26,7 +26,7 @@ import { Timeline } from '../components/Timeline'
 import { WeekStrip } from '../components/WeekStrip'
 import { useColumns } from '../components/useColumns'
 import { applyActions, undoChanges } from '../core/apply'
-import { swapped, weekOf, type Area, type BlockId } from '../core/blocks'
+import { swapped, weekOf, type Area, type BlockId, type Settings } from '../core/blocks'
 import { addDays, localDate, localTime, toMinutes } from '../core/date'
 import { dayScore, leaveTheRest } from '../core/rules'
 import { joinDay } from '../core/starter'
@@ -80,7 +80,23 @@ export function Today({ profile, onProfile }: Props) {
   const columns = useColumns()
   const [sheet, setSheet] = useState<{ task: Task; isNew: boolean } | null>(null)
   const [open, setOpen] = useState<'customize' | 'review' | Area | null>(null)
-  const [arranging, setArranging] = useState(false)
+  /** How the page was when arranging began, to go back to if it is cancelled. */
+  const [before, setBefore] = useState<Pick<Settings, 'order' | 'hidden'> | null>(null)
+  const arranging = before !== null
+  function cancelArranging() {
+    if (!before) return
+    const { order, hidden } = blocks.settings
+    if (order !== before.order || hidden !== before.hidden) void blocks.changeSettings(before)
+    setBefore(null)
+  }
+  const cancel = useRef(cancelArranging)
+  cancel.current = cancelArranging
+  useEffect(() => {
+    if (!arranging) return
+    const leave = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('dialog[open]') && cancel.current()
+    window.addEventListener('keydown', leave)
+    return () => window.removeEventListener('keydown', leave)
+  }, [arranging])
   const [shifting, setShifting] = useState(false)
   const [plan, setPlan] = useState<{ id: number; text: string } | null>(null)
   const [focus, setFocus] = useState<Focus | null>(() => readLocal<Focus>(FOCUS))
@@ -347,14 +363,22 @@ export function Today({ profile, onProfile }: Props) {
       <div className="row between blocks-head">
         <h2>{arranging ? 'Drag a block onto another' : 'Your blocks'}</h2>
         <div className="row">
-          <button type="button" className={arranging ? 'primary small' : 'secondary small'} aria-pressed={arranging} onClick={() => setArranging(!arranging)}>
+          {arranging && (
+            <button type="button" className="secondary small" onClick={cancelArranging}>
+              <Icon name="Close" />
+              Cancel
+            </button>
+          )}
+          <button type="button" className={arranging ? 'primary small' : 'secondary small'} onClick={() => setBefore(arranging ? null : { order: settings.order, hidden: settings.hidden })}>
             <Icon name={arranging ? 'Check' : 'Move'} />
             {arranging ? 'Done' : 'Arrange'}
           </button>
-          <button type="button" className="secondary small" onClick={() => setOpen('customize')}>
-            <Icon name="Sliders" />
-            Choose blocks
-          </button>
+          {!arranging && (
+            <button type="button" className="secondary small" onClick={() => setOpen('customize')}>
+              <Icon name="Sliders" />
+              Choose blocks
+            </button>
+          )}
         </div>
       </div>
       {blocks.needsSetup && (

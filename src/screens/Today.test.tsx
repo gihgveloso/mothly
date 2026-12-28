@@ -233,3 +233,17 @@ test('the last days show next to today', async () => {
   expect(water.getByRole('listitem', { name: 'Monday, 1 glass' })).toBeInTheDocument()
   expect(screen.getByRole('listitem', { name: 'Sunday, Rainy' })).toBeInTheDocument()
 })
+
+test('cancelling the arranging puts every block back, also with Escape', async () => {
+  const user = await open()
+  for (const leave of [() => user.click(screen.getByRole('button', { name: 'Cancel' })), () => user.keyboard('{Escape}')]) {
+    await user.click(screen.getByRole('button', { name: 'Arrange' }))
+    screen.getByRole('button', { name: /^Move Sleep/ }).focus()
+    await user.keyboard('{ArrowRight}')
+    await user.click(screen.getByRole('button', { name: 'Hide Reading' }))
+    await leave()
+    expect(screen.getByRole('region', { name: 'Reading' })).toBeInTheDocument()
+    await waitFor(() => expect(own.saveSettings.mock.lastCall![0]).toMatchObject({ order: DEFAULTS.order, hidden: [] }))
+    expect(screen.getByRole('button', { name: 'Arrange' })).toBeInTheDocument()
+  }
+})

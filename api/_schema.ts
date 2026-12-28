@@ -18,7 +18,8 @@ export const requestSchema = z
     today: date,
     now: time,
     tasks: z
-      .array(z.object({ id: z.string().max(64), title: z.string().max(200), time: time.nullable(), date, done: z.boolean() }))
+      .array(z.object({ id: z.string().max(64), title: z.string().max(200), time: time.nullable(), date, done: z.boolean(),
+        kind: z.enum(['fixed', 'flexible']).optional(), durationMin: z.number().int().min(1).max(1440).optional() }))
       .max(200),
   })
   .refine((r) => Boolean(r.text || r.audio))

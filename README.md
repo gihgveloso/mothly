@@ -35,7 +35,7 @@ O `.env.local` nunca vai para o git. A chave do Gemini é lida só pelo servidor
 
 ## Banco
 
-`supabase/migrations/001_init.sql` cria as tabelas, as regras de acesso e as funções. Rode uma vez no SQL Editor do Supabase.
+`supabase/migrations/001_init.sql` e depois `supabase/migrations/002_blocks.sql` cria as tabelas, as regras de acesso e as funções. Rode uma vez no SQL Editor do Supabase.
 
 ## Roteiro no iPhone
 

@@ -17,7 +17,7 @@ export async function openDb() {
     grant usage on schema auth, public to anon, authenticated;
     insert into auth.users values ('${A}'), ('${B}');
   `)
-  await db.exec(readFileSync('supabase/migrations/001_init.sql', 'utf8'))
+  for (const file of ['001_init', '002_blocks']) await db.exec(readFileSync(`supabase/migrations/${file}.sql`, 'utf8'))
   return db
 }
 

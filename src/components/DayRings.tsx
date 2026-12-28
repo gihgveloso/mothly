@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import type { DayState } from '../core/types'
+import { Icon } from './Icon'
 
 const TONES = ['rose', 'water', 'mint'] as const
 export function DayRings({ state, waterGoal }: { state: DayState; waterGoal: number }) {
@@ -10,8 +12,27 @@ export function DayRings({ state, waterGoal }: { state: DayState; waterGoal: num
     { name: 'Every day', have: done(routines), of: routines.length, unit: 'done' },
   ].map((ring, i) => ({ ...ring, tone: TONES[i], share: ring.of ? Math.min(ring.have / ring.of, 1) : 0 }))
 
+  const [copied, setCopied] = useState(false)
+  async function share() {
+    const text = `My day so far\n${rings.filter((r) => r.of > 0).map((r) => `${r.name} ${r.have} of ${r.of}`).join('\n')}`
+    try {
+      if (navigator.share) return await navigator.share({ text })
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+    } catch {
+      // Closing the share window is not a problem to report.
+    }
+  }
+
   return (
     <section className="card rings" aria-label="Day rings">
+      <header className="row between">
+        <h2>Day rings</h2>
+        <button type="button" className="round tiny" aria-label="Share my day" onClick={share}>
+          <Icon name={copied ? 'Check' : 'Share'} />
+        </button>
+      </header>
+      <div className="rings-body">
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <defs>
           {TONES.map((tone) => (
@@ -61,6 +82,7 @@ export function DayRings({ state, waterGoal }: { state: DayState; waterGoal: num
             </li>
           ))}
       </ul>
+      </div>
     </section>
   )
 }

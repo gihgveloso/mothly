@@ -1,0 +1,56 @@
+import { BlockIcon } from '../blocks/Block'
+import { BLOCKS, type BlockId, type Settings } from '../core/blocks'
+import { Icon } from './Icon'
+import { Sheet } from './Sheet'
+
+export function CustomizeSheet({ settings, onChange, onClose }: { settings: Settings; onChange(edit: Partial<Settings>): void; onClose(): void }) {
+  const { order, hidden, rings } = settings
+  function move(id: BlockId, by: number) {
+    const next = [...order]
+    const from = next.indexOf(id)
+    next.splice(from, 1)
+    next.splice(from + by, 0, id)
+    onChange({ order: next })
+  }
+  return (
+    <Sheet title="Your page" onClose={onClose}>
+      <p className="soft">Choose what shows up on Today and in which order. What you hide keeps everything you logged.</p>
+      <label>
+        What should I call you?
+        <input maxLength={40} defaultValue={settings.name} onBlur={(e) => e.target.value.trim() !== settings.name && onChange({ name: e.target.value.trim() })} />
+      </label>
+      <ul className="customize">
+        <li>
+          <label>
+            <span className="block-icon"><Icon name="Rings" /></span>
+            Day rings
+            <input type="checkbox" role="switch" checked={rings} onChange={() => onChange({ rings: !rings })} />
+          </label>
+        </li>
+        {order.map((id, i) => (
+          <li key={id}>
+            <button type="button" className="ask" aria-label={`Move ${BLOCKS[id]} up`} disabled={i === 0} onClick={() => move(id, -1)}>
+              <Icon name="Up" />
+            </button>
+            <button type="button" className="ask" aria-label={`Move ${BLOCKS[id]} down`} disabled={i === order.length - 1} onClick={() => move(id, 1)}>
+              <Icon name="Down" />
+            </button>
+            <label>
+              <BlockIcon id={id} />
+              {BLOCKS[id]}
+              <input
+                type="checkbox"
+                role="switch"
+                checked={!hidden.includes(id)}
+                onChange={(e) => onChange({ hidden: e.target.checked ? hidden.filter((h) => h !== id) : [...hidden, id] })}
+              />
+            </label>
+          </li>
+        ))}
+      </ul>
+      <button type="button" className="primary" onClick={onClose}>
+        Done
+      </button>
+    </Sheet>
+  )
+}

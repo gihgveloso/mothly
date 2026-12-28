@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { AddButton, Badge, Block, Checklist } from '../blocks/Block'
+import { level, sleptBetween } from '../core/blocks'
+import type { Task } from '../core/types'
 import { duration } from '../core/words'
 
 const FULL = 12 * 60
@@ -26,10 +29,17 @@ interface Props {
   minutes: number | null
   onChange(minutes: number): void
   onClear(): void
+  /** Nights logged lately, in minutes. */
+  nights: number[]
+  tasks: Task[]
+  onToggle(task: Task): void
+  onAdd(): void
 }
 
 /** The night as an arc from 0 to 12 hours. Drag the moon along it, or use the arrow keys. */
-export function SleepDial({ minutes, onChange, onClear }: Props) {
+export function SleepDial({ minutes, onChange, onClear, nights, tasks, onToggle, onAdd }: Props) {
+  const [exact, setExact] = useState(false)
+  const [hours, setHours] = useState({ bed: '23:00', up: '07:00' })
   const [draft, setDraft] = useState<number | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const pending = useRef<number | null>(null)
@@ -83,8 +93,11 @@ export function SleepDial({ minutes, onChange, onClear }: Props) {
   const zone = ZONES.find((z) => shown < z.to) ?? ZONES[3]
   const [a, b] = [spot(zone.from, 92), spot(zone.to, 92)]
   return (
-    <section className="card night" aria-label="Sleep log">
-      <h2>Sleep</h2>
+    <Block id="sleep" side={<AddButton label="Choose evening habits" onClick={onAdd} />}>
+      <div className="row">
+        {level(nights, 7 * 60) && <Badge>{level(nights, 7 * 60)}</Badge>}
+        <span className="soft">Goal: 7 to 9 hours</span>
+      </div>
       <div
         className="dial"
         role="slider"
@@ -142,11 +155,41 @@ export function SleepDial({ minutes, onChange, onClear }: Props) {
         </span>
       </div>
       <div className="row between">
-        <p className="soft">{value === null ? 'Drag the moon to log last night' : 'Last night'}</p>
-      <button type="button" className="quiet" aria-label="Clear sleep" disabled={minutes === null} onClick={onClear}>
-        Clear
-      </button>
+        <p className="soft">{value === null ? 'Drag to log last night' : 'Last night'}</p>
+        <div className="row">
+          {minutes !== null && (
+            <button type="button" className="link" aria-label="Clear sleep" onClick={onClear}>
+              Clear
+            </button>
+          )}
+          <button type="button" className="link" aria-expanded={exact} onClick={() => setExact(!exact)}>
+            Exact times
+          </button>
+        </div>
       </div>
-    </section>
+      {exact && (
+        <form
+          className="stack"
+          onSubmit={(e) => {
+            e.preventDefault()
+            onChange(sleptBetween(hours.bed, hours.up))
+            setExact(false)
+          }}
+        >
+          <div className="pair">
+            <label>
+              Fell asleep
+              <input type="time" required value={hours.bed} onChange={(e) => setHours({ ...hours, bed: e.target.value })} />
+            </label>
+            <label>
+              Woke up
+              <input type="time" required value={hours.up} onChange={(e) => setHours({ ...hours, up: e.target.value })} />
+            </label>
+          </div>
+          <button className="secondary small">Log the night</button>
+        </form>
+      )}
+      <Checklist tasks={tasks} onToggle={onToggle} />
+    </Block>
   )
 }

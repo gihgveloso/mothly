@@ -18,7 +18,8 @@ export interface Day {
   reload(): Promise<void>
 }
 
-export function useDay(date: string): Day {
+/** `isToday` opens the day and keeps a copy for when there is no connection; any other day is only looked at. */
+export function useDay(date: string, isToday = true): Day {
   const [state, setState] = useState<DayState | null>(() => {
     const saved = readLocal<DayState>(LAST_DAY)
     return saved?.date === date ? saved : null
@@ -38,9 +39,9 @@ export function useDay(date: string): Day {
 
   const fetchDay = useCallback(async () => {
     try {
-      const loaded = await loadDay(date)
+      const loaded = await (isToday ? loadDay(date) : loadDay(date, false))
       show(pending.current.reduce(applyChanges, loaded))
-      writeLocal(LAST_DAY, loaded)
+      if (isToday) writeLocal(LAST_DAY, loaded)
       isOffline.current = false
       setOffline(false)
       setFailed(false)
@@ -51,7 +52,7 @@ export function useDay(date: string): Day {
       if (saved) show(saved)
       else setFailed(true)
     }
-  }, [date, show])
+  }, [date, isToday, show])
 
   // Loads and saves run one at a time, so a reload never overwrites a change on its way.
   const enqueue = useCallback(<T,>(work: () => Promise<T>): Promise<T> => {
@@ -96,7 +97,7 @@ export function useDay(date: string): Day {
           const leftAlone = await saveChanges(changes, { undo })
           settle()
           if (leftAlone) await fetchDay()
-          else if (latest.current) writeLocal(LAST_DAY, latest.current)
+          else if (latest.current && isToday) writeLocal(LAST_DAY, latest.current)
         } catch (error) {
           settle()
           if (latest.current) show(applyChanges(latest.current, undoChanges(latest.current, changes)))
@@ -106,7 +107,7 @@ export function useDay(date: string): Day {
       })
       return changes
     },
-    [enqueue, fetchDay, show],
+    [enqueue, fetchDay, isToday, show],
   )
 
   return { state, commit, offline, failed, reload }

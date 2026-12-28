@@ -56,6 +56,9 @@ export function minimumDay(state: DayState, _now: Date): Change[] {
   return changes
 }
 
+/** What is still open and can wait goes to tomorrow; routines just stay behind, since tomorrow has its own. */
+export const leaveTheRest = (state: DayState): Change[] => state.tasks.filter((t) => isMovable(t) && !t.routineId).map(leaveToday)
+
 export function dayScore(state: DayState, waterGoal: number): number {
   const total = state.tasks.length
   const done = state.tasks.filter((t) => t.done).length

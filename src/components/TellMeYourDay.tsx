@@ -28,9 +28,12 @@ type Said = { text: string } | { audio: Blob }
 interface Props {
   state: DayState
   commit: Day['commit']
+  /** A sentence sent from elsewhere on the page. A new id sends it. */
+  request?: { id: number; text: string } | null
 }
 
-export function TellMeYourDay({ state, commit }: Props) {
+export function TellMeYourDay({ state, commit, request }: Props) {
+  const [help, setHelp] = useState(false)
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [asked, setAsked] = useState<{ sentence: string; question: string } | null>(null)
@@ -73,7 +76,7 @@ export function TellMeYourDay({ state, commit }: Props) {
   }
 
   /** `fresh` sends a saved sentence on its own, even if a question is on screen. */
-  async function send(said: Said, fresh = false) {
+  async function send(said: Said, fresh = false, worthKeeping = true) {
     if (sending.current) return
     sending.current = true
     setBusy(true)
@@ -110,13 +113,20 @@ export function TellMeYourDay({ state, commit }: Props) {
       if (!(error instanceof InterpretError)) setProblem(saveProblem(error))
       else {
         setProblem(interpretProblem(error.reason, spoken))
-        if (error.reason === 'ai_unavailable' && !spoken) await keep(answer(said.text))
+        if (error.reason === 'ai_unavailable' && !spoken && worthKeeping) await keep(answer(said.text))
       }
     } finally {
       sending.current = false
       setBusy(false)
     }
   }
+
+  const sent = useRef(0)
+  useEffect(() => {
+    if (!request || request.id === sent.current) return
+    sent.current = request.id
+    void send({ text: request.text }, true, false)
+  })
 
   function micFailed(error: unknown) {
     setProblem(MIC_PROBLEMS[error instanceof RecordingError ? error.reason : 'unavailable'])
@@ -179,14 +189,32 @@ export function TellMeYourDay({ state, commit }: Props) {
   return (
     <section className="card stack tell" aria-label="Tell me your day" aria-busy={busy}>
       <div className="tell-head">
-        <span className="orb">
+        <button
+          type="button"
+          className="orb"
+          aria-label={mic === 'on' ? 'Stop and send' : 'Speak'}
+          data-listening={mic === 'on'}
+          disabled={busy || mic === 'starting'}
+          onClick={mic === 'on' ? finishSpeaking : speak}
+        >
           <img src={art('retrato')} alt="" />
-        </span>
+          <span><Icon name={mic === 'on' ? 'Check' : 'Speak'} /></span>
+        </button>
         <div>
           <h2>Tell me your day</h2>
-          <p className="soft">In English ou em português</p>
+          <p className="soft">{mic === 'on' ? 'Listening. Tap again to send' : 'Tap Lumi and talk'}</p>
+          <button type="button" className="link" aria-expanded={help} onClick={() => setHelp(!help)}>
+            What can I say?
+          </button>
         </div>
       </div>
+      {help && (
+        <ul className="notice plain">
+          <li>What you did, like “tomei o remédio e bebi 2 copos de água”</li>
+          <li>What’s coming, like “dentist tomorrow at 3”</li>
+          <li>How it’s going, like “dormi 7 horas” or “I’m running half an hour late”</li>
+        </ul>
+      )}
       {asked && (
         <div className="notice row between" role="status">
           <span>{asked.question}</span>
@@ -195,37 +223,25 @@ export function TellMeYourDay({ state, commit }: Props) {
           </button>
         </div>
       )}
-      {mic === 'on' ? (
-        <div className="row">
-          <button type="button" className="primary mic listening" onClick={finishSpeaking}>
-            Stop and send
-          </button>
-          <button type="button" className="quiet" onClick={cancelSpeaking}>
-            Cancel
-          </button>
-        </div>
-      ) : (
-        <button type="button" className="primary mic" disabled={busy || mic === 'starting'} onClick={speak}>
-          <Icon name="Speak" />
-          Speak
+      {mic === 'on' && (
+        <button type="button" className="quiet" onClick={cancelSpeaking}>
+          Cancel
         </button>
       )}
-      <form onSubmit={submit}>
-        <label htmlFor="tell-box">Or type it here</label>
-        <div className="send-row">
-          <input
-            ref={box}
-            id="tell-box"
-            value={text}
-            maxLength={1500}
-            enterKeyHint="send"
-            autoComplete="off"
-            onChange={(e) => setText(e.target.value)}
-          />
-          <button className="primary" disabled={busy || !text.trim()}>
-            {busy ? 'Reading…' : 'Send'}
-          </button>
-        </div>
+      <form className="pill-field" onSubmit={submit}>
+        <input
+          ref={box}
+          aria-label="Or type it here"
+          placeholder={busy ? 'Reading…' : 'Or type it here'}
+          value={text}
+          maxLength={1500}
+          enterKeyHint="send"
+          autoComplete="off"
+          onChange={(e) => setText(e.target.value)}
+        />
+        <button className="round rose" aria-label="Send" disabled={busy || !text.trim()}>
+          <Icon name="Send" />
+        </button>
       </form>
 
       {!text && !result && !asked && !busy && mic === 'off' && (

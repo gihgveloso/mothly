@@ -8,6 +8,10 @@ const data = vi.hoisted(() => ({
   loadDay: vi.fn(), loadProfile: vi.fn(), loadRoutines: vi.fn(), saveChanges: vi.fn(), saveProfile: vi.fn(), saveRoutines: vi.fn(),
 }))
 vi.mock('./data/day', () => data)
+vi.mock('./data/blocks', () => {
+  const none = async () => []
+  return { loadGlances: none, loadExtras: none, loadGoals: none, loadItems: none, loadSettings: async () => (await import('./core/blocks')).DEFAULTS, noExtras: (date: string) => ({ date, steps: 0, pages: 0, workout: false, quest: null, questDone: false }) }
+})
 vi.mock('./data/inbox', () => ({ loadInbox: async () => [] }))
 vi.mock('./data/supabase', () => ({ configured: true, supabase: { auth: {} } }))
 const session = vi.hoisted(() => ({ user: 'u1' as string | null | undefined }))

@@ -63,14 +63,17 @@ async function ask<T>(request: PromiseLike<Reply>): Promise<T> {
   return data as T
 }
 
-/** Opens a day. The first time, the database copies the daily routines into it. */
-export async function loadDay(date: string): Promise<DayState> {
-  await ask(supabase.rpc('ensure_day', { d: date }))
+/**
+ * Opens a day. The first time, the database copies the daily routines into it.
+ * With `open` false it only looks, so that peeking at tomorrow doesn't start it.
+ */
+export async function loadDay(date: string, open = true): Promise<DayState> {
+  if (open) await ask(supabase.rpc('ensure_day', { d: date }))
   const [tasks, log] = await Promise.all([
     ask<TaskRow[]>(supabase.from('tasks').select(TASK_COLUMNS).eq('date', date).order('time')),
-    ask<LogRow>(supabase.from('day_logs').select(LOG_COLUMNS).eq('date', date).maybeSingle()),
+    ask<LogRow | null>(supabase.from('day_logs').select(LOG_COLUMNS).eq('date', date).maybeSingle()),
   ])
-  return { date, tasks: tasks.map(toTask), log: toLog(log) }
+  return { date, tasks: tasks.map(toTask), log: log ? toLog(log) : { date, waterGlasses: 0, sleepMin: null, mood: null, minimum: false } }
 }
 
 /** Saves everything or nothing. When undoing, returns how many tasks were left alone because they changed since. */

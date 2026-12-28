@@ -13,7 +13,7 @@ beforeAll(async () => {
   db = await openDb()
 }, 30_000)
 beforeEach(async () => {
-  await db.exec('reset role; truncate profiles, routines, tasks, day_logs, inbox cascade')
+  await db.exec('reset role; truncate profiles, routines, tasks, day_logs, inbox, settings, day_extras, goals, list_items cascade')
   await actAs(db, A)
 })
 
@@ -32,6 +32,10 @@ describe('isolation', () => {
     routines: `insert into routines(user_id, title) values ('${A}', 'Remédios')`,
     tasks: `insert into tasks(user_id, date, title) values ('${A}', '${DAY}', 'Gym')`,
     day_logs: `insert into day_logs(user_id, date) values ('${A}', '${DAY}')`,
+    settings: `insert into settings(user_id) values ('${A}')`,
+    day_extras: `insert into day_extras(user_id, date) values ('${A}', '${DAY}')`,
+    goals: `insert into goals(user_id, title) values ('${A}', 'Run 10k')`,
+    list_items: `insert into list_items(user_id, list, title) values ('${A}', 'Groceries', 'Eggs')`,
     inbox: `insert into inbox(user_id, text) values ('${A}', 'gym at 6')`,
   }
   for (const [table, insert] of Object.entries(inserts)) {

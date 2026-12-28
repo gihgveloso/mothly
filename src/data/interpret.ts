@@ -32,7 +32,7 @@ export async function interpret(input: { text?: string; audio?: Blob }, state: D
     ...(input.audio && { audio: { base64: await toBase64(input.audio), mime: 'audio/wav' } }),
     today: state.date,
     now: localTime(new Date()),
-    tasks: state.tasks.map(({ id, title, time, date, done }) => ({ id, title, time, date, done })),
+    tasks: state.tasks.map(({ id, title, time, date, done, kind, durationMin }) => ({ id, title, time, date, done, kind, durationMin })),
   }
   let response: Response
   try {

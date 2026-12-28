@@ -2,12 +2,21 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { applyChanges } from '../core/apply'
+import { DEFAULTS } from '../core/blocks'
 import type { Change, DayState } from '../core/types'
 import { DataError } from '../data/errors'
 import { DAY, NEXT, at, day, task } from '../test/make'
 
 const data = vi.hoisted(() => ({ loadDay: vi.fn(), saveChanges: vi.fn() }))
 vi.mock('../data/day', () => data)
+const own = vi.hoisted(() => ({
+  loadGlances: vi.fn(), loadExtras: vi.fn(), saveExtras: vi.fn(), loadSettings: vi.fn(), saveSettings: vi.fn(),
+  loadGoals: vi.fn(), saveGoal: vi.fn(), removeGoal: vi.fn(), loadItems: vi.fn(), saveItem: vi.fn(), removeItem: vi.fn(),
+}))
+vi.mock('../data/blocks', () => ({
+  ...own,
+  noExtras: (date: string) => ({ date, steps: 0, pages: 0, workout: false, quest: null, questDone: false }),
+}))
 vi.mock('../data/inbox', () => ({ loadInbox: async () => [] }))
 vi.mock('../data/interpret', () => ({}))
 vi.mock('../data/useNow', () => ({ useNow: () => at('13:00') }))
@@ -18,6 +27,9 @@ let saved: DayState
 
 beforeEach(() => {
   localStorage.clear()
+  for (const mock of Object.values(own)) mock.mockReset().mockResolvedValue(undefined)
+  for (const load of [own.loadGlances, own.loadExtras, own.loadGoals, own.loadItems]) load.mockResolvedValue([])
+  own.loadSettings.mockResolvedValue(DEFAULTS)
   saved = day([
     task({ id: 'meds', title: 'Remédios', time: '08:00', done: true, kind: 'fixed' }),
     task({ id: 'gym', title: 'Gym', time: '15:00' }),
@@ -31,8 +43,8 @@ beforeEach(() => {
 })
 
 async function open() {
-  render(<Today profile={profile} />)
-  await screen.findByText('Gym')
+  render(<Today profile={profile} onProfile={() => {}} />)
+  await screen.findByRole('checkbox', { name: 'Gym' })
   return userEvent.setup()
 }
 
@@ -57,7 +69,7 @@ test('tap glass adds 1, and one can be taken back', async () => {
   const user = await open()
   await user.click(screen.getByRole('button', { name: 'Add a glass of water' }))
   await user.click(screen.getByRole('button', { name: 'Add a glass of water' }))
-  await user.click(screen.getByRole('button', { name: 'Take a glass back' }))
+  await user.click(screen.getByRole('button', { name: 'Undo the last water' }))
   expect(screen.getByRole('region', { name: 'Water' })).toHaveTextContent('1 of 8 glasses')
   await waitFor(() => expect(saved.log.waterGlasses).toBe(1))
 })
@@ -78,10 +90,10 @@ test('mood stormy offers minimum day', async () => {
   const user = await open()
   expect(screen.queryByText(/three small things/)).toBeNull()
   await user.click(screen.getByRole('radio', { name: 'Stormy' }))
-  const offer = screen.getByRole('region', { name: 'Rough weather' })
+  const offer = screen.getByRole('region', { name: 'How do you feel?' })
   await user.click(within(offer).getByRole('button', { name: 'Make it a minimum day' }))
   await waitFor(() => expect(saved.log).toMatchObject({ mood: 'stormy', minimum: true }))
-  expect(screen.queryByRole('region', { name: 'Rough weather' })).toBeNull()
+  expect(screen.queryByText(/three small things/)).toBeNull()
 })
 
 test('Shift asks 15/30/60, says what moved and can be undone', async () => {
@@ -113,15 +125,15 @@ test('edits a task to another day, and deletes one with undo', async () => {
   let sheet = screen.getByRole('dialog', { name: 'Edit task' })
   fireEvent.change(within(sheet).getByLabelText('Day'), { target: { value: NEXT } })
   await user.click(within(sheet).getByRole('button', { name: 'Save changes' }))
-  await waitFor(() => expect(screen.queryByText('Gym')).toBeNull())
+  await waitFor(() => expect(screen.queryByRole('checkbox', { name: 'Gym' })).toBeNull())
   expect(data.saveChanges.mock.calls[0][0][0].after).toMatchObject({ date: NEXT, time: '15:00' })
 
   await user.click(screen.getByRole('button', { name: 'Edit Read' }))
   sheet = screen.getByRole('dialog', { name: 'Edit task' })
   await user.click(within(sheet).getByRole('button', { name: 'Delete task' }))
-  await waitFor(() => expect(screen.queryByText('Read')).toBeNull())
+  await waitFor(() => expect(screen.queryByRole('checkbox', { name: 'Read' })).toBeNull())
   await user.click(screen.getByRole('button', { name: 'Undo' }))
-  expect(await screen.findByText('Read')).toBeInTheDocument()
+  expect(await screen.findByRole('checkbox', { name: 'Read' })).toBeInTheDocument()
 })
 
 test('a change that was not saved is taken back and explained', async () => {
@@ -137,4 +149,65 @@ test('offline says which day is on screen', async () => {
   data.loadDay.mockRejectedValue(new DataError('offline', 'x'))
   await open()
   expect(screen.getByText('You’re offline. This is Monday as last loaded, and changes won’t be saved.')).toBeInTheDocument()
+})
+
+test('the closest task is on top, and starting it runs a timer that finishes it', async () => {
+  const user = await open()
+  expect(screen.getByText('15:00 Gym, 30 min')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Start Gym now' }))
+  expect(screen.getByRole('timer')).toHaveTextContent(/^(30:00|29:5\d)$/)
+  await user.click(screen.getByRole('button', { name: 'Finish Gym' }))
+  await waitFor(() => expect(saved.tasks[1].done).toBe(true))
+  expect(screen.queryByRole('timer')).toBeNull()
+})
+
+test('another day of the week opens without starting it, and there is a way back', async () => {
+  const user = await open()
+  data.loadDay.mockImplementation(async (date: string) => (date === DAY ? saved : { ...day([task({ id: 'dentist', title: 'Dentist', date: NEXT })]), date: NEXT }))
+  await user.click(screen.getByRole('button', { name: 'Tuesday, 29 December' }))
+  expect(await screen.findByRole('checkbox', { name: 'Dentist' })).toBeInTheDocument()
+  expect(data.loadDay).toHaveBeenLastCalledWith(NEXT, false)
+  expect(JSON.parse(localStorage.getItem('last-day')!).date).toBe(DAY)
+  await user.click(screen.getByRole('button', { name: 'Back to today' }))
+  expect(await screen.findByRole('checkbox', { name: 'Gym' })).toBeInTheDocument()
+})
+
+test('hides a block, changes the order, and remembers it', async () => {
+  const user = await open()
+  expect(screen.getByRole('region', { name: 'Cycle' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Choose blocks' }))
+  await user.click(screen.getByRole('switch', { name: /Cycle/ }))
+  await user.click(screen.getByRole('button', { name: 'Move Water up' }))
+  expect(screen.queryByRole('region', { name: 'Cycle' })).toBeNull()
+  await waitFor(() => expect(own.saveSettings).toHaveBeenCalledTimes(2))
+  expect(own.saveSettings.mock.lastCall![0]).toMatchObject({ hidden: ['cycle'] })
+  expect(own.saveSettings.mock.lastCall![0].order.slice(0, 2)).toEqual(['water', 'sleep'])
+})
+
+test('a routine chosen for Meds shows there, and ticking it ticks the day', async () => {
+  saved = day([task({ id: 'pill', title: 'Remédio da noite', time: '20:00', routineId: 'r1' })])
+  own.loadSettings.mockResolvedValue({ ...DEFAULTS, areas: { r1: 'meds' } })
+  render(<Today profile={profile} onProfile={() => {}} />)
+  const meds = await screen.findByRole('region', { name: 'Meds and supplements' })
+  await userEvent.click(await within(meds).findByRole('button', { name: /Remédio da noite/ }))
+  await waitFor(() => expect(saved.tasks[0].done).toBe(true))
+  expect(screen.getByRole('checkbox', { name: 'Remédio da noite' })).toBeChecked()
+})
+
+test('steps, workout and a list item are saved', async () => {
+  const user = await open()
+  await user.click(within(screen.getByRole('region', { name: 'Steps' })).getByRole('button', { name: '1,000' }))
+  await waitFor(() => expect(own.saveExtras).toHaveBeenLastCalledWith(expect.objectContaining({ date: DAY, steps: 1000 })))
+  screen.getByRole('button', { name: 'Complete the workout' }).focus()
+  await user.keyboard('{Enter}')
+  await waitFor(() => expect(own.saveExtras).toHaveBeenLastCalledWith(expect.objectContaining({ steps: 1000, workout: true })))
+  await user.type(screen.getByRole('textbox', { name: 'Add to Groceries' }), 'ovos, leite e café{Enter}')
+  await waitFor(() => expect(own.saveItem.mock.calls.map(([i]) => i.title)).toEqual(['ovos', 'leite', 'café']))
+})
+
+test('without the new tables the day still works, and it says what is missing', async () => {
+  own.loadExtras.mockRejectedValue(new DataError('setup', 'x'))
+  await open()
+  expect(await screen.findByText(/002_blocks.sql/)).toBeInTheDocument()
+  expect(screen.getByRole('checkbox', { name: 'Gym' })).toBeEnabled()
 })

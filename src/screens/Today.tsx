@@ -1,29 +1,53 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { art } from '../art'
-import { MoodWeather } from '../components/MoodWeather'
+import { AreaSheet } from '../blocks/AreaSheet'
+import { CycleBlock } from '../blocks/CycleBlock'
+import { Feel } from '../blocks/Feel'
+import { Goals } from '../blocks/Goals'
+import { Lists } from '../blocks/Lists'
+import { Meds } from '../blocks/Meds'
+import { Move } from '../blocks/Move'
+import { Quest } from '../blocks/Quest'
+import { Reading } from '../blocks/Reading'
+import { Stars } from '../blocks/Stars'
+import { Steps } from '../blocks/Steps'
+import { Water } from '../blocks/Water'
+import { CustomizeSheet } from '../components/CustomizeSheet'
 import { DayRings } from '../components/DayRings'
+import { Icon } from '../components/Icon'
+import { NextUp, type Focus } from '../components/NextUp'
+import { ReviewSheet } from '../components/ReviewSheet'
 import { ScoreRing } from '../components/ScoreRing'
 import { SleepDial } from '../components/SleepDial'
 import { TaskSheet, newTask } from '../components/TaskSheet'
 import { TellMeYourDay } from '../components/TellMeYourDay'
 import { Timeline } from '../components/Timeline'
-import { WaterGlass } from '../components/WaterGlass'
+import { WeekStrip } from '../components/WeekStrip'
+import { useColumns } from '../components/useColumns'
 import { applyActions, undoChanges } from '../core/apply'
-import { localDate } from '../core/date'
-import { dayScore } from '../core/rules'
+import { arrange, weekOf, type Area, type BlockId } from '../core/blocks'
+import { addDays, localDate, localTime, toMinutes } from '../core/date'
+import { dayScore, leaveTheRest } from '../core/rules'
+import { joinDay } from '../core/starter'
 import { nextTask } from '../core/timeline'
 import type { Action, Change, DayState, Task } from '../core/types'
 import { count, dayAndMonth, weekday } from '../core/words'
-import type { Profile } from '../data/day'
+import { saveProfile, type Profile } from '../data/day'
 import { saveProblem } from '../data/errors'
+import { readLocal, removeLocal, writeLocal } from '../data/storage'
+import { useBlocks } from '../data/useBlocks'
 import { useDay } from '../data/useDay'
 import { useNow } from '../data/useNow'
+import { THEMES, currentTheme, setTheme } from '../theme'
 
 const DELAYS = [
   [15, '15 min'],
   [30, '30 min'],
   [60, '1 hour'],
 ] as const
+
+const PLAN = 'Plan the rest of my day: give every flexible task that isn’t done a good time from now on, around what stays put.'
+const FOCUS = 'focus'
 
 function greeting(hour: number) {
   if (hour < 12) return 'Good morning'
@@ -39,11 +63,25 @@ function describeMove(changes: Change[], date: string): string {
   return parts.filter(Boolean).join(', ') || (minimum ? 'Your day is already small enough' : 'Your day already fits')
 }
 
-export function Today({ profile }: { profile: Profile }) {
+interface Props {
+  profile: Profile
+  onProfile(profile: Profile): void
+}
+
+export function Today({ profile, onProfile }: Props) {
   const now = useNow()
-  const { state, commit, offline, failed, reload } = useDay(localDate(now))
+  const today = localDate(now)
+  /** Another day of the week, when one is picked. */
+  const [picked, setPicked] = useState<string | null>(null)
+  const date = picked ?? today
+  const { state, commit, offline, failed, reload } = useDay(date, date === today)
+  const blocks = useBlocks(date)
+  const columns = useColumns()
   const [sheet, setSheet] = useState<{ task: Task; isNew: boolean } | null>(null)
+  const [open, setOpen] = useState<'customize' | 'review' | Area | null>(null)
   const [shifting, setShifting] = useState(false)
+  const [plan, setPlan] = useState<{ id: number; text: string } | null>(null)
+  const [focus, setFocus] = useState<Focus | null>(() => readLocal<Focus>(FOCUS))
   const [notice, setNotice] = useState<{ text: string; changes: Change[] } | null>(null)
   const [problem, setProblem] = useState('')
 
@@ -80,19 +118,121 @@ export function Today({ profile }: { profile: Profile }) {
     }, message)
 
   const { tasks, log } = state
+  const { settings, extras, changeSettings, changeExtras } = blocks
+  const isToday = state.date === today
   const minimumDay = () => act({ type: 'minimum_day' }, (c) => describeMove(c, state.date))
-  const next = nextTask(tasks, now)
+  const toggle = (t: Task) => {
+    if (focus?.id === t.id) stopFocus()
+    return act({ type: t.done ? 'uncomplete_task' : 'complete_task', taskId: t.id })
+  }
+
+  // The closest task: the one being timed, then what is on now or next, then whatever was left behind.
+  const next = isToday ? nextTask(tasks, now) : null
+  const timed = isToday ? tasks.find((t) => t.id === focus?.id && !t.done) : undefined
+  const closest = timed ?? next ?? tasks.filter((t) => !t.done).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))[0] ?? null
+  const late = Boolean(closest?.time && toMinutes(closest.time) + closest.durationMin <= toMinutes(localTime(now)))
+  function startFocus(task: Task) {
+    const started = { id: task.id, start: Date.now() }
+    setFocus(started)
+    writeLocal(FOCUS, started)
+  }
+  function stopFocus() {
+    setFocus(null)
+    removeLocal(FOCUS)
+  }
+
+  async function changeWaterGoal(waterGoal: number) {
+    setProblem('')
+    onProfile({ ...profile, waterGoal })
+    try {
+      await saveProfile({ ...profile, waterGoal })
+    } catch (error) {
+      onProfile(profile)
+      setProblem(saveProblem(error))
+    }
+  }
+
+  // Lately, with what is on screen in place of what was loaded.
+  const lately = blocks.glances.filter((g) => g.date !== state.date && g.date >= addDays(state.date, -6) && g.date < state.date)
+  const waters = [...lately.map((g) => g.water), log.waterGlasses].filter((n) => n > 0)
+  const nights = [...lately.map((g) => g.sleep), log.sleepMin].filter((n) => n !== null)
+  const week = weekOf(date)
+  const complete = [
+    ...blocks.glances.filter((g) => g.date !== state.date && g.tasks > 0 && !g.open).map((g) => g.date),
+    ...(tasks.length > 0 && tasks.every((t) => t.done) ? [state.date] : []),
+  ]
+  const workouts = blocks.days.filter((d) => d.workout && week.includes(d.date)).length
+  const inArea = (area: Area) => tasks.filter((t) => t.routineId && settings.areas[t.routineId] === area).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
+  const meds = inArea('meds')
+
+  const content: Record<BlockId, () => ReactNode> = {
+    sleep: () => (
+      <SleepDial
+        minutes={log.sleepMin}
+        nights={nights}
+        tasks={inArea('sleep')}
+        onToggle={toggle}
+        onAdd={() => setOpen('sleep')}
+        onChange={(minutes) => act({ type: 'log_sleep', minutes })}
+        onClear={() => save((s) => [{ table: 'day_logs', before: s.log, after: { ...s.log, sleepMin: null } }])}
+      />
+    ),
+    water: () => (
+      <Water glasses={log.waterGlasses} goal={profile.waterGoal} days={waters} onAdd={(glasses) => act({ type: 'add_water', glasses })} onGoal={changeWaterGoal} />
+    ),
+    feel: () => <Feel mood={log.mood} minimum={log.minimum} onPick={(mood) => act({ type: 'set_mood', mood })} onMinimum={minimumDay} />,
+    meds: () => <Meds tasks={meds} onToggle={toggle} onAdd={() => setOpen('meds')} />,
+    move: () => (
+      <Move
+        done={extras.workout}
+        week={workouts}
+        goal={settings.workoutGoal}
+        tasks={inArea('move')}
+        onDone={(workout) => changeExtras({ workout })}
+        onGoal={(workoutGoal) => changeSettings({ workoutGoal })}
+        onToggle={toggle}
+        onAdd={() => setOpen('move')}
+      />
+    ),
+    steps: () => <Steps steps={extras.steps} goal={settings.stepGoal} onChange={(steps) => changeExtras({ steps })} onGoal={(stepGoal) => changeSettings({ stepGoal })} />,
+    lists: () => <Lists items={blocks.items} state={state} onSave={blocks.saveItem} onRemove={blocks.removeItem} />,
+    goals: () => <Goals goals={blocks.goals} onSave={blocks.saveGoal} onRemove={blocks.removeGoal} />,
+    reading: () => <Reading pages={extras.pages} goal={settings.pageGoal} onChange={(pages) => changeExtras({ pages })} onGoal={(pageGoal) => changeSettings({ pageGoal })} />,
+    quest: () => <Quest key={state.date} date={state.date} quest={extras.quest} done={extras.questDone} onChange={changeExtras} />,
+    cycle: () => <CycleBlock date={state.date} />,
+    stars: () => <Stars date={state.date} sign={settings.sign} onSign={(sign) => changeSettings({ sign })} />,
+  }
+  const visible = settings.order.filter((id) => !settings.hidden.includes(id))
+  const glance = (
+    [
+      ['water', 'Water', log.waterGlasses, profile.waterGoal],
+      ['meds', 'Meds', meds.filter((t) => t.done).length, meds.length],
+      ['steps', 'Steps', extras.steps, settings.stepGoal],
+      ['reading', 'Pages', extras.pages, settings.pageGoal],
+    ] as const
+  ).filter(([id, , , of]) => visible.includes(id) && of > 0)
+  const ahead = tasks.filter((t) => !t.done).slice(0, 2).map((t) => t.title)
 
   return (
-    <div className="stack loose today" data-mood={log.mood ?? undefined}>
+    <div className="stack loose today" data-mood={log.mood ?? undefined} aria-busy={state.date !== date}>
       <header className="today-head">
         <div>
-          <p className="soft">{dayAndMonth(state.date)}</p>
+          <p className="soft">{`${weekday(state.date)}, ${dayAndMonth(state.date)}`}</p>
           <h1>
-            {greeting(now.getHours())}, <em>it’s {weekday(state.date)}</em>
+            {isToday ? greeting(now.getHours()) : 'Here’s'}
+            {isToday ? ', ' : ' '}
+            <em>{isToday && settings.name ? settings.name : isToday ? `it’s ${weekday(state.date)}` : weekday(state.date)}</em>
           </h1>
+          <p className="soft summary">
+            <b>Your day</b> {ahead.length ? `still has ${ahead.join(' and ')}` : tasks.length ? 'is all done' : 'is open'}
+          </p>
         </div>
-        <ScoreRing score={dayScore(state, profile.waterGoal)} />
+        <div className="head-tools">
+          <ScoreRing score={dayScore(state, profile.waterGoal)} />
+          <button type="button" className="round tiny" aria-label="Change the colours" onClick={() => setTheme(THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length])}>
+            <Icon name="Theme" />
+          </button>
+        </div>
       </header>
 
       {offline && (
@@ -108,86 +248,120 @@ export function Today({ profile }: { profile: Profile }) {
         </div>
       )}
 
-      <div className="columns">
-        <div className="side">
-      <TellMeYourDay state={state} commit={commit} />
-
-          <DayRings state={state} waterGoal={profile.waterGoal} />
-          <div className="stack weather">
-      <MoodWeather mood={log.mood} onPick={(mood) => act({ type: 'set_mood', mood })} />
-      {!log.minimum &&
-        (log.mood === 'stormy' ? (
-          <section className="card stack" aria-label="Rough weather">
-            <h2>Rough weather today</h2>
-            <p>Keep three small things and what can’t move. The rest can wait.</p>
-            <button type="button" className="primary" onClick={minimumDay}>
-              Make it a minimum day
-            </button>
-          </section>
-        ) : (
-          <button type="button" className="quiet" onClick={minimumDay}>
-            Make it a minimum day
-          </button>
-        ))}
-          </div>
-        </div>
-        <div className="main">
-      <section className="card stack your-day" aria-label="Your day">
-        <div className="row between">
-          <h2>Your day</h2>
-          <div className="row">
-            <button type="button" className="secondary small" aria-expanded={shifting} onClick={() => setShifting(!shifting)}>
-              Shift
-            </button>
-            <button
-              type="button"
-              className="secondary small"
-              onClick={() => setSheet({ task: newTask(state.date), isNew: true })}
-            >
-              Add a task
-            </button>
-          </div>
-        </div>
-        {shifting && (
-          <div className="stack late" role="group" aria-label="How late are you running?">
-            <p>How late are you running?</p>
-            <div className="row">
-              {DELAYS.map(([delayMin, label]) => (
-                <button
-                  key={delayMin}
-                  type="button"
-                  className="chip"
-                  onClick={() => {
-                    setShifting(false)
-                    void act({ type: 'shift_day', delayMin }, (c) => describeMove(c, state.date))
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
+      <div className="top" data-rings={settings.rings}>
+        <section className="card stack your-day" aria-label="Your day">
+          <WeekStrip date={date} today={today} complete={complete} onPick={(d) => setPicked(d === today ? null : d)} />
+          {isToday ? (
+            tasks.length > 0 && (
+              <NextUp
+                task={closest}
+                late={late}
+                focus={timed ? focus : null}
+                onStart={startFocus}
+                onStop={stopFocus}
+                onFinish={(t) => {
+                  stopFocus()
+                  void act({ type: 'complete_task', taskId: t.id }, () => `${t.title} done`)
+                }}
+              />
+            )
+          ) : (
+            <div className="next-up">
+              <p>{state.date > today ? 'Your daily routines join when this day begins.' : 'This day has passed, but you can still fix what you logged.'}</p>
+              <button type="button" className="secondary small" onClick={() => setPicked(null)}>
+                Back to today
+              </button>
+            </div>
+          )}
+          <hr />
+          <div className="row between">
+            <h2>Your day</h2>
+            <div className="row tools">
+              <button type="button" className="round tiny" aria-label="Add a task" onClick={() => setSheet({ task: newTask(state.date), isNew: true })}>
+                <Icon name="Plus" />
+              </button>
+              {isToday && (
+                <>
+                  <button type="button" className="primary small" disabled={!tasks.some((t) => !t.done && t.kind === 'flexible')} onClick={() => setPlan({ id: Date.now(), text: PLAN })}>
+                    <Icon name="Plan" />
+                    Plan with AI
+                  </button>
+                  <button type="button" className="secondary small" aria-expanded={shifting} onClick={() => setShifting(!shifting)}>
+                    <Icon name="Shift" />
+                    Shift
+                  </button>
+                </>
+              )}
             </div>
           </div>
-        )}
-        <Timeline
-          tasks={tasks}
-          nextId={next?.id ?? null}
-          onToggle={(t) => act({ type: t.done ? 'uncomplete_task' : 'complete_task', taskId: t.id })}
-          onOpen={(task) => setSheet({ task, isNew: false })}
-        />
-      </section>
-      <div className="gauges">
-        <WaterGlass glasses={log.waterGlasses} goal={profile.waterGoal} onAdd={(glasses) => act({ type: 'add_water', glasses })} />
-        <SleepDial
-          minutes={log.sleepMin}
-          onChange={(minutes) => act({ type: 'log_sleep', minutes })}
-          onClear={() => save((s) => [{ table: 'day_logs', before: s.log, after: { ...s.log, sleepMin: null } }])}
-        />
-      </div>
+          {shifting && isToday && (
+            <div className="stack late" role="group" aria-label="How late are you running?">
+              <p>How late are you running?</p>
+              <div className="row">
+                {DELAYS.map(([delayMin, label]) => (
+                  <button
+                    key={delayMin}
+                    type="button"
+                    className="chip"
+                    onClick={() => {
+                      setShifting(false)
+                      void act({ type: 'shift_day', delayMin }, (c) => describeMove(c, state.date))
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <Timeline tasks={tasks} nextId={next?.id ?? null} onToggle={toggle} onOpen={(task) => setSheet({ task, isNew: false })} onStart={timed ? undefined : startFocus} />
+          {isToday && tasks.length > 0 && (
+            <button type="button" className="link review" onClick={() => setOpen('review')}>
+              <Icon name="Theme" />
+              Look back at today
+            </button>
+          )}
+        </section>
+
+        <div className="aside">
+          {isToday && <TellMeYourDay state={state} commit={commit} request={plan} />}
+          {settings.rings && <DayRings state={state} waterGoal={profile.waterGoal} />}
         </div>
+      </div>
+
+      {glance.length > 0 && (
+        <nav className="glance" aria-label="Jump to a block">
+          {glance.map(([id, name, have, of]) => (
+            <a key={id} href={`#block-${id}`} data-id={id}>
+              <small>{name}</small>
+              <span className="dots">{have.toLocaleString('en-US')}</span> /{of.toLocaleString('en-US')}
+            </a>
+          ))}
+        </nav>
+      )}
+
+      <div className="row between blocks-head">
+        <h2>Your blocks</h2>
+        <button type="button" className="secondary small" onClick={() => setOpen('customize')}>
+          <Icon name="Sliders" />
+          Choose blocks
+        </button>
+      </div>
+      {blocks.needsSetup && (
+        <p className="notice">One step left for steps, lists, goals and reading to be saved: run supabase/migrations/002_blocks.sql in the Supabase SQL Editor, then reload.</p>
+      )}
+      <div className="blocks" style={{ '--columns': columns } as React.CSSProperties}>
+        {arrange(visible, columns).map((ids, i) => (
+          <div key={i}>
+            {ids.map((id) => (
+              <div key={id}>{content[id]()}</div>
+            ))}
+          </div>
+        ))}
       </div>
 
       <div className="toast-area">
-        {problem && <p role="alert" className="toast">{problem}</p>}
+        {(problem || blocks.problem) && <p role="alert" className="toast">{problem || blocks.problem}</p>}
         <div role="status">
           {notice && (
             <div className="toast">
@@ -209,6 +383,27 @@ export function Today({ profile }: { profile: Profile }) {
         </div>
       </div>
 
+      {open === 'customize' && <CustomizeSheet settings={settings} onChange={changeSettings} onClose={() => setOpen(null)} />}
+      {open === 'review' && (
+        <ReviewSheet
+          state={state}
+          canMove={leaveTheRest(state).length > 0}
+          onClose={() => setOpen(null)}
+          onMove={() => {
+            setOpen(null)
+            void save(leaveTheRest, (c) => `${count(c.length, 'thing')} left for tomorrow`)
+          }}
+        />
+      )}
+      {(open === 'meds' || open === 'move' || open === 'sleep') && (
+        <AreaSheet
+          area={open}
+          areas={settings.areas}
+          onAreas={(areas) => changeSettings({ areas })}
+          onNew={(routine) => void save([joinDay(routine, state.date)])}
+          onClose={() => setOpen(null)}
+        />
+      )}
       {sheet && (
         <TaskSheet
           key={sheet.task.id}

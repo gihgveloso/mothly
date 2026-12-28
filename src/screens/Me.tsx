@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { RoutineEditor, cleanRoutines } from '../components/RoutineEditor'
 import { Stepper } from '../components/Stepper'
-import type { Change } from '../core/types'
+import { joinDay } from '../core/starter'
 import { loadRoutines, saveChanges, saveProfile, saveRoutines, type Profile, type Routine } from '../data/day'
 import { saveProblem } from '../data/errors'
 import { removeLocal } from '../data/storage'
 import { supabase } from '../data/supabase'
 import { PROFILE } from '../data/useProfile'
+import { SETTINGS } from '../data/useBlocks'
 import { LAST_DAY } from '../data/useDay'
 import { THEMES, currentTheme, setTheme, type Theme } from '../theme'
 
@@ -35,18 +36,10 @@ export function Me({ profile, onProfile, today }: Props) {
 async function signOut() {
   removeLocal(LAST_DAY)
   removeLocal(PROFILE)
+  removeLocal(SETTINGS)
+  removeLocal('focus')
   await supabase.auth.signOut({ scope: 'local' })
 }
-
-/** A routine created today also joins today; the database only copies routines when a day opens. */
-const joinToday = (r: Routine, date: string): Change => ({
-  table: 'tasks',
-  before: null,
-  after: {
-    id: crypto.randomUUID(), date, title: r.title, time: r.time, durationMin: r.durationMin, kind: r.kind,
-    windowStart: null, windowEnd: null, done: false, routineId: r.id,
-  },
-})
 
 function Routines({ today }: { today: string }) {
   const [saved, setSaved] = useState<Routine[] | null>(null)
@@ -81,7 +74,7 @@ function Routines({ today }: { today: string }) {
       await saveRoutines(routines, gone)
       setSaved(routines)
       setDraft(routines)
-      if (added.length) await saveChanges(added.map((r) => joinToday(r, today)))
+      if (added.length) await saveChanges(added.map((r) => joinDay(r, today)))
       setMessage('Routines saved')
     } catch (error) {
       setProblem(saveProblem(error))

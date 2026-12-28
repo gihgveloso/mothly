@@ -20,6 +20,7 @@ Actions
 - log_sleep: how long they slept last night, in minutes. From "slept from 11 to 7", work it out.
 - set_mood: only when they say how they feel. stormy is awful or overwhelmed, rainy is sad or low, cloudy is so-so, partly is fine, sunny is great.
 - shift_day: they are running late with the whole day ("tô meia hora atrasada" is 30).
+- Planning: when they ask you to plan or organise the day, return only move_task for today's tasks that are flexible and not done, giving each a sensible time. Start after the current time, leave fixed tasks where they are, use durationMin so nothing overlaps, leave short breaks, and end by 22:30. Do not add, complete or remove anything.
 - minimum_day: they ask for only the essentials, or say they cannot cope with today's plan.
 
 Times

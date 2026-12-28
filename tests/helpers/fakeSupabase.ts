@@ -36,6 +36,8 @@ export function fakeSupabase(getDb: () => PGlite) {
       upsert: (rows: Row | Row[], o?: { onConflict?: string }) => write(rows, true, o?.onConflict),
       delete() { head = `delete from ${table}`; return query },
       eq(col: string, v: unknown) { where.push(`${col} = ${add(v)}`); return query },
+      gte(col: string, v: unknown) { where.push(`${col} >= ${add(v)}`); return query },
+      lte(col: string, v: unknown) { where.push(`${col} <= ${add(v)}`); return query },
       in(col: string, v: unknown[]) { where.push(`${col}::text = any(${add(v)})`); return query },
       order(col: string) { order = ` order by ${col}`; return query },
       async maybeSingle(): Promise<Reply> {

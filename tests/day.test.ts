@@ -22,7 +22,7 @@ beforeAll(async () => {
   local.db = await openDb()
 }, 30_000)
 beforeEach(async () => {
-  await local.db.exec('reset role; truncate profiles, routines, tasks, day_logs, inbox cascade')
+  await local.db.exec('reset role; truncate profiles, routines, tasks, day_logs, inbox, settings, day_extras, goals, list_items cascade')
   await actAs(local.db, A)
 })
 

@@ -19,7 +19,8 @@ Pedido da Giovanna com prints do Yanny, feito antes da etapa 2. Faz parte dos bl
 - Vazio dentro do cartão se preenche com algo útil, como os últimos sete dias em Water, How do you feel e Reading.
 - O Cycle é desenhado como fases da lua, a partir do dia do ciclo e não do céu. `src/art/blocos/lua.webp` substitui a lua provisória.
 - Signos em traço claro sobre preto: transformar a luminosidade em transparência e salvar em `src/art/signos/<sign>.webp` (nome em inglês, minúsculo).
-- Imagens pedidas em `docs/assets/prompts-blocos.md`, para `assets-src/blocos`, `assets-src/clima` e `assets-src/signos`. Recortadas em `src/art/blocos/<bloco>.webp` (sem o prefixo `bloco-`) e `src/art/mariposa/lumi-quest.webp`, entram sozinhas. Até lá aparecem ícones de linha.
+- Imagens: prompts em `docs/assets/prompts-blocos.md`, originais em `assets-src/{clima,blocos,signos}`. `python3 scripts/cortar-imagens.py assets-src src/art` recorta tudo, e as novas entram sozinhas no app.
+- Prontas em 27/12: sleep, water, meds, meds-par, move, steps, reading, lua, aries e taurus. **Faltam** os cinco climas no estilo discreto (os de hoje são os antigos), `lumi-quest` e dez signos, de gemini a pisces. O limite de geração dela acabou.
 - Plan with AI tem teste em `npm run test:ai`, ainda não rodado.
 - Não entraram: Breathe, Edit e os coaches dentro dos blocos.
 

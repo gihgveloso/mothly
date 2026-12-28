@@ -18,9 +18,10 @@ Pedido da Giovanna com prints do Yanny, feito antes da etapa 2. Faz parte dos bl
 - Blocos em fileiras de mesma altura (`BlockGrid`), três por linha a partir de 1500 px, dois a partir de 960 e um no celular. A última fileira nunca fica com buraco. A ordem sugerida junta alturas parecidas. **Arrange** troca dois blocos de lugar arrastando ou pelas setas, e Choose blocks volta à ordem sugerida.
 - Vazio dentro do cartão se preenche com algo útil, como os últimos sete dias em Water, How do you feel e Reading.
 - O Cycle é desenhado como fases da lua, a partir do dia do ciclo e não do céu. `src/art/blocos/lua.webp` substitui a lua provisória.
+- O signo aparece solto, sem círculo em volta, que ela achou estranho.
 - Signos em traço claro sobre preto: transformar a luminosidade em transparência e salvar em `src/art/signos/<sign>.webp` (nome em inglês, minúsculo).
 - Imagens: prompts em `docs/assets/prompts-blocos.md`, originais em `assets-src/{clima,blocos,signos}`. `python3 scripts/cortar-imagens.py assets-src src/art` recorta tudo, e as novas entram sozinhas no app.
-- Prontas em 27/12: sleep, water, meds, meds-par, move, steps, reading, lua, aries e taurus. **Faltam** os cinco climas no estilo discreto (os de hoje são os antigos), `lumi-quest` e dez signos, de gemini a pisces. O limite de geração dela acabou.
+- Prontas em 27/12: sleep, water, meds, meds-par, move, steps, reading, lua, aries e taurus. **Faltam** os cinco climas no estilo discreto (os de hoje são os antigos), `bloco-stars`, `bloco-quest`, `lumi-quest` e dez signos, de gemini a pisces. O limite de geração dela acabou.
 - Plan with AI tem teste em `npm run test:ai`, ainda não rodado.
 - Não entraram: Breathe, Edit e os coaches dentro dos blocos.
 

@@ -106,6 +106,22 @@ One open book seen slightly from above, pale cream blank pages and a thin dusty 
 Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, filling 70 percent of the image height, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
 ```
 
+**bloco-stars.png**, para Your stars, no lugar da estrela de linha
+
+```
+One slim four pointed star with softly rounded tips, tall and elegant, pale champagne cream fading to dusty rose, with two tiny matching stars beside it, one at the upper right and one at the lower left. Flat front view, perfectly upright.
+
+Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, filling 70 percent of the image height, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+```
+
+**bloco-quest.png**, para Side quest, no lugar da bússola de linha
+
+```
+One round compass in a strict flat front view, a thin pearl white rim, a pale dusty lilac face with nothing written on it, and one slim diamond shaped needle pointing to the upper right, half dusty rose and half pearl white. No letters, no numbers, no tick marks.
+
+Small quiet icon for an elegant, calm dark planner app. Matte frosted finish, almost flat, with only a hint of volume, like a softly lit thin sculpture. Muted powdery colors, low saturation, low contrast, one very soft gradient. No glossy reflections, no plastic, no shine, no strong highlights, no outline, no glow, not a toy, not cartoonish. Simple refined silhouette with slim proportions, readable at 32 pixels. No face, no text, no frame, no cast shadow. Single icon, front view, perfectly centered, filling 70 percent of the image height, solid clean edges, on a perfectly flat solid green #00FF00 background. No green on the icon. Square image.
+```
+
 **lua.png**, para o Cycle. As fases eu faço no código a partir desta lua cheia.
 
 ```

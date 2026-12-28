@@ -34,7 +34,7 @@ export function Stars({ date, sign, onSign }: { date: string; sign: Sign | null;
     <Block
       id="stars"
       side={
-        <span className="crystal" aria-hidden="true">
+        <span className="crystal" data-drawn={Boolean(SIGN_ART(sign))} aria-hidden="true">
           {SIGN_ART(sign) ? <i style={{ maskImage: `url(${SIGN_ART(sign)})`, WebkitMaskImage: `url(${SIGN_ART(sign)})` }} /> : glyph(sign)}
         </span>
       }

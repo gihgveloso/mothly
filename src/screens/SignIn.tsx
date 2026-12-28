@@ -55,7 +55,7 @@ export function SignIn({ google = googleOn }: { google?: boolean }) {
   }
 
   return (
-    <div className="shell welcome" data-theme="plum" style={{ '--scene': `url(${art('entrada')})` } as CSSProperties}>
+    <div className="shell welcome" data-theme="plum" style={{ '--scene': `url(${art('entrada')})`, '--scene-wide': `url(${art('entrada-web')})` } as CSSProperties}>
       <main className="signin">
         <h1>
           <em>Say your day,</em>

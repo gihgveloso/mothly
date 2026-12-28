@@ -34,7 +34,7 @@ export interface Item {
 /** What a repetition or a routine puts on a day. Its id says that it is not written down yet. */
 const planned = (s: Series | Routine, date: string): Task => ({
   id: `${s.id}:${date}`, date, title: s.title, time: s.time, durationMin: s.durationMin, kind: s.kind, windowStart: null, windowEnd: null,
-  done: false, sourceUid: null,
+  done: false, sourceUid: null, goalId: null,
   ...('every' in s ? { life: s.life, seriesId: s.id, routineId: null } : { life: null, seriesId: null, routineId: s.id }),
 })
 export const isPlanned = (t: Task) => t.id.includes(':')

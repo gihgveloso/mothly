@@ -299,3 +299,43 @@ New pose: full side profile, facing left, sitting with her legs stretched out in
 
 Soft 3D render, felt and satin texture, warm gentle light from the upper left, the whole body visible from the tips of the antennae to the feet, nothing cropped, perfectly centered, filling 85 percent of the image, clear compact silhouette that still reads at 64 pixels, no floor, no cast shadow, on a perfectly flat solid green #00FF00 background. No green on the character. Square image.
 ```
+
+## 6. Lumi nas telas da entrega C, em `assets-src/mariposa`
+
+Prontas em 28/12. Aparecem em Notes, Goals e na estante quando estão vazias. Para recortar de novo, rode `python3 scripts/cortar-imagens.py assets-src src/art`.
+
+**lumi-books.png**, para a estante vazia, em Reading. É a pose dos livros da `folha-cozy.png`. Anexe a folha em vez do mascote.
+
+```
+Recreate only the character from the bottom right of the attached image, alone, as a single large detailed illustration. Same character, same pose and same mood: a plum felt moth with a cream fluffy collar, two feathery lilac antennae and plum wings with a pink crescent moon, sitting comfortably on a small stack of closed books.
+
+Three or four thick books with soft rounded corners, in dusty rose, lavender, pearl white and muted gold, with plain covers and no writing at all. Both antennae are complete and gently curved, and one wing shows its crescent moon clearly. Cozy and absorbed, like a quiet rainy evening.
+
+Only one character in the image. No other poses, no plant, no mug, no blanket, no glowing object, no egg, no letters, no text, no frame.
+
+Soft 3D render, felt and satin texture, warm gentle light from the upper left, the whole body visible from the tips of the antennae to the feet, nothing cropped, perfectly centered, filling 85 percent of the image, clear compact silhouette that still reads at 180 pixels, solid clean edges, no floor, no cast shadow, on a perfectly flat solid green #00FF00 background. No green light or green reflections on the character. Square image.
+```
+
+**lumi-notes.png**, para Notes sem nenhuma nota. Anexe o `mascote.png`.
+
+```
+The attached image is only a reference for who the character is: plum felt body, cream fluffy collar, two feathery lilac antennae, dark round eyes, plum wings with a pink crescent moon on each. Keep her design and proportions, but do not copy her pose, her angle or the object she holds.
+
+New pose: lying on her tummy, seen in a gentle three quarter view facing right, propped on her elbows, feet kicked up behind her and crossed in the air. In front of her lies one small blank pearl white sheet of paper, and she holds a short dusty rose pencil, looking up and away with a dreamy smile, as if an idea is just arriving. Her wings rest folded low along her back with one crescent moon visible, and one antenna curls forward. No glowing object, no egg, no books, no writing on the paper, no text.
+
+Soft 3D render, felt and satin texture, warm gentle light from the upper left, the whole body visible from the tips of the antennae to the feet, nothing cropped, perfectly centered, filling 85 percent of the image, clear compact silhouette that still reads at 180 pixels, solid clean edges, no floor, no cast shadow, on a perfectly flat solid green #00FF00 background. No green light or green reflections on the character. Square image.
+```
+
+**lumi-goals.png**, para Goals sem nenhuma meta. Anexe o `mascote.png`. A primeira versão, de costas e com uma estrela de feltro costurada, foi recusada.
+
+```
+The attached image is only a reference for who the character is: plum felt body, cream fluffy collar, two feathery lilac antennae, dark round eyes, plum wings with a pink crescent moon on each. Keep her design and proportions, but do not copy her pose, her angle or the object she holds.
+
+New pose: standing, seen from the front with her body turned only slightly to the right. Head, chest, tummy and feet all face the same direction, with no twist in the body. Both arms are raised up in a relaxed, natural way, and her two small hands hold a star just above her head, like someone proudly showing something she has just reached. Her head tilts back a little and her eyes look up at the star, with a small happy smile. Her weight rests on one foot, and the other heel is slightly lifted. Her wings are attached to her back and open behind her, on both sides of the body, never in front of the tummy, with both crescent moons visible. Her antennae curve softly outward to the left and right, leaving clear space for the star between them.
+
+The star is a plump five pointed cushion with very rounded, soft points, about half the width of her head. It is made of smooth pearly satin in pale champagne with a faint blush of pink, with a delicate sheen like the inside of a shell. Simple and elegant, no stitches, no string, no loop, no face, not yellow, not metallic, not glowing.
+
+Her bare plum feet are simple and rounded, with no shoes, no stones and nothing under them. Only one character in the image. No other objects, no egg, no text, no letters, no frame.
+
+Soft 3D render, felt and satin texture, warm gentle light from the upper left, the whole body and the whole star visible, from the top of the star to the feet, nothing cropped, perfectly centered, filling 85 percent of the image, clear compact silhouette that still reads at 180 pixels, solid clean edges, no floor, no cast shadow, on a perfectly flat solid green #00FF00 background. No green light or green reflections on the character. Square image.
+```

@@ -42,6 +42,6 @@ export const joinDay = (r: { id: string; title: string; time: string | null; dur
   before: null,
   after: {
     id: crypto.randomUUID(), date, title: r.title, time: r.time, durationMin: r.durationMin, kind: r.kind,
-    windowStart: null, windowEnd: null, done: false, routineId: r.id, life: null, seriesId: null, sourceUid: null,
+    windowStart: null, windowEnd: null, done: false, routineId: r.id, life: null, seriesId: null, sourceUid: null, goalId: null,
   },
 })

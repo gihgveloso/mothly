@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { DAY, day, task } from '../test/make'
+import { DAY, book, day, task } from '../test/make'
 
 const getSession = vi.hoisted(() => vi.fn())
 vi.mock('./supabase', () => ({ supabase: { auth: { getSession } } }))
@@ -19,7 +19,7 @@ afterEach(() => {
 test('sends the sentence with the local time and only what the AI needs about each task', async () => {
   const answer = { heard: 'x', actions: [], question: null }
   fetchMock.mockResolvedValue(Response.json(answer))
-  expect(await interpret({ text: 'gym at 6' }, day([task({ id: 'g', title: 'Gym', time: '07:00' })]))).toEqual(answer)
+  expect(await interpret({ text: 'gym at 6' }, day([task({ id: 'g', title: 'Gym', time: '07:00' })]), [], [book(), book({ id: 'x', shelf: 'want' })])).toEqual(answer)
   const [url, init] = fetchMock.mock.calls[0]
   expect(url).toBe('/api/interpret')
   expect(init.headers.authorization).toBe('Bearer token')
@@ -29,6 +29,8 @@ test('sends the sentence with the local time and only what the AI needs about ea
     extras: { pages: 0, steps: 0 },
     lists: [],
     repeats: true,
+    // Only the ones being read.
+    books: [{ id: 'b', title: 'Duna', page: 40, pages: 300 }],
   })
 })
 

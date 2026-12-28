@@ -1,6 +1,6 @@
 import { minimumDay, shiftDay } from './rules'
 import { planSave, weekdayOf } from './series'
-import { MOST_PAGES, MOST_STEPS, type Action, type Change, type DayLog, type DayState, type Extras, type Task } from './types'
+import { LONGEST_BOOK, MOST_PAGES, MOST_STEPS, type Action, type Book, type Change, type DayLog, type DayState, type Extras, type Task } from './types'
 
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n))
 
@@ -49,7 +49,7 @@ export function applyChanges(state: DayState, changes: Change[]): DayState {
     if (change.table === 'day_extras') {
       return change.after.date === s.date ? { ...s, extras: mergeExtras(s.extras, change.before, change.after) } : s
     }
-    if (change.table === 'list_items' || change.table === 'series') return s
+    if (change.table === 'list_items' || change.table === 'series' || change.table === 'books') return s
     const { before, after } = change
     const id = (after ?? before)?.id
     const stays = after !== null && after.date === s.date
@@ -61,8 +61,11 @@ export function applyChanges(state: DayState, changes: Change[]): DayState {
   }, state)
 }
 
+/** A book at another page, never before the first nor after the last. */
+export const atPage = (book: Book, page: number): Book => ({ ...book, page: clamp(Math.round(page), 0, book.pages ?? LONGEST_BOOK) })
+
 /** The changes for one action, or null when it cannot be done. */
-function changesFor(state: DayState, action: Action, now: Date, newId: () => string): Change[] | null {
+function changesFor(state: DayState, action: Action, now: Date, newId: () => string, books: Book[]): Change[] | null {
   const editTask = (id: string, edit: Partial<Task>): Change[] | null => {
     const before = state.tasks.find((t) => t.id === id)
     if (!before) return null
@@ -77,6 +80,13 @@ function changesFor(state: DayState, action: Action, now: Date, newId: () => str
     const after = { ...state.extras, ...edit }
     return sameExtras(state.extras, after) ? [] : [{ table: 'day_extras', before: state.extras, after }]
   }
+
+  const turnTo = (book: Book | undefined, page: number): Change[] => {
+    if (!book) return []
+    const after = atPage(book, page)
+    return after.page === book.page ? [] : [{ table: 'books', before: book, after }]
+  }
+  const addPages = (pages: number) => editExtras({ pages: clamp(state.extras.pages + pages, 0, MOST_PAGES) })
 
   switch (action.type) {
     case 'complete_task':
@@ -107,6 +117,7 @@ function changesFor(state: DayState, action: Action, now: Date, newId: () => str
         life: action.life ?? null,
         seriesId: null,
         sourceUid: null,
+        goalId: null,
       }
       if (action.repeat) {
         const weekdays = action.repeat.every === 'week' && !action.repeat.weekdays.length ? [weekdayOf(after.date)] : action.repeat.weekdays
@@ -117,13 +128,21 @@ function changesFor(state: DayState, action: Action, now: Date, newId: () => str
     }
     case 'add_water':
       return editLog({ waterGlasses: Math.max(0, state.log.waterGlasses + Math.round(action.glasses)) })
-    case 'add_pages':
-      return editExtras({ pages: clamp(state.extras.pages + Math.round(action.pages), 0, MOST_PAGES) })
+    case 'add_pages': {
+      const pages = Math.round(action.pages)
+      const open = books.filter((b) => b.shelf === 'reading')
+      const book = action.bookId === undefined ? (open.length === 1 ? open[0] : undefined) : open.find((b) => b.id === action.bookId)
+      return [...addPages(pages), ...turnTo(book, (book?.page ?? 0) + pages)]
+    }
+    case 'reach_page': {
+      const book = books.find((b) => b.id === action.bookId)
+      return book ? [...addPages(atPage(book, action.page).page - book.page), ...turnTo(book, action.page)] : null
+    }
     case 'log_steps':
       return editExtras({ steps: clamp(Math.round(action.steps), 0, MOST_STEPS) })
     case 'add_item': {
       const title = action.title.trim()
-      return title ? [{ table: 'list_items', before: null, after: { id: newId(), list: action.list, title, done: false } }] : null
+      return title ? [{ table: 'list_items', before: null, after: { id: newId(), list: action.list, title, done: false, details: '', updatedAt: '' } }] : null
     }
     case 'log_sleep':
       return editLog({ sleepMin: clamp(Math.round(action.minutes), 0, 1440) })
@@ -141,16 +160,20 @@ export function applyActions(
   actions: Action[],
   now: Date,
   newId: () => string,
+  /** The shelf, for what is said about pages. */
+  books: Book[] = [],
 ): { changes: Change[]; skipped: Action[] } {
   const changes: Change[] = []
   const skipped: Action[] = []
   let current = state
+  let shelf = books
   for (const action of actions) {
-    const next = changesFor(current, action, now, newId)
+    const next = changesFor(current, action, now, newId, shelf)
     if (next === null) skipped.push(action)
     else {
       changes.push(...next)
       current = applyChanges(current, next)
+      shelf = shelf.map((b) => next.flatMap((c) => (c.table === 'books' && c.after.id === b.id ? [c.after] : []))[0] ?? b)
     }
   }
   return { changes, skipped }
@@ -204,6 +227,7 @@ function reverse(state: DayState, change: Change): Change | null {
     return change.after ? { table: 'list_items', before: change.after, after: null } : { table: 'list_items', before: null, after: change.before }
   }
 
+  if (change.table === 'books') return { table: 'books', before: change.after, after: change.before }
   if (change.table === 'series') return { table: 'series', before: change.after, after: change.before }
 
   const { before, after } = change

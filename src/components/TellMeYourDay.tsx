@@ -3,7 +3,7 @@ import { art } from '../art'
 import { applyActions, undoChanges } from '../core/apply'
 import { landed, type Landed } from '../core/landed'
 import { planDay, planSentence } from '../core/plan'
-import type { Change, DayState } from '../core/types'
+import type { Book, Change, DayState } from '../core/types'
 import { saveProblem } from '../data/errors'
 import { addToInbox, loadInbox, removeFromInbox, type InboxItem } from '../data/inbox'
 import { InterpretError, interpret, interpretProblem } from '../data/interpret'
@@ -25,7 +25,7 @@ const MIC_PROBLEMS = {
 }
 
 /** Changes that the day itself doesn't hold. */
-const elsewhere = (c: Change) => c.table === 'list_items' || c.table === 'series'
+const elsewhere = (c: Change) => c.table === 'list_items' || c.table === 'series' || c.table === 'books'
 
 /** What the person gave: typed words, or a recording. */
 type Said = { text: string } | { audio: Blob }
@@ -35,13 +35,15 @@ interface Props {
   commit: Day['commit']
   /** Names of the lists something can go to. */
   lists: string[]
-  /** The lists, or what repeats, changed in the database. */
+  /** The shelf, for what is said about pages. */
+  books?: Book[]
+  /** The lists, the books or what repeats changed in the database. */
   onItems(): void
   /** Changes each time the person asks for a plan. */
   planId?: number
 }
 
-export function TellMeYourDay({ state, commit, lists, onItems, planId = 0 }: Props) {
+export function TellMeYourDay({ state, commit, lists, books = [], onItems, planId = 0 }: Props) {
   const [help, setHelp] = useState(false)
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -103,6 +105,7 @@ export function TellMeYourDay({ state, commit, lists, onItems, planId = 0 }: Pro
           : { text: answer(said.text) },
         state,
         lists,
+        books,
       )
       const clearBox = () => {
         if (!spoken && !fresh) setText('')
@@ -113,7 +116,7 @@ export function TellMeYourDay({ state, commit, lists, onItems, planId = 0 }: Pro
         clearBox()
         return
       }
-      const changes = await commit((s) => applyActions(s, reply.actions, new Date(), () => crypto.randomUUID()).changes)
+      const changes = await commit((s) => applyActions(s, reply.actions, new Date(), () => crypto.randomUUID(), books).changes)
       if (changes.some(elsewhere)) onItems()
       setResult({ heard: spoken ? reply.heard : '', lines: landed(changes, state.date), changes })
       setAsked(null)
@@ -245,7 +248,7 @@ export function TellMeYourDay({ state, commit, lists, onItems, planId = 0 }: Pro
         <ul className="notice plain">
           <li>What you did, like “tomei o remédio e bebi 2 copos de água”</li>
           <li>What’s coming, like “dentist tomorrow at 3” or “pilates terça e quinta às 9”</li>
-          <li>What you read or need, like “li 20 páginas” or “põe leite na lista”</li>
+          <li>What you read or need, like “li até a página 80” or “põe leite na lista”</li>
           <li>How it’s going, like “dormi 7 horas” or “I’m running half an hour late”</li>
         </ul>
       )}

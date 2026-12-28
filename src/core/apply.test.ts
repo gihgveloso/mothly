@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { DAY, NEXT, at, day, extras, ids, task } from '../test/make'
+import { DAY, NEXT, at, day, book, extras, ids, task } from '../test/make'
 import { applyActions, applyChanges, undoChanges } from './apply'
 import { landed } from './landed'
 import type { Action, DayState } from './types'
@@ -59,7 +59,7 @@ describe('applyActions', () => {
     const start = day()
     const { state, changes } = run(start, { type: 'add_item', list: 'Groceries', title: ' Leite ' })
     expect(state).toEqual(start)
-    expect(changes).toEqual([{ table: 'list_items', before: null, after: { id: 'new-1', list: 'Groceries', title: 'Leite', done: false } }])
+    expect(changes).toEqual([{ table: 'list_items', before: null, after: { id: 'new-1', list: 'Groceries', title: 'Leite', done: false, details: '', updatedAt: '' } }])
   })
 
   test('something said to repeat becomes a series, and joins today when today is one of its days', () => {
@@ -143,5 +143,36 @@ describe('undoChanges', () => {
     const { state, changes } = run(day(), { type: 'set_mood', mood: 'rainy' })
     const later = run(state, { type: 'set_mood', mood: 'sunny' }).state
     expect(undoChanges(later, changes)).toEqual([])
+  })
+})
+
+describe('books', () => {
+  const read = (books = [book()], ...actions: Action[]) => applyActions(day(), actions, at('09:00'), ids(), books).changes
+  const turned = (changes: ReturnType<typeof read>) => changes.flatMap((c) => (c.table === 'books' ? [[c.after.id, c.after.page]] : []))
+
+  test('20 pages move the only open book, and the day', () => {
+    const changes = read([book(), book({ id: 'x', shelf: 'want', page: 0 })], { type: 'add_pages', pages: 20 }, { type: 'add_pages', pages: 5 })
+    expect(applyChanges(day(), changes).extras.pages).toBe(25)
+    expect(turned(changes)).toEqual([['b', 60], ['b', 65]])
+    expect(landed(changes, DAY)).toContainEqual({ what: 'Duna', where: 'Page 60 of 300' })
+  })
+  test('with two open books or none, only the one named moves', () => {
+    const two = [book(), book({ id: 'x', page: 0 })]
+    expect(turned(read(two, { type: 'add_pages', pages: 20 }))).toEqual([])
+    expect(turned(read(two, { type: 'add_pages', pages: 20, bookId: 'x' }))).toEqual([['x', 20]])
+    expect(turned(read([book()], { type: 'add_pages', pages: 20, bookId: null }))).toEqual([])
+    expect(applyChanges(day(), read([], { type: 'add_pages', pages: 20 })).extras.pages).toBe(20)
+  })
+  test('reaching a page counts the difference, and stops at the last one', () => {
+    const changes = read([book()], { type: 'reach_page', page: 80, bookId: 'b' })
+    expect(applyChanges(day(), changes).extras.pages).toBe(40)
+    const end = read([book({ page: 290 })], { type: 'reach_page', page: 999, bookId: 'b' })
+    expect(turned(end)).toEqual([['b', 300]])
+    expect(applyChanges(day(), end).extras.pages).toBe(10)
+  })
+  test('undo brings the book back too', () => {
+    const changes = read([book()], { type: 'add_pages', pages: 20 })
+    const back = undoChanges(applyChanges(day(), changes), changes)
+    expect(back).toContainEqual({ table: 'books', before: book({ page: 60 }), after: book() })
   })
 })

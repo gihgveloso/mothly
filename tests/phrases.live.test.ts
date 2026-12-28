@@ -51,6 +51,14 @@ describe.skipIf(!live)('real phrases', { timeout: 40_000 }, () => {
     const { actions } = await say('na verdade foram só 10 páginas', '09:00', [], { ...more, extras: { pages: 20, steps: 0 } })
     expect(actions).toEqual([{ type: 'add_pages', pages: -10 }])
   })
+  test('pages and the book they belong to', async () => {
+    const duna = { id: 'duna', title: 'Duna', page: 40, pages: 300 }
+    const both = { ...more, books: [duna, { id: 'casmurro', title: 'Dom Casmurro', page: 10, pages: 200 }] }
+    expect((await say('li até a página 80', '09:00', [], { ...more, books: [duna] })).actions).toEqual([{ type: 'reach_page', page: 80, bookId: 'duna' }])
+    expect((await say('li 20 páginas de Dom Casmurro', '09:00', [], both)).actions).toEqual([{ type: 'add_pages', pages: 20, bookId: 'casmurro' }])
+    expect((await say('li 20 páginas', '09:00', [], both)).question).toContain('Which book')
+    expect((await say('li 20 páginas\n(You asked: Which book was it, Duna or Dom Casmurro?)\n(I answered: o Duna)', '09:00', [], both)).actions).toEqual([{ type: 'add_pages', pages: 20, bookId: 'duna' }])
+  })
   test('steps and shopping', async () => {
     expect((await say('andei 5 mil passos', '09:00', [], more)).actions).toEqual([{ type: 'log_steps', steps: 5000 }])
     expect((await say('põe leite na lista de compras', '09:00', [], more)).actions).toMatchObject([{ type: 'add_item', list: 'Groceries' }])

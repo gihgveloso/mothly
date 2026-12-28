@@ -16,7 +16,7 @@ test('says where each entry landed', () => {
         { table: 'tasks', before: null, after: task({ id: 'a', title: 'Antibiótico', done: true }) },
         { table: 'tasks', before: gym, after: null },
         { table: 'day_extras', before: extras({ pages: 12 }), after: extras({ pages: 32, steps: 5000 }) },
-        { table: 'list_items', before: null, after: { id: 'l', list: 'Groceries', title: 'Leite', done: false } },
+        { table: 'list_items', before: null, after: { id: 'l', list: 'Groceries', title: 'Leite', done: false, details: '', updatedAt: '' } },
         { table: 'day_logs', before: log(), after: log({ sleepMin: 450, mood: 'partly', minimum: true }) },
       ],
       DAY,

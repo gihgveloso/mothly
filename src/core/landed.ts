@@ -33,6 +33,11 @@ export function landed(changes: Change[], today: string): Landed[] {
     if (change.table === 'list_items') {
       return change.after ? [{ what: change.after.title, where: `In ${change.after.list}` }] : [{ what: change.before.title, where: `Off ${change.before.list}` }]
     }
+    if (change.table === 'books') {
+      const { before, after } = change
+      if (after.shelf !== before.shelf) return [{ what: after.title, where: after.shelf === 'finished' ? 'Finished' : 'Back to your books' }]
+      return [{ what: after.title, where: after.pages ? `Page ${after.page} of ${after.pages}` : `Page ${after.page}` }]
+    }
     if (change.table === 'series') {
       const { before, after } = change
       return after && !before ? [{ what: after.title, where: after.time ? `${repeatInWords(after)} at ${after.time}` : repeatInWords(after) }] : []

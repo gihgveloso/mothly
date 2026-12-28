@@ -6,7 +6,7 @@ export const B = '00000000-0000-4000-8000-00000000000b'
 
 /** A local Postgres with the few pieces of Supabase that the migration relies on. */
 export async function openDb() {
-  const db = new PGlite({ parsers: { 1082: (v: string) => v } }) // dates as text, like the Supabase API
+  const db = new PGlite({ parsers: { 1082: (v: string) => v, 1184: (v: string) => v } }) // dates as text, like the Supabase API
   await db.exec(`
     create role anon nologin;
     create role authenticated nologin;
@@ -17,7 +17,7 @@ export async function openDb() {
     grant usage on schema auth, public to anon, authenticated;
     insert into auth.users values ('${A}'), ('${B}');
   `)
-  for (const file of ['001_init', '002_blocks', '003_phrase', '004_calendar']) await db.exec(readFileSync(`supabase/migrations/${file}.sql`, 'utf8'))
+  for (const file of ['001_init', '002_blocks', '003_phrase', '004_calendar', '005_notes_goals_books']) await db.exec(readFileSync(`supabase/migrations/${file}.sql`, 'utf8'))
   return db
 }
 

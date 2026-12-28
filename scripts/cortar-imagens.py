@@ -4,7 +4,7 @@
     python3 scripts/cortar-imagens.py assets-src src/art
 
 Fundo verde vira transparência; nos signos, o traço claro sobre preto vira a máscara.
-Só mexe no que existe em clima, blocos e signos, e em duas poses da Lumi (minimum e sem-conexao).
+Só mexe no que existe em clima, blocos e signos, e nas poses da Lumi minimum, sem-conexao e lumi-*.
 """
 import os
 import sys
@@ -76,7 +76,7 @@ def main(src, art):
         else:
             save(o, box(o), f'{art}/blocos/{f[6:-4]}.webp', 200)
     for f in names('mariposa'):
-        if f in ('minimum.png', 'sem-conexao.png'):
+        if f in ('minimum.png', 'sem-conexao.png') or f.startswith('lumi-'):
             o = cut(f'{src}/mariposa/{f}')
             save(o, box(o), f'{art}/mariposa/{f}'.replace('.png', '.webp'), 400)
     for f in names('signos'):

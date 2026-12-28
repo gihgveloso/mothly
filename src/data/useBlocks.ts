@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { readSettings, weekOf, type Settings } from '../core/blocks'
 import { addDays } from '../core/date'
-import type { Extras, ListItem } from '../core/types'
+import type { Extras } from '../core/types'
 import * as api from './blocks'
-import type { DayGlance, Goal } from './blocks'
-import { DataError, saveProblem } from './errors'
+import type { DayGlance } from './blocks'
+import { DataError } from './errors'
 import { readLocal, writeLocal } from './storage'
+import { useSaving } from './useSaving'
 
 export const SETTINGS = 'settings'
 
@@ -14,14 +15,9 @@ export function useBlocks(date: string) {
   const [settings, setSettings] = useState<Settings>(() => readSettings(readLocal(SETTINGS)))
   const [glances, setGlances] = useState<DayGlance[]>([])
   const [days, setDays] = useState<Extras[]>([])
-  const [goals, setGoals] = useState<Goal[]>([])
-  const [items, setItems] = useState<ListItem[]>([])
-  /** The tables of 002_blocks.sql are not in the project yet. */
-  const [needsSetup, setNeedsSetup] = useState(false)
-  const [problem, setProblem] = useState('')
+  const { attempt, problem, needsSetup, setNeedsSetup } = useSaving()
   const latest = useRef({ settings })
   latest.current = { settings }
-  const queue = useRef<Promise<unknown>>(Promise.resolve())
 
   useEffect(() => {
     let alive = true
@@ -38,7 +34,7 @@ export function useBlocks(date: string) {
     return () => {
       alive = false
     }
-  }, [date])
+  }, [date, setNeedsSetup])
 
   useEffect(() => {
     let alive = true
@@ -50,23 +46,9 @@ export function useBlocks(date: string) {
       },
       () => {},
     )
-    api.loadGoals().then((g) => alive && setGoals(g), () => {})
-    api.loadItems().then((i) => alive && setItems(i), () => {})
     return () => {
       alive = false
     }
-  }, [])
-
-  /** One save at a time, so the last tap is the one that stays. */
-  const attempt = useCallback((work: () => Promise<void>, back: () => void) => {
-    setProblem('')
-    const run = queue.current.then(work).catch((error: unknown) => {
-      if (error instanceof DataError && error.kind === 'setup') setNeedsSetup(true)
-      setProblem(saveProblem(error))
-      back()
-    })
-    queue.current = run
-    return run
   }, [])
 
   const changeSettings = (edit: Partial<Settings>) => {
@@ -84,37 +66,6 @@ export function useBlocks(date: string) {
     )
   }
 
-  const saveGoal = (goal: Goal) => {
-    const before = goals
-    setGoals(before.some((g) => g.id === goal.id) ? before.map((g) => (g.id === goal.id ? goal : g)) : [...before, goal])
-    return attempt(() => api.saveGoal(goal), () => setGoals(before))
-  }
-  const removeGoal = (id: string) => {
-    const before = goals
-    setGoals(before.filter((g) => g.id !== id))
-    return attempt(() => api.removeGoal(id), () => setGoals(before))
-  }
-
-  const saveItem = (item: ListItem) => {
-    const old = items.find((i) => i.id === item.id)
-    setItems((all) => (old ? all.map((i) => (i.id === item.id ? item : i)) : [...all, item]))
-    return attempt(
-      () => api.saveItem(item),
-      () => setItems((all) => (old ? all.map((i) => (i.id === item.id ? old : i)) : all.filter((i) => i.id !== item.id))),
-    )
-  }
-  /** After a sentence, or its undo, changed the lists in the database. */
-  const reloadItems = () => {
-    queue.current = queue.current.then(api.loadItems).then(setItems, () => {})
-  }
-  const removeItem = (item: ListItem) => {
-    setItems((all) => all.filter((i) => i.id !== item.id))
-    return attempt(() => api.removeItem(item.id), () => setItems((all) => [...all, item]))
-  }
-
-  return {
-    settings, changeSettings, glances, days, goals, saveGoal, removeGoal, items, saveItem, removeItem, reloadItems,
-    needsSetup, problem, clearProblem: () => setProblem(''),
-  }
+  return { settings, changeSettings, glances, days, needsSetup, problem }
 }
 export type Blocks = ReturnType<typeof useBlocks>

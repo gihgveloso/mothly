@@ -14,6 +14,7 @@ import { Steps } from '../blocks/Steps'
 import { Water } from '../blocks/Water'
 import { BlockGrid } from '../components/BlockGrid'
 import { CustomizeSheet } from '../components/CustomizeSheet'
+import { stepTask } from '../components/GoalCard'
 import { DayRings } from '../components/DayRings'
 import { Icon } from '../components/Icon'
 import { NextUp, type Focus } from '../components/NextUp'
@@ -32,13 +33,16 @@ import { planDelete, planSave, repeatInWords, weekdayOf, type Item } from '../co
 import { dayScore, leaveTheRest } from '../core/rules'
 import { joinDay } from '../core/starter'
 import { nextTask } from '../core/timeline'
-import type { Action, Change, DayState, Extras, Task } from '../core/types'
+import type { Action, Book, Change, DayState, Extras, Goal, Task } from '../core/types'
 import { count, dayAndMonth, weekday } from '../core/words'
 import { saveProfile, type Profile } from '../data/day'
 import { saveProblem } from '../data/errors'
 import { readLocal, removeLocal, writeLocal } from '../data/storage'
 import { useBlocks } from '../data/useBlocks'
+import { useBooks } from '../data/useBooks'
 import { useDay } from '../data/useDay'
+import { useGoals } from '../data/useGoals'
+import { useItems } from '../data/useItems'
 import { useNow } from '../data/useNow'
 import { useSeries } from '../data/useSeries'
 import { THEMES, currentTheme, setTheme } from '../theme'
@@ -89,6 +93,9 @@ export function Today({ profile, onProfile }: Props) {
   const date = picked ?? today
   const { state, commit, offline, failed, reload } = useDay(date, date === today, date > today)
   const blocks = useBlocks(date)
+  const notes = useItems()
+  const goals = useGoals(date)
+  const shelf = useBooks()
   const repeating = useSeries()
   const columns = useColumns()
   const [sheet, setSheet] = useState<{ task: Task; isNew: boolean } | null>(null)
@@ -135,13 +142,14 @@ export function Today({ profile, onProfile }: Props) {
     setNotice(null)
     try {
       const changes = await commit(input, { undo })
+      if (changes.some((c) => c.table === 'books')) shelf.reload()
       if (message) setNotice({ text: message(changes), changes })
     } catch (error) {
       setProblem(saveProblem(error))
     }
   }
-  const act = (action: Action, message?: (changes: Change[]) => string) =>
-    save((s) => applyActions(s, [action], now, () => crypto.randomUUID()).changes, message)
+  const act = (action: Action, message?: (changes: Change[]) => string, books = shelf.books) =>
+    save((s) => applyActions(s, [action], now, () => crypto.randomUUID(), books).changes, message)
   const newId = () => crypto.randomUUID()
   const seriesOf = (task: Task) => repeating.series.find((x) => x.id === task.seriesId) ?? null
   /** What is only planned is written down when it is saved, so here everything counts as written. */
@@ -159,6 +167,25 @@ export function Today({ profile, onProfile }: Props) {
     if (focus?.id === t.id) stopFocus()
     return act({ type: t.done ? 'uncomplete_task' : 'complete_task', taskId: t.id })
   }
+
+  const goalDay = (goal: Goal) => {
+    const task = tasks.find((t) => t.goalId === goal.id)
+    return {
+      task,
+      steps: (goals.steps[goal.id] ?? 0) + Number(task?.done ?? false),
+      onToggle: toggle,
+      onPut: (g: Goal) => void save((s) => (s.tasks.some((t) => t.goalId === g.id) ? [] : [{ table: 'tasks', before: null, after: stepTask(g, s.date) }]), () => `${g.step} is in your day`),
+    }
+  }
+  async function saveBook(book: Book, page: number) {
+    const old = shelf.books.find((b) => b.id === book.id)
+    // Going on with a book is reading, so it counts for the day. Anything else only corrects the shelf.
+    const reads = old?.shelf === 'reading' && book.shelf === 'reading' && old.page !== page
+    await shelf.save(reads ? book : { ...book, page })
+    if (reads) await act({ type: 'reach_page', page, bookId: book.id }, () => `${book.title}, page ${page}`, [book])
+  }
+  const finishBook = (book: Book) =>
+    save([{ table: 'books', before: book, after: { ...book, shelf: 'finished', finishedOn: today } }], () => `${book.title} finished`)
 
   // The closest task: the one being timed, then what is on now or next, then whatever was left behind.
   const next = isToday ? nextTask(tasks, now) : null
@@ -231,13 +258,14 @@ export function Today({ profile, onProfile }: Props) {
       />
     ),
     steps: () => <Steps steps={extras.steps} goal={settings.stepGoal} onChange={(steps) => changeExtras({ steps })} onGoal={(stepGoal) => changeSettings({ stepGoal })} />,
-    lists: () => <Lists items={blocks.items} state={state} onSave={blocks.saveItem} onRemove={blocks.removeItem} />,
-    goals: () => <Goals goals={blocks.goals} onSave={blocks.saveGoal} onRemove={blocks.removeGoal} />,
-    reading: () => <Reading pages={extras.pages} goal={settings.pageGoal} days={lastWeek.map((d) => ({ date: d, amount: d === state.date ? extras.pages : (blocks.days.find((x) => x.date === d)?.pages ?? 0) }))} onChange={(pages) => changeExtras({ pages })} onGoal={(pageGoal) => changeSettings({ pageGoal })} />,
+    lists: () => <Lists items={notes.items} onAdd={notes.add} onTick={notes.tick} onRemove={notes.remove} />,
+    goals: () => <Goals goals={goals.goals} today={today} dayOf={goalDay} onSave={goals.save} onRemove={goals.remove} />,
+    reading: () => <Reading books={shelf.books} today={today} onBook={saveBook} onRemoveBook={shelf.remove} onFinish={finishBook} pages={extras.pages} goal={settings.pageGoal} days={lastWeek.map((d) => ({ date: d, amount: d === state.date ? extras.pages : (blocks.days.find((x) => x.date === d)?.pages ?? 0) }))} onChange={(pages) => act({ type: 'add_pages', pages: pages - extras.pages })} onGoal={(pageGoal) => changeSettings({ pageGoal })} />,
     quest: () => <Quest key={state.date} date={state.date} quest={extras.quest} done={extras.questDone} onChange={changeExtras} />,
     cycle: () => <CycleBlock date={state.date} />,
     stars: () => <Stars date={state.date} sign={settings.sign} onSign={(sign) => changeSettings({ sign })} />,
   }
+  const trouble = problem || blocks.problem || notes.problem || goals.problem || shelf.problem
   const visible = settings.order.filter((id) => !settings.hidden.includes(id))
   const glance = (
     [
@@ -360,8 +388,9 @@ export function Today({ profile, onProfile }: Props) {
         </section>
 
         <div className="aside">
-          {isToday && <TellMeYourDay state={state} commit={commit} lists={listNames(blocks.items)} onItems={() => {
-            blocks.reloadItems()
+          {isToday && <TellMeYourDay state={state} commit={commit} lists={listNames(notes.items)} books={shelf.books} onItems={() => {
+            notes.reload()
+            shelf.reload()
             repeating.reload()
           }} planId={plan} />}
           {settings.rings && <DayRings state={state} waterGoal={profile.waterGoal} />}
@@ -413,7 +442,7 @@ export function Today({ profile, onProfile }: Props) {
       />
 
       <div className="toast-area">
-        {(problem || blocks.problem) && <p role="alert" className="toast">{problem || blocks.problem}</p>}
+        {trouble && <p role="alert" className="toast">{trouble}</p>}
         <div role="status">
           {notice && (
             <div className="toast">

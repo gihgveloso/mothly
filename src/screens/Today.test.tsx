@@ -3,17 +3,19 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { applyChanges } from '../core/apply'
 import { DEFAULTS } from '../core/blocks'
-import type { Change, DayState } from '../core/types'
+import type { Book, Change, DayState } from '../core/types'
 import { DataError } from '../data/errors'
-import { DAY, NEXT, at, day, task } from '../test/make'
+import { DAY, NEXT, at, book, day, goal, task } from '../test/make'
 
 const data = vi.hoisted(() => ({ loadDay: vi.fn(), saveChanges: vi.fn() }))
 vi.mock('../data/day', () => data)
 const own = vi.hoisted(() => ({
   loadGlances: vi.fn(), loadExtras: vi.fn(), loadSettings: vi.fn(), saveSettings: vi.fn(),
-  loadGoals: vi.fn(), saveGoal: vi.fn(), removeGoal: vi.fn(), loadItems: vi.fn(), saveItem: vi.fn(), removeItem: vi.fn(),
+  loadGoals: vi.fn(), saveGoal: vi.fn(), removeGoal: vi.fn(), loadItems: vi.fn(), saveItem: vi.fn(), tickItem: vi.fn(), removeItem: vi.fn(), countSteps: vi.fn(),
 }))
 vi.mock('../data/blocks', () => own)
+const shelf = vi.hoisted(() => ({ loadBooks: vi.fn(), saveBook: vi.fn(), removeBook: vi.fn() }))
+vi.mock('../data/books', () => shelf)
 const calendar = vi.hoisted(() => ({ loadAhead: vi.fn(), loadSeries: vi.fn() }))
 vi.mock('../data/calendar', () => calendar)
 vi.mock('../data/inbox', () => ({ loadInbox: async () => [] }))
@@ -37,6 +39,9 @@ beforeEach(() => {
   for (const mock of Object.values(own)) mock.mockReset().mockResolvedValue(undefined)
   for (const load of [own.loadGlances, own.loadExtras, own.loadGoals, own.loadItems]) load.mockResolvedValue([])
   own.loadSettings.mockResolvedValue(DEFAULTS)
+  own.countSteps.mockResolvedValue(0)
+  shelf.loadBooks.mockReset().mockResolvedValue([])
+  shelf.saveBook.mockReset().mockResolvedValue(undefined)
   calendar.loadSeries.mockReset().mockResolvedValue([])
   saved = day([
     task({ id: 'meds', title: 'Remédios', time: '08:00', done: true, kind: 'fixed' }),
@@ -335,4 +340,90 @@ test('a chip under the rings brings its block to the middle, and a tall block fr
   block.getBoundingClientRect = () => ({ height: window.innerHeight }) as DOMRect
   await user.click(chip)
   expect(scroll).toHaveBeenLastCalledWith(expect.objectContaining({ block: 'start' }))
+})
+
+/** Keeps the shelf as the database would. */
+function withBooks(...books: Book[]) {
+  let kept = books
+  shelf.loadBooks.mockImplementation(async () => kept)
+  shelf.saveBook.mockImplementation(async (b: Book) => void (kept = kept.map((x) => (x.id === b.id ? b : x))))
+  data.saveChanges.mockImplementation(async (changes: Change[]) => {
+    saved = applyChanges(saved, changes)
+    for (const c of changes) if (c.table === 'books') kept = kept.map((x) => (x.id === c.after.id ? { ...c.after, page: x.page + c.after.page - c.before.page } : x))
+    return 0
+  })
+}
+
+test('pages move the only open book, and undo brings the book back too', async () => {
+  withBooks(book())
+  ai.interpret.mockResolvedValue({ heard: 'x', question: null, actions: [{ type: 'add_pages', pages: 20, bookId: 'b' }] })
+  const user = await open()
+  const reading = within(screen.getByRole('region', { name: 'Reading' }))
+  expect(await reading.findByText('Page 40 of 300')).toBeInTheDocument()
+  await user.type(screen.getByRole('textbox', { name: 'Or type it here' }), 'li 20 páginas{Enter}')
+  expect(ai.interpret.mock.lastCall![3]).toEqual([book()])
+  expect(await reading.findByText('Page 60 of 300')).toBeInTheDocument()
+  expect(within(screen.getByRole('list', { name: 'Where it went' })).getByText('Page 60 of 300')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Undo' }))
+  expect(await reading.findByText('Page 40 of 300')).toBeInTheDocument()
+  expect(saved.extras.pages).toBe(0)
+  // The + of the block does the same.
+  reading.getByRole('button', { name: 'One more page' }).focus()
+  await user.keyboard('{Enter}')
+  expect(await reading.findByText('Page 41 of 300')).toBeInTheDocument()
+})
+
+test('the page typed in the book counts for today, and the last one offers Finished without forcing it', async () => {
+  withBooks(book({ page: 280 }))
+  const user = await open()
+  const reading = within(screen.getByRole('region', { name: 'Reading' }))
+  await user.click(await reading.findByRole('button', { name: 'Open Duna' }))
+  const sheet = within(screen.getByRole('dialog', { name: 'Edit book' }))
+  await user.clear(sheet.getByLabelText('Page I’m on'))
+  await user.type(sheet.getByLabelText('Page I’m on'), '999')
+  await user.click(sheet.getByRole('button', { name: 'Save book' }))
+  expect(await reading.findByText('Page 300 of 300')).toBeInTheDocument()
+  expect(saved.extras.pages).toBe(20)
+  await user.click(reading.getByRole('button', { name: 'Finished it?' }))
+  await waitFor(() => expect(reading.queryByRole('button', { name: 'Open Duna' })).toBeNull())
+  await user.click(screen.getByRole('button', { name: 'Undo' }))
+  expect(await reading.findByRole('button', { name: 'Finished it?' })).toBeInTheDocument()
+})
+
+test('a book goes on the shelf without counting pages for today', async () => {
+  const user = await open()
+  await user.click(screen.getByRole('button', { name: 'Start a shelf' }))
+  await user.click(screen.getByRole('button', { name: 'Add a book' }))
+  const sheet = within(screen.getByRole('dialog', { name: 'New book' }))
+  await user.type(sheet.getByLabelText('Title'), 'Dom Casmurro')
+  await user.type(sheet.getByLabelText('Pages in all'), '200')
+  await user.clear(sheet.getByLabelText('Page I’m on'))
+  await user.type(sheet.getByLabelText('Page I’m on'), '35')
+  await user.click(sheet.getByRole('button', { name: 'Add book' }))
+  expect(within(screen.getByRole('dialog', { name: 'My shelf' })).getByRole('button', { name: 'Open Dom Casmurro' })).toBeInTheDocument()
+  await waitFor(() => expect(shelf.saveBook).toHaveBeenCalledWith(expect.objectContaining({ title: 'Dom Casmurro', pages: 200, page: 35, shelf: 'reading' })))
+  expect(saved.extras.pages).toBe(0)
+})
+
+test('a goal puts its step in the day once', async () => {
+  own.loadGoals.mockResolvedValue([goal({ step: 'Calçar o tênis', why: 'x', ifText: 'a', thenText: 'b' }), goal({ id: 'done', title: 'Old one', doneOn: DAY })])
+  const user = await open()
+  const goals = within(screen.getByRole('region', { name: 'Goals' }))
+  await user.click(await goals.findByRole('button', { name: 'Put it in my day' }))
+  await waitFor(() => expect(saved.tasks.at(-1)).toMatchObject({ title: 'Calçar o tênis', goalId: 'g', date: DAY }))
+  expect(goals.queryByRole('button', { name: 'Put it in my day' })).toBeNull()
+  expect(goals.queryByText('Old one')).toBeNull()
+  await user.click(goals.getByRole('checkbox', { name: /Calçar o tênis/ }))
+  expect(await goals.findByText('1 step taken')).toBeInTheDocument()
+})
+
+test('removing a book asks first', async () => {
+  withBooks(book())
+  shelf.removeBook.mockReset().mockResolvedValue(undefined)
+  const user = await open()
+  await user.click(await screen.findByRole('button', { name: 'Open Duna' }))
+  await user.click(screen.getByRole('button', { name: 'Remove book' }))
+  expect(shelf.removeBook).not.toHaveBeenCalled()
+  await user.click(screen.getByRole('button', { name: 'Remove it' }))
+  await waitFor(() => expect(shelf.removeBook).toHaveBeenCalledWith('b'))
 })

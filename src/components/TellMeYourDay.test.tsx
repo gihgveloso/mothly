@@ -172,7 +172,7 @@ test('speaking shows what was heard and where it went', async () => {
   const { user } = await speak()
   await user.click(await screen.findByRole('button', { name: 'Stop and send' }))
   expect(await screen.findByText('“tomei meus remédios”')).toBeInTheDocument()
-  expect(data.interpret).toHaveBeenCalledWith({ audio: wav }, start, ['Inbox', 'Groceries'])
+  expect(data.interpret).toHaveBeenCalledWith({ audio: wav }, start, ['Inbox', 'Groceries'], [])
   expect(screen.getByRole('button', { name: 'Speak' })).toBeInTheDocument()
 })
 

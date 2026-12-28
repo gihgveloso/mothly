@@ -51,6 +51,7 @@ describe.skipIf(!ready)('real project: user B cannot read or write user A rows',
     ['day_extras', { date: '2026-12-28' }],
     ['goals', { title: 'Test' }],
     ['list_items', { list: 'Home', title: 'Test' }],
+    ['books', { title: 'Test' }],
     ['series', { title: 'Test', every: 'week', starts_on: '2026-12-28' }],
   ]
   test.each([...samples, ...blocks])('%s', async (table, row) => {

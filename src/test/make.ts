@@ -1,4 +1,4 @@
-import { noExtras, type DayLog, type DayState, type Extras, type Series, type Task } from '../core/types'
+import { noExtras, type Book, type DayLog, type DayState, type Extras, type Goal, type ListItem, type Series, type Task } from '../core/types'
 
 export const DAY = '2026-12-28'
 export const NEXT = '2026-12-29'
@@ -16,6 +16,7 @@ export const task = (over: Partial<Task> & { id: string }): Task => ({
   life: null,
   seriesId: null,
   sourceUid: null,
+  goalId: null,
   ...over,
 })
 
@@ -23,6 +24,10 @@ export const series = (over: Partial<Series> = {}): Series => ({
   id: 's', title: 'Pilates', time: '09:00', durationMin: 60, kind: 'flexible', life: 'sport',
   every: 'week', weekdays: [1], startsOn: DAY, endsOn: null, birthday: false, ...over,
 })
+
+export const book = (over: Partial<Book> = {}): Book => ({ id: 'b', title: 'Duna', author: '', pages: 300, page: 40, shelf: 'reading', finishedOn: null, ...over })
+export const goal = (over: Partial<Goal> = {}): Goal => ({ id: 'g', title: 'Run 10k', why: '', ifText: '', thenText: '', year: 2027, step: '', doneOn: null, ...over })
+export const item = (over: Partial<ListItem> = {}): ListItem => ({ id: 'i', list: 'Inbox', title: 'Ovos', done: false, details: '', updatedAt: '2026-12-20T10:00:00Z', ...over })
 
 export const log = (over: Partial<DayLog> = {}): DayLog => ({
   date: DAY,

@@ -22,6 +22,8 @@ export interface Task {
   seriesId: string | null
   /** Where it came from, when it was imported from a calendar file. */
   sourceUid: string | null
+  /** The goal it is a step of. */
+  goalId: string | null
 }
 
 export const ALL_DAYS = [1, 2, 3, 4, 5, 6, 7]
@@ -79,7 +81,36 @@ export interface ListItem {
   list: string
   title: string
   done: boolean
+  details: string
+  /** When it last changed, as the database says it. Empty until it is saved. */
+  updatedAt: string
 }
+
+export interface Goal {
+  id: string
+  title: string
+  why: string
+  ifText: string
+  thenText: string
+  year: number
+  /** Something small enough for any day. */
+  step: string
+  doneOn: string | null
+}
+
+export const SHELVES = ['reading', 'want', 'finished'] as const
+export type ShelfName = (typeof SHELVES)[number]
+export interface Book {
+  id: string
+  title: string
+  author: string
+  pages: number | null
+  /** The last page read. */
+  page: number
+  shelf: ShelfName
+  finishedOn: string | null
+}
+export const LONGEST_BOOK = 100_000
 
 export interface DayState {
   date: string
@@ -96,6 +127,8 @@ export type Change =
   // The day doesn't hold the lists: these are only added and taken back.
   | { table: 'list_items'; before: null; after: ListItem }
   | { table: 'list_items'; before: ListItem; after: null }
+  // Nor the books. The page moves by the difference.
+  | { table: 'books'; before: Book; after: Book }
 
 export type Action =
   | { type: 'complete_task'; taskId: string }
@@ -118,6 +151,8 @@ export type Action =
   | { type: 'set_mood'; mood: Mood }
   | { type: 'shift_day'; delayMin: number }
   | { type: 'minimum_day' }
-  | { type: 'add_pages'; pages: number }
+  /** Without a bookId they go to the only open book; null means none of them. */
+  | { type: 'add_pages'; pages: number; bookId?: string | null }
+  | { type: 'reach_page'; page: number; bookId: string }
   | { type: 'log_steps'; steps: number }
   | { type: 'add_item'; list: string; title: string }

@@ -49,7 +49,7 @@ export function readIcs(text: string, from: string, to: string, newId: () => str
       else {
         found.set(`${source}@${date}`, {
           id: newId(), date, title: title.slice(0, 200), time, durationMin, kind: 'fixed', windowStart: null, windowEnd: null,
-          done: false, routineId: null, life: null, seriesId: null, sourceUid: source.slice(-400),
+          done: false, routineId: null, life: null, seriesId: null, sourceUid: source.slice(-400), goalId: null,
         })
       }
     }

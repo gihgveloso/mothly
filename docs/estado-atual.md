@@ -58,7 +58,7 @@ O plano da etapa 2 está em `docs/superpowers/plans/2026-12-28-planner-etapa-2.m
 
 Entrega A publicada e conferida por ela no iPhone em 28/12: anéis, faixa do topo, abertura sem internet, e frases que alcançam Reading, Steps e My lists com Undo. `003_phrase.sql` já rodou. Sem internet, o microfone e o adicionar não funcionam, como na spec, e ela disse que não precisa mudar. Nos lembretes, o nome do remédio aparece na tela bloqueada, por escolha dela.
 
-Entrega B publicada em 28/12, com `004_calendar.sql`, e conferida por ela no iPhone, junto com o arrasto. **A próxima é a entrega C** (Notes, Goals e livros, Tasks 6, 7 e 8, `005_notes_goals_books.sql`).
+Entrega B publicada em 28/12, com `004_calendar.sql`, e conferida por ela no iPhone, junto com o arrasto. A seguinte foi a C, descrita abaixo.
 - My week com semana, mês, áreas, repetições, aniversários, ciclo lido do aparelho e importação de .ics.
 - Pedido dela em 28/12: as rotinas aparecem nos dias à frente e podem ser arrumadas antes. O que é só previsto tem id `<rotina ou série>:<data>` e é escrito no banco quando alguém mexe nele (`writeFirst` em `src/core/series.ts`).
 - Também pedido dela: "Every day" virou "Routines", e cada rotina ou tarefa escolhe seus dias (todos, dias de semana, fim de semana ou um a um). Frases que repetem também funcionam.
@@ -66,6 +66,14 @@ Entrega B publicada em 28/12, com `004_calendar.sql`, e conferida por ela no iPh
 - Pedido dela, publicado em 28/12: arrastar tarefas na My week para outro dia e horário, de 15 em 15 minutos, com Undo. No celular é preciso segurar antes de arrastar, a lista muda só o dia e a visão nova **Hours** (três dias) muda também o horário. O que se repete move só aquela vez, e aniversário não se arrasta. Lógica em `src/components/useDrag.ts`, sem SQL novo.
 - Na aba do navegador, as duas barras têm uma cor só (`--browser`, igual à de `src/theme.ts`), e o degradê termina nela. No app instalado o degradê vai até a borda, aprovado por ela.
 - Pedido dela, publicado em 28/12: sem faixa escura no topo do iPhone (atrás do relógio só há desfoque, sem cor própria, e `--top` e `--base` continuam o degradê em volta da página), e todas as folhas (`Sheet`) com título e X fixos, só o conteúdo rola. `TaskSheet` agora usa `Sheet`.
+
+Entrega C escrita e testada em 28/12, na pasta e sem commit. `005_notes_goals_books.sql` precisa rodar no Supabase **antes** do push, senão o app novo não abre o dia. Depois dela vem a D (Tasks 9 a 12).
+- Notes: uma nota é um item de My lists com detalhes, e as pastas são as listas. All, Recent e uma etiqueta por pasta. Se a mesma nota mudou em outro aparelho, ficam as duas versões. Marcar grava só a marca.
+- Goals: cada meta tem ano, passo pequeno e data em que foi alcançada. Put it in my day põe o passo no dia uma vez, e marcar conta para a meta. Em dezembro a aba abre no ano seguinte. O bloco da Today usa o mesmo `GoalCard` e só mostra metas em andamento.
+- Livros: estante em Reading (`Shelf`), refeita em 28/12 com uma referência dela: livros foscos e juntos, de alturas e larguras diferentes, autor ao lado do título, prateleira com luz, em ameixa, rosa seco, lilás, pérola, índigo e champanhe. Vizinhos nunca repetem a cor. As páginas do dia, faladas ou no botão, avançam o livro aberto quando há só um. Com dois, a frase pergunta qual, e essa pergunta é feita pela API e não pelo modelo. "Li até a página 80" virou `reach_page`. Livro novo já começado não soma páginas ao dia.
+- `useSaving`, `useItems`, `useGoals` e `useBooks` dividem o que antes estava em `useBlocks`.
+- Três poses novas da Lumi, `lumi-books`, `lumi-notes` e `lumi-goals`, aparecem quando a estante, Notes e Goals estão vazias.
+- `npm run test:ai` passou nas 12 frases em 28/12, com a de livros.
 
 Os prints do Yanny chegaram em 28/12, e o que importa de My week e Notes está descrito no plano.
 

@@ -18,7 +18,7 @@ beforeAll(async () => {
   db = await openDb()
 }, 30_000)
 beforeEach(async () => {
-  await db.exec('reset role; truncate profiles, routines, tasks, day_logs, inbox, settings, day_extras, goals, list_items, series cascade')
+  await db.exec('reset role; truncate profiles, routines, tasks, day_logs, inbox, settings, day_extras, goals, list_items, series, books cascade')
   await actAs(db, A)
 })
 
@@ -47,6 +47,7 @@ describe('isolation', () => {
     day_extras: `insert into day_extras(user_id, date) values ('${A}', '${DAY}')`,
     goals: `insert into goals(user_id, title) values ('${A}', 'Run 10k')`,
     list_items: `insert into list_items(user_id, list, title) values ('${A}', 'Groceries', 'Eggs')`,
+    books: `insert into books(user_id, title) values ('${A}', 'Dom Casmurro')`,
     series: `insert into series(user_id, title, every, starts_on) values ('${A}', 'Pilates', 'month', '${DAY}')`,
     series_skips: `insert into series_skips(user_id, series_id, date) values ('${A}', '${S1}', '${DAY}')`,
     routine_skips: `insert into routine_skips(user_id, routine_id, date) values ('${A}', '${R1}', '${DAY}')`,
@@ -284,7 +285,7 @@ describe('apply_changes', () => {
 
   test('running the migration again changes nothing', async () => {
     await db.exec('reset role')
-    await db.exec(readFileSync('supabase/migrations/004_calendar.sql', 'utf8'))
+    await db.exec(readFileSync('supabase/migrations/005_notes_goals_books.sql', 'utf8'))
     await actAs(db, null)
     await expect(apply([])).rejects.toThrow(/permission denied/)
     await actAs(db, A)
@@ -294,5 +295,62 @@ describe('apply_changes', () => {
   test('undo works after the routine itself was deleted', async () => {
     await apply([{ table: 'tasks', before: null, after: task({ routine_id: R1 }) }])
     expect(await rows('select routine_id from tasks')).toEqual([{ routine_id: null }])
+  })
+})
+
+describe('notes, goals and books', () => {
+  const G1 = '40000000-0000-4000-8000-000000000001'
+  const B1 = '50000000-0000-4000-8000-000000000001'
+  const note = { id: T1, list: 'Ideas', title: 'Podcast', done: false, details: 'about robots' }
+  const book = (over: object = {}) => ({ id: B1, title: 'Duna', author: '', pages: 300, page: 40, shelf: 'reading', finished_on: null, ...over })
+  const addBook = () => db.exec(`insert into books(id, title, pages, page, shelf) values ('${B1}', 'Duna', 300, 40, 'reading')`)
+
+  test('a note keeps its details, and undo of a sentence leaves one with new details alone', async () => {
+    await apply([{ table: 'list_items', before: null, after: note }])
+    expect(await rows('select title, details from list_items')).toEqual([{ title: 'Podcast', details: 'about robots' }])
+    expect(await apply([{ table: 'list_items', before: { ...note, details: '' }, after: null }], true)).toBe(1)
+    expect(await apply([{ table: 'list_items', before: note, after: null }], true)).toBe(0)
+  })
+
+  test('any change to a note moves its date, also from the published version', async () => {
+    await db.exec(`insert into list_items(id, list, title, updated_at) values ('${T1}', 'Home', 'Plants', '2026-01-01')`)
+    await db.exec("update list_items set done = true")
+    expect(await rows("select updated_at > '2026-12-01' as moved from list_items")).toEqual([{ moved: true }])
+  })
+
+  test('a step belongs to its goal, and stays when the goal is deleted', async () => {
+    await db.exec(`insert into goals(id, title) values ('${G1}', 'Run 10k')`)
+    expect(await rows('select year, step, done_on from goals')).toEqual([{ year: 2027, step: '', done_on: null }])
+    await apply([{ table: 'tasks', before: null, after: task({ goal_id: G1 }) }])
+    // The published version doesn't send goal_id.
+    await apply([{ table: 'tasks', before: task(), after: task({ done: true }) }])
+    expect(await rows('select done, goal_id from tasks')).toEqual([{ done: true, goal_id: G1 }])
+    await db.exec('delete from goals')
+    expect(await rows('select done, goal_id from tasks')).toEqual([{ done: true, goal_id: null }])
+    await apply([{ table: 'tasks', before: task({ done: true }), after: task({ done: false, goal_id: G1 }) }])
+    expect(await rows('select done, goal_id from tasks')).toEqual([{ done: false, goal_id: null }])
+  })
+
+  test('the page of a book moves by the difference, inside the book', async () => {
+    await addBook()
+    await apply([{ table: 'books', before: book(), after: book({ page: 60 }) }])
+    await apply([{ table: 'books', before: book(), after: book({ page: 45 }) }])
+    expect(await rows('select page from books')).toEqual([{ page: 65 }])
+    await apply([{ table: 'books', before: book({ page: 60 }), after: book() }], true)
+    expect(await rows('select page from books')).toEqual([{ page: 45 }])
+    await apply([{ table: 'books', before: book({ page: 0 }), after: book({ page: 299 }) }])
+    expect(await rows('select page from books')).toEqual([{ page: 300 }])
+  })
+
+  test('finishing a book can be undone, and user B cannot move it', async () => {
+    await addBook()
+    const done = book({ shelf: 'finished', finished_on: DAY })
+    await apply([{ table: 'books', before: book(), after: done }])
+    expect(await rows('select shelf, finished_on::text from books')).toEqual([{ shelf: 'finished', finished_on: DAY }])
+    await actAs(db, B)
+    await apply([{ table: 'books', before: done, after: book({ page: 0 }) }], true)
+    await actAs(db, A)
+    await apply([{ table: 'books', before: done, after: book() }], true)
+    expect(await rows('select shelf, finished_on, page from books')).toEqual([{ shelf: 'reading', finished_on: null, page: 40 }])
   })
 })

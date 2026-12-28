@@ -1,63 +1,33 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Icon } from '../components/Icon'
 import { listNames } from '../core/blocks'
-import type { DayState, ListItem } from '../core/types'
-import { InterpretError, interpret, interpretProblem } from '../data/interpret'
-import { startRecording, type Recording } from '../voice/record'
+import type { ListItem } from '../core/types'
+import { newNote } from '../components/NoteSheet'
+import { useDictation } from '../voice/useDictation'
 import { AddButton, Block } from './Block'
 
 interface Props {
   items: ListItem[]
-  state: DayState
-  onSave(item: ListItem): void
+  onAdd(item: ListItem): void
+  onTick(item: ListItem): void
   onRemove(item: ListItem): void
 }
 
-export function Lists({ items, state, onSave, onRemove }: Props) {
+export function Lists({ items, onAdd, onTick, onRemove }: Props) {
   const [made, setMade] = useState<string[]>([])
   const [list, setList] = useState('Groceries')
   const [text, setText] = useState('')
   const [naming, setNaming] = useState(false)
-  const [mic, setMic] = useState<'off' | 'on' | 'reading'>('off')
-  const [problem, setProblem] = useState('')
-  const recording = useRef<Recording | null>(null)
+  const { mic, speak, problem } = useDictation(setText)
   const names = [...new Set([...listNames(items), ...made])]
   const shown = items.filter((i) => i.list === list).sort((a, b) => Number(a.done) - Number(b.done))
-
-  useEffect(() => () => recording.current?.cancel(), [])
 
   function add(event: FormEvent) {
     event.preventDefault()
     // "eggs, milk and coffee" is three things when there are commas; otherwise it stays whole.
     const titles = (text.includes(',') ? text.split(/,|\s+(?:and|e)\s+/) : [text]).map((t) => t.trim()).filter(Boolean)
-    for (const title of titles) onSave({ id: crypto.randomUUID(), list, title: title.slice(0, 300), done: false })
+    for (const title of titles) onAdd({ ...newNote(list), title: title.slice(0, 300) })
     setText('')
-  }
-
-  async function speak() {
-    setProblem('')
-    try {
-      if (mic === 'on') return await stop()
-      recording.current = await startRecording(() => void stop())
-      setMic('on')
-    } catch {
-      setMic('off')
-      setProblem('The microphone didn’t start. You can type here instead.')
-    }
-  }
-  async function stop() {
-    const current = recording.current
-    recording.current = null
-    if (!current) return
-    setMic('reading')
-    try {
-      const { heard } = await interpret({ audio: await current.stop() }, state)
-      setText(heard.replace(/[.!]+$/, ''))
-    } catch (error) {
-      setProblem(error instanceof InterpretError ? interpretProblem(error.reason, true).replace('Your recording is still here', 'You can type it') : 'That was too short to hear. Try once more.')
-    } finally {
-      setMic('off')
-    }
   }
 
   return (
@@ -90,7 +60,7 @@ export function Lists({ items, state, onSave, onRemove }: Props) {
           {shown.map((item) => (
             <li key={item.id} data-done={item.done}>
               <label>
-                <input type="checkbox" className="tick" checked={item.done} onChange={() => onSave({ ...item, done: !item.done })} />
+                <input type="checkbox" className="tick" checked={item.done} onChange={() => onTick(item)} />
                 <span className="title">{item.title}</span>
               </label>
               {item.done && (

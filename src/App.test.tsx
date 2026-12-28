@@ -10,8 +10,9 @@ const data = vi.hoisted(() => ({
 vi.mock('./data/day', () => data)
 vi.mock('./data/blocks', () => {
   const none = async () => []
-  return { loadGlances: none, loadExtras: none, loadGoals: none, loadItems: none, loadSettings: async () => (await import('./core/blocks')).DEFAULTS }
+  return { loadGlances: none, loadExtras: none, loadGoals: none, loadItems: none, countSteps: async () => 0, loadSettings: async () => (await import('./core/blocks')).DEFAULTS }
 })
+vi.mock('./data/books', () => ({ loadBooks: async () => [] }))
 vi.mock('./data/inbox', () => ({ loadInbox: async () => [] }))
 vi.mock('./data/supabase', () => ({ configured: true, supabase: { auth: {} } }))
 const session = vi.hoisted(() => ({ user: 'u1' as string | null | undefined }))

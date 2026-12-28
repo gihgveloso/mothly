@@ -27,6 +27,8 @@ export const requestSchema = z
     lists: z.array(z.string().min(1).max(40)).max(50).optional(),
     /** This version of the app knows about repetitions. */
     repeats: z.boolean().optional(),
+    /** The books being read. Only sent by the versions with the shelf. */
+    books: z.array(z.object({ id: z.string().max(64), title: z.string().max(200), page: z.number().int().min(0), pages: z.number().int().min(1).nullable() })).max(20).optional(),
   })
   .refine((r) => Boolean(r.text || r.audio))
 export type InterpretRequest = z.infer<typeof requestSchema>
@@ -55,7 +57,7 @@ export const replyJsonSchema = {
             enum: [
               'complete_task', 'uncomplete_task', 'add_task', 'move_task', 'add_water',
               'log_sleep', 'set_mood', 'shift_day', 'minimum_day',
-              'add_pages', 'log_steps', 'add_item',
+              'add_pages', 'reach_page', 'log_steps', 'add_item',
             ],
           },
           taskId: text('complete_task, uncomplete_task, move_task: an id from the list.'),
@@ -71,6 +73,8 @@ export const replyJsonSchema = {
           glasses: integer('add_water: glasses to add, negative to take back.'),
           minutes: integer('log_sleep: total minutes slept.'),
           pages: integer('add_pages: pages to add, negative to take back.'),
+          page: integer('reach_page: the page they are on now.'),
+          bookId: text('add_pages, reach_page: an id from books, only when they say which book. none when it is about something else.'),
           steps: integer('log_steps: total steps of the day.'),
           list: text('add_item: one of the names in lists.'),
           mood: { type: ['string', 'null'], enum: ['stormy', 'rainy', 'cloudy', 'partly', 'sunny', null] },
@@ -97,6 +101,22 @@ const NEWER = new Set<Action['type']>(['add_pages', 'log_steps', 'add_item'])
 const GRACE = 15
 
 const LOST = 'I didn’t find anything to change there. Can you say it another way?'
+
+const WHICH = 'Which book was it'
+const BACK = 'Did you go back to page'
+
+/** The book something was said about, or what to ask when it could be more than one. */
+function findBook(request: InterpretRequest, said: string | undefined): { id: string | null } | { ask: string } {
+  const books = request.books ?? []
+  const known = books.find((b) => b.id === said)
+  if (known) return { id: known.id }
+  if (said === 'none' || !books.length) return { id: null }
+  if (books.length === 1) return { id: books[0].id }
+  // Asked once already and still not clear: the pages count for the day alone.
+  if (request.text?.includes(WHICH)) return { id: null }
+  const names = books.map((b) => b.title)
+  return { ask: `${WHICH}, ${names.slice(0, -1).join(', ')} or ${names.at(-1)}?` }
+}
 
 /** Turns the model's reply into actions the app can trust, dropping whatever doesn't hold up. */
 export function readReply(raw: string, request: InterpretRequest): InterpretResult {
@@ -126,7 +146,8 @@ export function readReply(raw: string, request: InterpretRequest): InterpretResu
     z.object({ type: z.literal('set_mood'), mood }),
     z.object({ type: z.literal('shift_day'), delayMin: z.number().int().min(1).max(720) }),
     z.object({ type: z.literal('minimum_day') }),
-    z.object({ type: z.literal('add_pages'), pages: z.number().int().min(-5000).max(5000).refine((n) => n !== 0) }),
+    z.object({ type: z.literal('add_pages'), pages: z.number().int().min(-5000).max(5000).refine((n) => n !== 0), bookId: z.string().optional().catch(undefined) }),
+    z.object({ type: z.literal('reach_page'), page: z.number().int().min(0).max(100_000), bookId: z.string().optional().catch(undefined) }),
     z.object({ type: z.literal('log_steps'), steps: z.number().int().min(0).max(200_000) }),
     z.object({ type: z.literal('add_item'), title: z.string().trim().min(1).max(300), list: z.string().default('') }),
   ])
@@ -136,12 +157,32 @@ export function readReply(raw: string, request: InterpretRequest): InterpretResu
     day === request.today && toMinutes(at) + GRACE < toMinutes(request.now) ? addDays(day, 1) : day
   const finished = new Set(reply.actions.filter((a) => a.type === 'complete_task').map((a) => a.taskId))
 
+  let ask: string | null = null
   const actions = reply.actions.slice(0, 40).flatMap((candidate): Action[] => {
     const said = Object.fromEntries(Object.entries(candidate).filter(([, value]) => value !== null))
     const parsed = actionSchema.safeParse(said)
     if (!parsed.success) return []
     const action = parsed.data
     if (!request.extras && NEWER.has(action.type)) return []
+    if (action.type === 'add_pages' || action.type === 'reach_page') {
+      if (!request.books) return action.type === 'add_pages' ? [{ type: 'add_pages', pages: action.pages }] : []
+      const found = findBook(request, action.bookId)
+      if ('ask' in found) {
+        ask ??= found.ask
+        return []
+      }
+      if (action.type === 'add_pages') return [{ type: 'add_pages', pages: action.pages, bookId: found.id }]
+      const book = request.books.find((b) => b.id === found.id)
+      if (!book) {
+        ask ??= 'How many pages did you read today?'
+        return []
+      }
+      if (action.page < book.page && !request.text?.includes(BACK)) {
+        ask ??= `You were on page ${book.page} of ${book.title}. ${BACK} ${action.page}?`
+        return []
+      }
+      return [{ type: 'reach_page', page: action.page, bookId: book.id }]
+    }
     if (action.type === 'add_item') {
       const list = request.lists?.find((l) => l.toLowerCase() === action.list.trim().toLowerCase())
       return [{ ...action, list: list ?? 'Inbox' }]
@@ -164,5 +205,7 @@ export function readReply(raw: string, request: InterpretRequest): InterpretResu
     }
     return [action]
   })
+  // The answer comes back together with the whole sentence, so nothing else said is lost.
+  if (ask) return { heard: reply.heard, actions: [], question: ask }
   return { heard: reply.heard, actions, question: actions.length ? null : LOST }
 }

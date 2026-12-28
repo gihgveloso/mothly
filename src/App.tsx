@@ -7,7 +7,9 @@ import { useNow } from './data/useNow'
 import { useProfile } from './data/useProfile'
 import { useSession } from './data/useSession'
 import { ComingSoon } from './screens/ComingSoon'
+import { Goals } from './screens/Goals'
 import { Me } from './screens/Me'
+import { Notes } from './screens/Notes'
 import { Onboarding } from './screens/Onboarding'
 import { SignIn } from './screens/SignIn'
 import { Today } from './screens/Today'
@@ -29,11 +31,11 @@ function Screen({ tab, profile, onProfile }: ScreenProps & { tab: Tab }) {
     case 'My week':
       return <Week />
     case 'Notes':
-      return <ComingSoon title="Notes" line="Shopping, home and stray ideas, each in its own list." />
+      return <Notes />
     case 'Coaches':
       return <ComingSoon title="Coaches" line="Suggestions that only reach your day after you say yes." />
     case 'Goals':
-      return <ComingSoon title="Goals" line="What you want this year, why, and one small step at a time." />
+      return <Goals />
     case 'Me':
       return <Me profile={profile} onProfile={onProfile} today={localDate(now)} />
   }

@@ -1,6 +1,6 @@
 import type { InterpretResult } from '../../api/_schema'
 import { localTime } from '../core/date'
-import type { DayState } from '../core/types'
+import type { Book, DayState } from '../core/types'
 import { supabase } from './supabase'
 
 export type { InterpretResult }
@@ -25,7 +25,7 @@ function toBase64(blob: Blob): Promise<string> {
   })
 }
 
-export async function interpret(input: { text?: string; audio?: Blob }, state: DayState, lists: string[] = []): Promise<InterpretResult> {
+export async function interpret(input: { text?: string; audio?: Blob }, state: DayState, lists: string[] = [], books: Book[] = []): Promise<InterpretResult> {
   const { data } = await supabase.auth.getSession()
   const body = {
     ...(input.text && { text: input.text }),
@@ -37,6 +37,7 @@ export async function interpret(input: { text?: string; audio?: Blob }, state: D
     extras: { pages: state.extras.pages, steps: state.extras.steps },
     lists: lists.slice(0, 50),
     repeats: true,
+    books: books.filter((b) => b.shelf === 'reading').slice(0, 20).map(({ id, title, page, pages }) => ({ id, title, page, pages })),
   }
   let response: Response
   try {

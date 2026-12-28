@@ -7,7 +7,7 @@ import { Sheet } from './Sheet'
 
 export const newTask = (date: string): Task => ({
   id: crypto.randomUUID(), date, title: '', time: null, durationMin: 30, kind: 'flexible',
-  windowStart: null, windowEnd: null, done: false, routineId: null, life: null, seriesId: null, sourceUid: null,
+  windowStart: null, windowEnd: null, done: false, routineId: null, life: null, seriesId: null, sourceUid: null, goalId: null,
 })
 
 interface Props {

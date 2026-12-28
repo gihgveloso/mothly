@@ -172,3 +172,34 @@ test('task titles travel as data, apart from the instructions', async () => {
   expect(system).not.toContain(sneaky.title)
   expect(JSON.parse(context)).toMatchObject({ today: DAY, weekday: 'Monday', now: '09:00', tasks: [sneaky] })
 })
+
+const books = [{ id: 'duna', title: 'Duna', page: 40, pages: 300 }, { id: 'casmurro', title: 'Dom Casmurro', page: 90, pages: null }]
+const reading = async (actions: object[], known: object[] | undefined, text = 'li 20 páginas') => {
+  reply({ actions })
+  return (await post({ ...body, text, extras: { pages: 0, steps: 0 }, books: known })).json()
+}
+
+test('pages go to the open book, and two open books ask which one', async () => {
+  const pages = { type: 'add_pages', pages: 20 }
+  expect((await reading([pages], [books[0]])).actions).toEqual([{ ...pages, bookId: 'duna' }])
+  expect((await reading([pages], [])).actions).toEqual([{ ...pages, bookId: null }])
+  expect((await reading([{ ...pages, bookId: 'casmurro' }], books)).actions).toEqual([{ ...pages, bookId: 'casmurro' }])
+  expect((await reading([{ ...pages, bookId: 'none' }], books)).actions).toEqual([{ ...pages, bookId: null }])
+  const asked = await reading([{ type: 'complete_task', taskId: 'gym' }, pages], books)
+  expect(asked).toMatchObject({ actions: [], question: 'Which book was it, Duna or Dom Casmurro?' })
+  // Never the same question twice.
+  const again = await reading([pages], books, `li 20 páginas\n(You asked: ${asked.question})\n(I answered: sei lá)`)
+  expect(again).toMatchObject({ actions: [{ ...pages, bookId: null }], question: null })
+})
+
+test('a page before the current one asks, and is accepted after a yes', async () => {
+  const page = { type: 'reach_page', page: 80 }
+  expect((await reading([page], [books[0]])).actions).toEqual([{ ...page, bookId: 'duna' }])
+  const back = await reading([page], [books[1]])
+  expect(back).toMatchObject({ actions: [], question: 'You were on page 90 of Dom Casmurro. Did you go back to page 80?' })
+  expect((await reading([page], [books[1]], `x\n(You asked: ${back.question})\n(I answered: sim)`)).actions).toEqual([{ ...page, bookId: 'casmurro' }])
+  expect((await reading([page], [])).question).toBe('How many pages did you read today?')
+  // The version already on the phone doesn't know this one.
+  expect((await reading([page], undefined)).actions).toEqual([])
+  expect((await reading([{ type: 'add_pages', pages: 20 }], undefined)).actions).toEqual([{ type: 'add_pages', pages: 20 }])
+})

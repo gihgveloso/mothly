@@ -211,7 +211,7 @@ input[type='time'] { appearance: none; -webkit-appearance: none; min-width: 0; t
 .bead::before { content: ''; position: absolute; inset: 0 auto; width: 1px; background: var(--edge); }
 .bead::after { content: ''; position: relative; width: 11px; height: 11px; border-radius: 50%; background: var(--rose); }
 [data-kind='fixed'] .bead::after { background: var(--lilac); }
-[data-next='true'] .bead::after { box-shadow: 0 0 0 5px color-mix(in srgb, var(--rose) 32%, transparent), 0 0 14px var(--rose); }
+[data-next='true'] .bead::after { background: radial-gradient(circle, color-mix(in srgb, var(--rose) 45%, #fff), var(--rose) 75%); box-shadow: 0 0 4px color-mix(in srgb, var(--rose) 60%, transparent), 0 0 10px color-mix(in srgb, var(--rose) 45%, transparent), 0 0 22px 2px color-mix(in srgb, var(--rose) 32%, transparent); }
 .open-task { flex: 1; min-width: 0; min-height: 58px; display: grid; justify-items: start; align-content: center; gap: 1px; padding: 8px 4px 8px 10px; border: 0; background: none; text-align: left; }
 .open-task .title { font-weight: 450; overflow-wrap: anywhere; }
 .open-task small { color: var(--soft); font-size: 0.85rem; }

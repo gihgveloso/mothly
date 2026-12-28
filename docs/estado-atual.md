@@ -75,7 +75,7 @@ Entrega C publicada em 28/12 no commit `dcd614a`, com `005_notes_goals_books.sql
 - Três poses novas da Lumi, `lumi-books`, `lumi-notes` e `lumi-goals`, aparecem quando a estante, Notes e Goals estão vazias.
 - `npm run test:ai` passou nas 12 frases em 28/12, com a de livros.
 
-Entrega D (Tasks 9 a 12) escrita e testada em 28/12, na pasta e sem commit. `006_reminders.sql` roda no Supabase **antes** do push. Os lembretes ainda dependem das chaves, com o passo a passo no README, em Lembretes. Falta conferir no iPhone um aviso real com a tela bloqueada e o atalho dos passos. Com isso a etapa 2 termina.
+**Etapa 2 encerrada em 28/12.** Entrega D (Tasks 9 a 12) publicada no commit `0d8b45a`, com `006_reminders.sql` e as chaves configuradas. O lembrete e os passos pelo atalho funcionaram no iPhone dela. A seguir vem o planejamento da etapa 3, começando pelos coaches.
 - Remédios e refeições: uma rotina pode ir com café, almoço, jantar ou hora de dormir (`anchor`). Os horários ficam em `Settings.meals` e mudam em Me. O horário da refeição também é escrito na rotina, então o resto do app não precisa saber de refeições. Mudar vale a partir de amanhã.
 - Lembretes: cada rotina, tarefa ou repetição tem o seu "Remind me" (`remindMin`, em minutos antes). Remédio novo criado pelo bloco Meds já vem com lembrete na hora, e as rotinas antigas ficam sem até ela escolher.
 - O `pg_cron` chama `private.send_reminders()` a cada minuto, e ela chama `/api/push` na Vercel em `mothly-gihgveloso.vercel.app`. Para isso a Vercel Authentication precisa estar desligada na produção. O domínio `mothly-gihgveloso.app` aparece no projeto, mas nunca foi registrado: não usar. Endereço e segredo ficam no Vault. O dia só é aberto pelo banco quando algo dele está na hora.

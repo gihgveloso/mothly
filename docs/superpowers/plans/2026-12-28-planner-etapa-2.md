@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (ou superpowers:subagent-driven-development) to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** aprovado pela Giovanna em 28/12/2026. Entregas A, B e C publicadas e conferidas por ela no iPhone em 28/12. Entrega D escrita e testada em 28/12, falta rodar o SQL, configurar as chaves, publicar e conferir. O que mudou em relação a este plano está no estado-atual.
+**Status:** aprovado pela Giovanna em 28/12/2026. Etapa encerrada em 28/12, com as entregas A, B, C e D publicadas e em uso no iPhone dela. O que mudou em relação a este plano está no estado-atual.
 
 **Goal:** a semana, as notas, as metas, os livros e os lembretes passam a funcionar no Mothly, e uma frase alcança também os blocos.
 

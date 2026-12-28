@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type CSSProperties, type FormEvent } from 'react'
 import { art } from '../art'
 import { APP_NAME } from '../config'
 import { configured, supabase } from '../data/supabase'
@@ -55,7 +55,7 @@ export function SignIn({ google = googleOn }: { google?: boolean }) {
   }
 
   return (
-    <div className="shell welcome" data-theme="plum" style={{ backgroundImage: `url(${art('entrada')})` }}>
+    <div className="shell welcome" data-theme="plum" style={{ '--scene': `url(${art('entrada')})` } as CSSProperties}>
       <main className="signin">
         <h1>
           <em>Say your day,</em>

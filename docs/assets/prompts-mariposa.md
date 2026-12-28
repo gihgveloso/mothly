@@ -123,3 +123,13 @@ The same moon moth creature from the reference image, identical face, mauve velv
 
 Style: soft 3D illustration for a dark glassmorphism planner app. Rounded, pillowy shapes with a matte velvet finish, gentle glow, one warm rose key light from the upper right and a cool lilac rim light from the left. Cozy, kind, a little sleepy. No text, no letters, no logo, no frame, no drawn circle border. Square image.
 ```
+
+## Entrada para o computador (horizontal 16:9, sem fundo verde)
+
+`entrada-web.png`
+
+```
+The same moon moth creature from the reference image, identical face, proportions, mauve velvet body, cream fluffy collar, lilac feathery antennae and rose crescents on the wings, no mouth. Wide night landscape, 16:9. The creature stands on a rolling mauve hill in the lower left third of the image, full body, about 45 percent of the image height, lifting its glowing pebble. A ribbon of warm golden light flows out of the pebble, drifts low along the hills toward the right and turns into three glowing beads, one rose, one cream, one lilac, resting on a thin line that continues past the right edge. All the light trail and the beads stay in the lower quarter of the image. The right half, above the hills, is a large calm empty sky for a sign-in form: near black smoke #151117 with soft blurred glows of pearl, dusty rose and violet, and only a few tiny stars. The hills continue softly to both edges, nothing important within 8 percent of any border.
+
+Style: soft 3D illustration for a dark glassmorphism planner app. Rounded, pillowy shapes with a matte velvet finish, gentle subsurface glow, one warm rose key light from the upper right and a cool lilac rim light from the left that clearly separates the dark body from the background. Palette of smoky near black #151117, mauve #6b2f63, rose #f6a5bf, lilac #cbb4ff and warm cream. Cozy, kind, a little sleepy. No text, no letters, no logo, no frame. Horizontal image, 16:9 aspect ratio, highest resolution.
+```
